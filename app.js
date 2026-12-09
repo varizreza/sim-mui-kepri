@@ -4,39 +4,57 @@ const $ = (s) => document.querySelector(s);
 let sessionToken = sessionStorage.getItem("mui_session") || "";
 let bridgeReady = false, bridgeError = "", requestSeq = 0, currentPage = "dashboard";
 const pending = new Map(), bridgeWaiters = [];
-let bridgeRpcReady = false;
+let bridgeRpcReady = false, bridgeLoaded = false;
 const bridge = $("#gasBridge");
 const dashboardMarkup = $("#appContent").innerHTML;
 const apiConfigured = /^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/(exec|dev)(\?.*)?$/.test(API_URL);
-let bridgeWatchdog = null;
+let bridgeWatchdog = null, bridgePingTimer = null;
 
 function settleBridge(error) {
   if (error) { bridgeError = error; bridgeReady = false; }
   else { bridgeReady = true; bridgeError = ""; }
   while (bridgeWaiters.length) {
-    const w = bridgeWaiters.shift();
-    clearTimeout(w.timer);
+    const w = bridgeWaiters.shift(); clearTimeout(w.timer);
     error ? w.reject(new Error(error)) : w.resolve();
   }
 }
 function bridgeUrl() {
-  return API_URL + (API_URL.includes("?") ? "&" : "?") + "bridge=1&v=15";
+  return API_URL + (API_URL.includes("?") ? "&" : "?") + "bridge=1&v=16";
 }
+function pingBridge() {
+  try { if (bridge && bridge.contentWindow) bridge.contentWindow.postMessage({ channel: "SIM_MUI", type: "PING", version: "1.6" }, "*"); }
+  catch (err) {}
+}
+function stopBridgePings() { if (bridgePingTimer) clearInterval(bridgePingTimer); bridgePingTimer = null; }
 function startBridge(forceReload=false) {
   if (!apiConfigured) {
     bridgeError = "URL Apps Script belum diatur dengan benar. Gunakan URL Web App yang berakhiran /exec.";
     return;
   }
-  bridgeReady = false;
-  bridgeRpcReady = false;
-  bridgeError = "";
-  clearTimeout(bridgeWatchdog);
-  const src = bridgeUrl() + (forceReload ? "&reload=" + Date.now() : "");
+  bridgeReady = false; bridgeRpcReady = false; bridgeLoaded = false; bridgeError = "";
+  clearTimeout(bridgeWatchdog); stopBridgePings();
   bridgeWatchdog = setTimeout(() => {
-    if (!bridgeReady) settleBridge("Halaman Apps Script terbuka, tetapi dokumen Bridge tidak mengirim sinyal READY. Pastikan doGet memakai HtmlService.createHtmlOutputFromFile(\"Bridge\"), file HTML bernama Bridge, lalu deploy sebagai New version.");
-  }, 22000);
-  bridge.src = src;
+    if (!bridgeReady) {
+      const msg = bridgeLoaded
+        ? "Halaman Apps Script terbuka, tetapi dokumen Bridge tidak menjawab PING. Pastikan deployment /exec memakai New version yang memuat doGet() dan file HTML Bridge pada project yang sama."
+        : "Iframe Apps Script tidak selesai dimuat. Periksa URL Web App /exec, izin deployment Anyone, dan apakah Google meminta login.";
+      settleBridge(msg);
+    }
+  }, 25000);
+  bridge.src = bridgeUrl() + (forceReload ? "&reload=" + Date.now() : "");
 }
+bridge.addEventListener("load", () => {
+  bridgeLoaded = true;
+  pingBridge();
+  stopBridgePings();
+  let attempts = 0;
+  bridgePingTimer = setInterval(() => {
+    if (bridgeReady) { stopBridgePings(); return; }
+    pingBridge();
+    attempts += 1;
+    if (attempts >= 40) stopBridgePings();
+  }, 500);
+});
 function waitForBridge() {
   if (!apiConfigured) return Promise.reject(new Error("URL Apps Script belum diatur. Periksa konstanta API_URL di frontend/app.js."));
   if (bridgeReady) return Promise.resolve();
@@ -44,23 +62,23 @@ function waitForBridge() {
   return new Promise((resolve,reject)=>{
     const waiter={resolve,reject,timer:setTimeout(()=>{
       const i=bridgeWaiters.indexOf(waiter); if(i>=0) bridgeWaiters.splice(i,1);
-      reject(new Error("Bridge Apps Script belum merespons dalam 20 detik. Klik Periksa koneksi server untuk mencoba ulang."));
-    },20000)};
+      reject(new Error("Bridge Apps Script belum menjawab. Klik Periksa koneksi server untuk memuat ulang dan mencoba PING."));
+    },25000)};
     bridgeWaiters.push(waiter);
   });
 }
-// Listener dipasang sebelum iframe diarahkan ke Web App untuk menghindari handshake terlewat.
+// Listener dipasang sebelum iframe diarahkan ke Web App.
 window.addEventListener("message", (event) => {
   if (event.source !== bridge.contentWindow || !event.data || event.data.channel !== "SIM_MUI") return;
-  if (event.data.type === "READY") { clearTimeout(bridgeWatchdog); settleBridge(); return; }
+  if (event.data.type === "READY") {
+    clearTimeout(bridgeWatchdog); settleBridge(); stopBridgePings(); return;
+  }
   if (event.data.type === "RPC_READY") { bridgeRpcReady = true; return; }
   if (event.data.type === "BRIDGE_ERROR") {
     clearTimeout(bridgeWatchdog);
-    const message = event.data.error || "Bridge Apps Script gagal mengaktifkan runtime.";
+    const message = event.data.error || "Bridge Apps Script gagal diinisialisasi.";
     settleBridge(message);
-    for (const [id, request] of pending.entries()) {
-      clearTimeout(request.timer); pending.delete(id); request.reject(new Error(message));
-    }
+    for (const [id, request] of pending.entries()) { clearTimeout(request.timer); pending.delete(id); request.reject(new Error(message)); }
     return;
   }
   if (event.data.type !== "RESPONSE") return;
@@ -117,7 +135,7 @@ async function loadDashboard(){
     const heroPeriod = $("#heroPeriod"); if (heroPeriod) heroPeriod.textContent = data.periode || "Periode aktif";
   } catch(e) {
     featured.innerHTML='<div class="empty-state">Profil unggulan belum dapat dimuat.</div>';
-    tree.innerHTML=`<div class="connection-error"><div class="connection-icon">!</div><div><b>Koneksi database belum tersedia</b><p>${esc(e.message)}</p><small>URL Apps Script sudah disiapkan pada V1.4. Jika bridge tidak merespons, periksa deployment dan file Bridge.html. Jika bridge aktif tetapi database belum siap, jalankan setupDatabase() di project Apps Script yang sama.</small><div class="connection-actions"><button class="btn btn-primary btn-small" data-retry-bridge>Uji koneksi lagi</button><button class="btn btn-outline btn-small" data-open-login>Periksa login admin</button></div></div></div>`;
+    tree.innerHTML=`<div class="connection-error"><div class="connection-icon">!</div><div><b>Koneksi database belum tersedia</b><p>${esc(e.message)}</p><small>Bridge memakai handshake READY/PING. Jika dokumen tidak menjawab, periksa doGet(), file HTML bernama Bridge, dan deployment New version. Jika RPC aktif tetapi database belum siap, jalankan setupDatabase() di project Apps Script yang sama.</small><div class="connection-actions"><button class="btn btn-primary btn-small" data-retry-bridge>Uji koneksi lagi</button><button class="btn btn-outline btn-small" data-open-login>Periksa login admin</button></div></div></div>`;
     renderDashboardSummary([], []);
   }
 }
