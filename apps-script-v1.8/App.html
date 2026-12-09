@@ -1,5 +1,5 @@
 <script>
-/* SIM MUI KEPRI V1.10.0 — Fast directory reads and batched sheet writes. */
+/* SIM MUI KEPRI V1.10.1 — EYD review and unique commission assignments. */
 const $ = (s) => document.querySelector(s);
 window.__MUI_APP_BOOT__ = "started";
 
@@ -119,6 +119,47 @@ function formatNamePreview(value){
   for(let i=1;i<parts.length;i++){const key=parts[i].toUpperCase().replace(/[^A-Z]/g,"");if(degrees[key])parts[i]=degrees[key];}
   return parts.join(", ");
 }
+
+const MUI_EYD_RULES = [
+  ["aktifitas","aktivitas"],["analisa","analisis"],["ijin","izin"],["praktek","praktik"],
+  ["resiko","risiko"],["sekedar","sekadar"],["silahkan","silakan"],["sistim","sistem"],
+  ["obyek","objek"],["subyek","subjek"],["kwalitas","kualitas"],["kwantitas","kuantitas"],
+  ["nasehat","nasihat"],["hakekat","hakikat"],["faham","paham"],["efektifitas","efektivitas"],
+  ["kreatifitas","kreativitas"],["produktifitas","produktivitas"],["mempengaruhi","memengaruhi"],
+  ["kerjasama","kerja sama"],["tanggungjawab","tanggung jawab"],["diatas","di atas"],
+  ["dibawah","di bawah"],["diantara","di antara"],["diluar","di luar"],["didalam","di dalam"],
+  ["kedalam","ke dalam"],["menghimbau","mengimbau"],["himbauan","imbauan"],["dihimbau","diimbau"],
+  ["himbau","imbau"],["sholat","salat"],["dzikir","zikir"],["do'a","doa"],["taqwa","takwa"],
+  ["ustadzah","ustazah"],["ustadz","ustaz"],["musholla","musala"],["ramadhan","Ramadan"]
+];
+function replaceEydWord_(source, from, to) {
+  const escaped = from.replace(/[.*+?^${}()|[\]\\]/g, "\\async function loadDashboard(){");
+  const rx = new RegExp("\\b" + escaped + "\\b", "gi");
+  return source.replace(rx, match => {
+    if (match === match.toUpperCase()) return to.toUpperCase();
+    if (match.charAt(0) === match.charAt(0).toUpperCase()) return to.charAt(0).toUpperCase() + to.slice(1);
+    return to;
+  });
+}
+function inspectEydText_(input) {
+  const original = String(input == null ? "" : input);
+  let text = original.normalize("NFC").replace(/\\r\\n?/g, "\\n");
+  const notes = [];
+  function apply(next, note) {
+    if (next !== text) { text = next; notes.push(note); }
+  }
+  apply(text.replace(/[ \\t]{2,}/g, " "), "Spasi ganda dirapikan.");
+  apply(text.replace(/[ \\t]+([,;:!?])/g, "$1"), "Spasi sebelum tanda baca dirapikan.");
+  apply(text.replace(/([,;!?])(?=\\S)/g, "$1 "), "Spasi setelah tanda baca ditambahkan.");
+  MUI_EYD_RULES.forEach(pair => {
+    const next = replaceEydWord_(text, pair[0], pair[1]);
+    if (next !== text) { text = next; notes.push(pair[0] + " → " + pair[1]); }
+  });
+  apply(text.replace(/(^|[.!?]\\s+)([a-z])/g, (all, prefix, letter) => prefix + letter.toUpperCase()),
+    "Huruf awal kalimat disesuaikan menjadi kapital.");
+  return { original: original, text: text, notes: notes, changed: text !== original };
+}
+
 async function loadDashboard(){
   const tree = $("#orgTree"), featured = $("#featuredProfiles");
   if (!tree || !featured) return;
@@ -206,10 +247,10 @@ function openLogin(){$("#loginModal").classList.remove("hidden");}
 function closeLogin(){$("#loginModal").classList.add("hidden");}
 $("#loginBtn").addEventListener("click",openLogin);$ ("[data-close]").addEventListener("click",closeLogin);
 $("#loginModal").addEventListener("click",e=>{if(e.target.id==="loginModal")closeLogin();});
-$("#loginForm").addEventListener("submit",async e=>{e.preventDefault();$("#loginError").textContent="";const f=new FormData(e.currentTarget);try{const r=await api("login",{username:f.get("username"),password:f.get("password")});sessionToken=r.token;muiSessionSet("mui_session",sessionToken);applyAdmin(r.user);closeLogin();toast("Berhasil masuk.");if(currentPage==="persetujuan")await renderAdminCorrections();else if(currentPage==="struktur")await renderOrgSettings();else if(currentPage==="anggota")await renderMembersPage();else if(currentPage==="komisi")await renderCommissionsPage();else if(currentPage==="daftar-komisi")await renderCommissionCatalogPage();}catch(err){$("#loginError").textContent=err.message;}});
+$("#loginForm").addEventListener("submit",async e=>{e.preventDefault();$("#loginError").textContent="";const f=new FormData(e.currentTarget);try{const r=await api("login",{username:f.get("username"),password:f.get("password")});sessionToken=r.token;muiSessionSet("mui_session",sessionToken);applyAdmin(r.user);closeLogin();toast("Berhasil masuk.");if(currentPage==="persetujuan")await renderAdminCorrections();else if(currentPage==="struktur")await renderOrgSettings();else if(currentPage==="anggota")await renderMembersPage();else if(currentPage==="komisi")await renderCommissionsPage();else if(currentPage==="daftar-komisi")await renderCommissionCatalogPage();else if(currentPage==="ejaan")await renderEydPage();}catch(err){$("#loginError").textContent=err.message;}});
 $("#testConnectionBtn").addEventListener("click",async()=>{const b=$("#testConnectionBtn");b.disabled=true;$("#loginError").textContent="Menghubungkan ulang ke Apps Script dan memeriksa database…";try{const r=await checkServerConnection(true);$("#loginError").textContent=`Koneksi berhasil · Database aktif · ${r.version}`;}catch(err){$("#loginError").textContent=err.message;}finally{b.disabled=false;}});
 function applyAdmin(user){document.body.classList.add("is-admin");$("#roleChip").textContent=user.role||"Admin";$("#loginBtn").classList.add("hidden");$("#logoutBtn").classList.remove("hidden");}
-$("#logoutBtn").addEventListener("click",async()=>{try{await api("logout");}catch(_){}sessionToken="";muiSessionRemove("mui_session");document.body.classList.remove("is-admin");$("#roleChip").textContent="Publik";$("#loginBtn").classList.remove("hidden");$("#logoutBtn").classList.add("hidden");toast("Anda telah keluar.");if(["persetujuan","struktur","komisi","daftar-komisi"].includes(currentPage)){currentPage="dashboard";$("[data-page=dashboard]").click();}else if(currentPage==="anggota"){await renderMembersPage();}});
+$("#logoutBtn").addEventListener("click",async()=>{try{await api("logout");}catch(_){}sessionToken="";muiSessionRemove("mui_session");document.body.classList.remove("is-admin");$("#roleChip").textContent="Publik";$("#loginBtn").classList.remove("hidden");$("#logoutBtn").classList.add("hidden");toast("Anda telah keluar.");if(["persetujuan","struktur","komisi","daftar-komisi","ejaan"].includes(currentPage)){currentPage="dashboard";$("[data-page=dashboard]").click();}else if(currentPage==="anggota"){await renderMembersPage();}});
 
 function setActiveNav(page){document.querySelectorAll(".nav-item").forEach(x=>x.classList.toggle("active",x.dataset.page===page));}
 async function renderCorrectionForm(prefill={}){
@@ -510,7 +551,7 @@ async function renderCommissionsPage(){
     '<section class="panel commission-assignment-panel"><div class="panel-head"><div><h3>Pengaturan personel</h3><p>Ketua dan sekretaris wajib orang yang berbeda.</p></div><button type="button" class="btn btn-outline" id="refreshCommissionAssignments">Muat ulang</button></div>'+
     '<form id="commissionAssignmentForm" class="stack-form"><label>Pilih komisi <select name="komisiId" id="commissionSelect" required><option value="">Memuat komisi…</option></select></label>'+
     '<div class="form-row"><label>Ketua komisi <select name="ketuaId" id="commissionChair" required><option value="">Pilih ketua</option></select></label><label>Sekretaris komisi <select name="sekretarisId" id="commissionSecretary" required><option value="">Pilih sekretaris</option></select></label></div>'+
-    '<label>Anggota komisi <select name="memberIds" id="commissionMembers" multiple size="9"></select><small class="field-help">Gunakan Ctrl (Windows) atau Cmd (Mac) untuk memilih beberapa nama. Nama yang dipilih sebagai Ketua atau Sekretaris otomatis dikeluarkan dari daftar anggota.</small></label>'+
+    '<label>Anggota komisi <select name="memberIds" id="commissionMembers" multiple size="9"></select><small class="field-help">Gunakan Ctrl (Windows) atau Cmd (Mac) untuk memilih beberapa nama. Nama yang dipilih sebagai Ketua atau Sekretaris otomatis dikeluarkan dari daftar anggota. Anggota yang sudah masuk komisi aktif lain tidak tersedia di pilihan.</small></label><div id="commissionAssignmentNotice" class="field-help assignment-availability-note"></div>'+
     '<div class="form-actions"><button class="btn btn-primary" type="submit" id="saveCommissionAssignmentBtn">Simpan susunan komisi</button></div></form></section>'+
     '<section class="panel table-panel"><div class="panel-head"><div><h3>Ringkasan komisi aktif</h3><p id="commissionAssignmentCount">Memuat data…</p></div></div><div id="commissionAssignmentSummary" class="commission-admin-list"><div class="org-loading">Memuat komisi…</div></div></section>';
   const assignment=$("#commissionAssignmentForm"),select=$("#commissionSelect");
@@ -518,20 +559,48 @@ async function renderCommissionsPage(){
   const summary=$("#commissionAssignmentSummary");
   if(!assignment||!select||!chair||!secretary||!memberSelect||!summary)throw new Error("Form susunan komisi tidak lengkap. Muat ulang halaman.");
   let items=[],members=[];
+  function activeCommission_(item){return String(item.status||"Aktif").toLowerCase()!=="nonaktif";}
+  function assignedElsewhereIds(selectedId){
+    const blocked=new Set();
+    items.forEach(item=>{
+      if(!activeCommission_(item)||String(item.id)===String(selectedId))return;
+      [item.ketuaId,item.sekretarisId].concat(item.memberIds||[]).forEach(id=>{if(id)blocked.add(String(id));});
+    });
+    return blocked;
+  }
+  function availableForCommission(selectedId){
+    const blocked=assignedElsewhereIds(selectedId);
+    return members.filter(m=>!blocked.has(String(m.id)));
+  }
   function refreshMemberOptions(preferredIds){
     const selectedIds=new Set((preferredIds||[]).map(String));
     const blockedIds=new Set([String(chair.value||""),String(secretary.value||"")].filter(Boolean));
-    const available=members.filter(m=>!blockedIds.has(String(m.id)));
+    const available=availableForCommission(select.value).filter(m=>!blockedIds.has(String(m.id)));
     memberSelect.innerHTML=available.map(m=>'<option value="'+esc(m.id)+'">'+esc(m.nama)+'</option>').join("");
-    Array.from(memberSelect.options).forEach(o=>{o.selected=selectedIds.has(String(o.value))&&!blockedIds.has(String(o.value));});
+    Array.from(memberSelect.options).forEach(o=>{o.selected=selectedIds.has(String(o.value));});
   }
   function setAssignmentOptions(selectedId){
-    const opts=members.map(m=>'<option value="'+esc(m.id)+'">'+esc(m.nama)+'</option>').join("");
-    chair.innerHTML='<option value="">Pilih ketua</option>'+opts;
-    secretary.innerHTML='<option value="">Pilih sekretaris</option>'+opts;
     const current=items.find(x=>String(x.id)===String(selectedId));
+    const available=availableForCommission(selectedId);
+    const availableIds=new Set(available.map(m=>String(m.id)));
+    const optionMarkup=available.map(m=>'<option value="'+esc(m.id)+'">'+esc(m.nama)+'</option>').join("");
+    function legacyOption(id){
+      const key=String(id||"");
+      if(!key||availableIds.has(key))return "";
+      const person=members.find(m=>String(m.id)===key);
+      return person?'<option value="'+esc(key)+'" disabled>'+esc(person.nama)+' — sudah ditugaskan di komisi lain (ganti pilihan)</option>':"";
+    }
+    chair.innerHTML='<option value="">Pilih ketua</option>'+optionMarkup+legacyOption(current&&current.ketuaId);
+    secretary.innerHTML='<option value="">Pilih sekretaris</option>'+optionMarkup+legacyOption(current&&current.sekretarisId);
     if(current){chair.value=current.ketuaId||"";secretary.value=current.sekretarisId||"";refreshMemberOptions(current.memberIds||[]);}
     else{chair.value="";secretary.value="";refreshMemberOptions([]);}
+    const notice=$("#commissionAssignmentNotice");
+    if(notice){
+      const blocked=assignedElsewhereIds(selectedId).size;
+      notice.textContent=blocked
+        ? blocked+" anggota sedang ditugaskan pada komisi aktif lain dan disembunyikan dari pilihan komisi ini."
+        : "Anggota yang sudah terdaftar pada komisi aktif lain tidak ditampilkan di sini.";
+    }
   }
   function drawSummary(){
     const active=items.filter(x=>String(x.status||"Aktif").toLowerCase()!=="nonaktif");
@@ -668,6 +737,63 @@ async function renderCommissionCatalogPage(){
   await load();
 }
 
+
+async function renderEydPage(){
+  $("#pageTitle").textContent="Periksa Ejaan";
+  $("#appContent").innerHTML=
+    '<section class="page-intro"><div class="eyebrow">PENYUNTINGAN ADMIN</div><h2>Pemeriksaan Ejaan dan Tata Tulis</h2><p>Periksa uraian tugas dan fungsi komisi secara masal. Sistem memberi saran dasar, lalu admin meninjau dan memilih perubahan sebelum disimpan.</p></section>'+
+    '<section class="panel eyd-panel"><div class="panel-head eyd-panel-head"><div><h3>Daftar uraian komisi</h3><p id="eydCount">Memuat data komisi…</p></div><div class="eyd-toolbar"><button type="button" class="btn btn-outline" id="eydRefresh">Periksa ulang</button><button type="button" class="btn btn-outline" id="eydSelectAll">Pilih semua</button><button type="button" class="btn btn-outline" id="eydClearAll">Kosongkan</button><button type="button" class="btn btn-primary" id="eydApply" disabled>Terapkan pilihan</button></div></div>'+
+    '<div id="eydStats" class="eyd-stats"></div><div id="eydRows" class="eyd-review-list"><div class="org-loading">Memuat uraian komisi…</div></div></section>'+
+    '<p class="privacy-note">Pemeriksaan dilakukan di browser dan tidak mengirim uraian ke layanan pihak ketiga. Modul ini memeriksa sejumlah bentuk kata, spasi, dan tanda baca umum; hasilnya merupakan saran awal, bukan pemeriksa EYD V/KBBI yang lengkap. Nama orang, gelar, serta nama resmi lembaga tidak diubah oleh modul ini.</p>';
+  const rows=$("#eydRows"),count=$("#eydCount"),stats=$("#eydStats"),applyButton=$("#eydApply");
+  if(!rows||!count||!stats||!applyButton)throw new Error("Panel pemeriksaan ejaan tidak lengkap. Muat ulang halaman.");
+  let items=[],reviews=[];
+  function updateStats(){
+    const changed=reviews.filter(x=>x.result.changed).length;
+    const selected=rows.querySelectorAll("[data-eyd-select]:checked").length;
+    stats.textContent=changed+" uraian memiliki saran dari "+reviews.length+" komisi · "+selected+" dipilih untuk diterapkan.";
+    applyButton.disabled=selected===0;
+    applyButton.textContent=selected?"Terapkan "+selected+" perubahan":"Terapkan pilihan";
+  }
+  function draw(){
+    reviews=items.map(item=>({item:item,result:inspectEydText_(item.keterangan||"")}));
+    const changed=reviews.filter(x=>x.result.changed).length;
+    count.textContent=items.length+" komisi dimuat · "+changed+" memiliki saran perbaikan";
+    rows.innerHTML=reviews.map(entry=>{
+      const c=entry.item,r=entry.result,notes=r.notes.length?r.notes.map(n=>'<span class="eyd-note-chip">'+esc(n)+'</span>').join(""):'<span class="eyd-note-muted">Tidak ditemukan masalah dari aturan pemeriksaan dasar.</span>';
+      const empty=!String(c.keterangan||"").trim();
+      return '<article class="eyd-review-card" data-eyd-card="'+esc(c.id)+'"><div class="eyd-review-head"><label class="eyd-select"><input type="checkbox" data-eyd-select '+(r.changed?'checked':'disabled')+'><span>Pilih</span></label><div class="eyd-commission-title"><b>'+esc(c.nama)+'</b><small>'+esc(c.status||"Aktif")+'</small></div><span class="member-status '+(r.changed?'is-inactive':'is-active')+'">'+(empty?'Belum ada uraian':(r.changed?'Perlu ditinjau':'Tidak ada saran'))+'</span></div>'+
+      '<div class="eyd-compare-grid"><div class="eyd-original"><span>TEKS ASLI</span><p>'+(empty?'<em>Belum diisi</em>':esc(r.original))+'</p></div><label class="eyd-proposed"><span>SARAN PERBAIKAN · DAPAT DIEDIT</span><textarea data-eyd-text rows="4" maxlength="3000" '+(r.changed?'':'disabled')+'>'+esc(r.text)+'</textarea></label></div><div class="eyd-notes">'+notes+'</div></article>';
+    }).join("")||'<div class="empty-state">Belum ada uraian komisi yang dapat diperiksa.</div>';
+    updateStats();
+  }
+  async function load(){
+    rows.innerHTML='<div class="org-loading">Memuat uraian komisi…</div>';
+    applyButton.disabled=true;
+    try{const data=await api("adminCommissionCatalog");items=(data.items||[]).slice().sort((a,b)=>(Number(a.urutan)||0)-(Number(b.urutan)||0));draw();}
+    catch(err){count.textContent="Data tidak dapat dimuat";rows.innerHTML='<div class="connection-error"><b>Pemeriksaan ejaan gagal dimuat</b><p>'+esc(err.message)+'</p></div>';}
+  }
+  rows.addEventListener("change",e=>{if(e.target.matches("[data-eyd-select]"))updateStats();});
+  rows.addEventListener("input",e=>{if(e.target.matches("[data-eyd-text]"))updateStats();});
+  $("#eydRefresh").addEventListener("click",load);
+  $("#eydSelectAll").addEventListener("click",()=>{rows.querySelectorAll("[data-eyd-select]:not(:disabled)").forEach(x=>x.checked=true);updateStats();});
+  $("#eydClearAll").addEventListener("click",()=>{rows.querySelectorAll("[data-eyd-select]").forEach(x=>x.checked=false);updateStats();});
+  applyButton.addEventListener("click",async()=>{
+    const selected=Array.from(rows.querySelectorAll("[data-eyd-select]:checked")).map(box=>{
+      const card=box.closest("[data-eyd-card]"),id=card&&card.dataset.eydCard,field=card&&card.querySelector("[data-eyd-text]");
+      const item=items.find(x=>String(x.id)===String(id));
+      return item&&field?{id:item.id,keterangan:field.value}:null;
+    }).filter(Boolean);
+    if(!selected.length)return;
+    if(selected.some(x=>String(x.keterangan||"").length>3000)){toast("Ada uraian yang melebihi 3.000 karakter.");return;}
+    if(!window.confirm("Simpan saran/perubahan untuk "+selected.length+" uraian komisi yang dipilih?"))return;
+    applyButton.disabled=true;
+    try{const result=await api("applyEydCorrections",{items:selected});toast(result.updated+" uraian komisi berhasil diperbarui.");await load();}
+    catch(err){toast(err.message);applyButton.disabled=false;}
+  });
+  await load();
+}
+
 async function renderOrgSettings(){
   $("#pageTitle").textContent="Atur Struktur Organisasi";
   $("#appContent").innerHTML=`<section class="page-intro"><div class="eyebrow">PENGATURAN ADMIN</div><h2>Susunan organisasi dan profil unggulan</h2><p>Tentukan posisi atasan-bawahan, urutan tampilan, serta siapa saja yang ditampilkan sebagai profil utama di halaman publik.</p></section><section class="panel table-panel"><div class="panel-head"><div><h3>Pengaturan setiap posisi</h3><p>Profil unggulan akan tampil di bagian atas dashboard publik.</p></div><button class="btn btn-outline" id="refreshOrgConfig">Muat ulang</button></div><div id="orgConfigArea"><div class="org-loading">Memuat data penempatan…</div></div></section><div class="form-actions"><button class="btn btn-primary" id="saveOrgConfig" disabled>Simpan pengaturan struktur</button></div><p class="privacy-note">Data yang ditampilkan ke publik dibatasi pada nama, jabatan, komisi, dan foto. Data kontak serta identitas pribadi tidak disertakan.</p>`;
@@ -738,6 +864,9 @@ async function navigate(page, context={}){
   } else if(page==="daftar-komisi"){
     if(!sessionToken){toast("Masuk sebagai admin untuk mengelola daftar komisi.");openLogin();return;}
     await renderCommissionCatalogPage();
+  } else if(page==="ejaan"){
+    if(!sessionToken){toast("Masuk sebagai admin untuk memeriksa ejaan.");openLogin();return;}
+    await renderEydPage();
   } else {$("#pageTitle").textContent=document.querySelector(`[data-page="${page}"] span`).textContent;$("#appContent").innerHTML=`<section class="page-intro"><div class="eyebrow">MODUL SIM MUI KEPRI</div><h2>${esc($("#pageTitle").textContent)}</h2><p>Modul ini akan diaktifkan pada tahap pengembangan berikutnya.</p></section>`;}
 }
 $("#navigation").addEventListener("click",e=>{const b=e.target.closest("[data-page]");if(!b)return;navigate(b.dataset.page);});
