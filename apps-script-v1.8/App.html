@@ -267,7 +267,7 @@ async function renderMembersPage(){
     '<p class="privacy-note">'+(isAdmin?'Tombol Hapus menonaktifkan anggota dan mempertahankan riwayat penempatan komisinya. Anggota nonaktif dapat diaktifkan kembali.':'Direktori publik hanya menampilkan anggota aktif. Koreksi nama dari publik tetap menunggu persetujuan admin.')+'</p>';
 
   const target=$("#memberDirectory"),search=$("#memberSearch"),count=$("#memberCount");
-  let rows=[],groups=[];
+  let rows=[],groups=[],rowsById=new Map();
 
   function createGroup(key,title,kind,order,status){
     return {key:key,title:title,kind:kind||"",order:Number(order)||0,status:status||"Aktif",members:[]};
@@ -293,7 +293,7 @@ async function renderMembersPage(){
     committees.forEach(c=>{
       const inactive=String(c.status||"Aktif").toLowerCase()==="nonaktif";
       const group=createGroup("commission-"+c.id,String(c.nama||"Komisi tanpa nama")+(inactive?" · Nonaktif":""),"komisi",c.urutan,c.status);
-      const byId=id=>rows.find(m=>String(m.id)===String(id)&&String(m.status||"Aktif").toLowerCase()!=="nonaktif");
+      const byId=id=>{const m=rowsById.get(String(id));return m&&String(m.status||"Aktif").toLowerCase()!=="nonaktif"?m:null;};
       const chairman=byId(c.ketuaId),secretary=byId(c.sekretarisId);
       const roleById={};if(chairman)roleById[String(chairman.id)]="Ketua";if(secretary)roleById[String(secretary.id)]="Sekretaris";
       const orderIds=c.memberOrderIds&&c.memberOrderIds.length?c.memberOrderIds:[chairman&&chairman.id,secretary&&secretary.id].concat(c.memberIds||[]).filter(Boolean);
@@ -311,7 +311,7 @@ async function renderMembersPage(){
     return result;
   }
   function makePublicGroups(organization){
-    const result=[],assigned=new Set(),byId=id=>rows.find(m=>String(m.id)===String(id));
+    const result=[],assigned=new Set(),byId=id=>rowsById.get(String(id))||null;
     const main=createGroup("main","Kepengurusan Utama","utama",0);
     (organization.nodes||[]).slice().sort((a,b)=>(Number(a.urutan)||0)-(Number(b.urutan)||0)).forEach(p=>{
       const member=byId(p.anggotaId);
@@ -371,11 +371,11 @@ async function renderMembersPage(){
   async function loadRows(){
     if(isAdmin){
       const result=await api("adminDirectoryData");
-      rows=result.members||[];
+      rows=result.members||[];rowsById=new Map(rows.map(m=>[String(m.id),m]));
       groups=makeAdminGroups(result.commissions||{items:[]});
     }else{
       const result=await api("publicDirectoryData");
-      rows=result.members||[];
+      rows=result.members||[];rowsById=new Map(rows.map(m=>[String(m.id),m]));
       groups=makePublicGroups(result||{});
     }
     draw();
@@ -565,7 +565,7 @@ async function renderCommissionCatalogPage(){
   }
   async function load(){
     list.innerHTML='<div class="org-loading">Memuat komisi…</div>';
-    try{const data=await api("adminCommissions");items=(data.items||[]).slice().sort((a,b)=>(Number(a.urutan)||0)-(Number(b.urutan)||0));draw();}
+    try{const data=await api("adminCommissionCatalog");items=(data.items||[]).slice().sort((a,b)=>(Number(a.urutan)||0)-(Number(b.urutan)||0));draw();}
     catch(err){list.innerHTML='<div class="connection-error"><b>Daftar komisi tidak dapat dimuat</b><p>'+esc(err.message)+'</p></div>';}
   }
   form.addEventListener("submit",async e=>{
