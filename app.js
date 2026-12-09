@@ -4,7 +4,7 @@ const $ = (s) => document.querySelector(s);
 let sessionToken = sessionStorage.getItem("mui_session") || "";
 let bridgeReady = false, bridgeError = "", requestSeq = 0, currentPage = "dashboard";
 const pending = new Map(), bridgeWaiters = [];
-let bridgeRpcReady = false, bridgeLoaded = false;
+let bridgeRpcReady = false, bridgeLoaded = false, bridgeNonce = "";
 const bridge = $("#gasBridge");
 const dashboardMarkup = $("#appContent").innerHTML;
 const apiConfigured = /^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/(exec|dev)(\?.*)?$/.test(API_URL);
@@ -18,11 +18,18 @@ function settleBridge(error) {
     error ? w.reject(new Error(error)) : w.resolve();
   }
 }
+function makeBridgeNonce() {
+  const bytes = new Uint8Array(24);
+  if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(bytes);
+  else for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+  return Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
+}
 function bridgeUrl() {
-  return API_URL + (API_URL.includes("?") ? "&" : "?") + "bridge=1&v=16";
+  const base = API_URL + (API_URL.includes("?") ? "&" : "?");
+  return base + "bridge=1&v=17&nonce=" + encodeURIComponent(bridgeNonce);
 }
 function pingBridge() {
-  try { if (bridge && bridge.contentWindow) bridge.contentWindow.postMessage({ channel: "SIM_MUI", type: "PING", version: "1.6" }, "*"); }
+  try { if (bridge && bridge.contentWindow) bridge.contentWindow.postMessage({ channel: "SIM_MUI", type: "PING", version: "1.7", nonce: bridgeNonce }, "*"); }
   catch (err) {}
 }
 function stopBridgePings() { if (bridgePingTimer) clearInterval(bridgePingTimer); bridgePingTimer = null; }
@@ -32,6 +39,7 @@ function startBridge(forceReload=false) {
     return;
   }
   bridgeReady = false; bridgeRpcReady = false; bridgeLoaded = false; bridgeError = "";
+  bridgeNonce = makeBridgeNonce();
   clearTimeout(bridgeWatchdog); stopBridgePings();
   bridgeWatchdog = setTimeout(() => {
     if (!bridgeReady) {
@@ -69,7 +77,10 @@ function waitForBridge() {
 }
 // Listener dipasang sebelum iframe diarahkan ke Web App.
 window.addEventListener("message", (event) => {
-  if (event.source !== bridge.contentWindow || !event.data || event.data.channel !== "SIM_MUI") return;
+  // Jangan hanya mengandalkan event.source === iframe.contentWindow:
+  // HtmlService kadang meneruskan dokumen melalui wrapper/redirect Google.
+  // Nonce acak per pemuatan memastikan pesan berasal dari Bridge sesi ini.
+  if (!event.data || event.data.channel !== "SIM_MUI" || !bridgeNonce || event.data.nonce !== bridgeNonce) return;
   if (event.data.type === "READY") {
     clearTimeout(bridgeWatchdog); settleBridge(); stopBridgePings(); return;
   }
@@ -98,7 +109,7 @@ async function api(action, payload={}) {
       }
     },35000);
     pending.set(id,{resolve,reject,timer});
-    try { bridge.contentWindow.postMessage({channel:"SIM_MUI",id,action,payload,token:sessionToken},"*"); }
+    try { bridge.contentWindow.postMessage({channel:"SIM_MUI",nonce:bridgeNonce,id,action,payload,token:sessionToken},"*"); }
     catch(err){clearTimeout(timer);pending.delete(id);reject(err);}
   });
 }
@@ -135,7 +146,7 @@ async function loadDashboard(){
     const heroPeriod = $("#heroPeriod"); if (heroPeriod) heroPeriod.textContent = data.periode || "Periode aktif";
   } catch(e) {
     featured.innerHTML='<div class="empty-state">Profil unggulan belum dapat dimuat.</div>';
-    tree.innerHTML=`<div class="connection-error"><div class="connection-icon">!</div><div><b>Koneksi database belum tersedia</b><p>${esc(e.message)}</p><small>Bridge memakai handshake READY/PING. Jika dokumen tidak menjawab, periksa doGet(), file HTML bernama Bridge, dan deployment New version. Jika RPC aktif tetapi database belum siap, jalankan setupDatabase() di project Apps Script yang sama.</small><div class="connection-actions"><button class="btn btn-primary btn-small" data-retry-bridge>Uji koneksi lagi</button><button class="btn btn-outline btn-small" data-open-login>Periksa login admin</button></div></div></div>`;
+    tree.innerHTML=`<div class="connection-error"><div class="connection-icon">!</div><div><b>Koneksi database belum tersedia</b><p>${esc(e.message)}</p><small>Bridge memakai handshake READY/PING dengan nonce sesi. Jika dokumen diagnostik bisa dibuka tetapi aplikasi tidak menerima READY, pastikan frontend V1.7 dan backend V1.7 sama-sama sudah dipasang. Jika RPC aktif tetapi database belum siap, periksa kesehatan database.</small><div class="connection-actions"><button class="btn btn-primary btn-small" data-retry-bridge>Uji koneksi lagi</button><button class="btn btn-outline btn-small" data-open-login>Periksa login admin</button></div></div></div>`;
     renderDashboardSummary([], []);
   }
 }
