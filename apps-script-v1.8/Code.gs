@@ -7,7 +7,7 @@
  * appended; no existing data is cleared or replaced by setupDatabase().
  */
 
-const MUI_VERSION = '1.9.0';
+const MUI_VERSION = '1.9.9';
 const MUI_SESSION_TTL = 21600;
 const MUI_SHEETS = {
   Anggota: ['AnggotaID', 'NamaLengkap', 'FotoURL', 'Status', 'Email', 'NoHP', 'CreatedAt', 'UpdatedAt'],
