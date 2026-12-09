@@ -28,7 +28,7 @@
   function loadApp() {
     showLoading("Menghubungkan ke aplikasi SIM MUI KEPRI…");
     const separator = APP_URL.indexOf("?") >= 0 ? "&" : "?";
-    frame.src = APP_URL + separator + "pwa=1&v=1.8&t=" + Date.now();
+    frame.src = APP_URL + separator + "pwa=1&v=1.9&t=" + Date.now();
   }
 
   frame.addEventListener("load", function () {
