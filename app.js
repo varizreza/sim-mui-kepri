@@ -4,13 +4,14 @@ const $ = (s) => document.querySelector(s);
 let sessionToken = sessionStorage.getItem("mui_session") || "";
 let bridgeReady = false, bridgeError = "", requestSeq = 0, currentPage = "dashboard";
 const pending = new Map(), bridgeWaiters = [];
+let bridgeRpcReady = false;
 const bridge = $("#gasBridge");
 const dashboardMarkup = $("#appContent").innerHTML;
 const apiConfigured = /^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/(exec|dev)(\?.*)?$/.test(API_URL);
 let bridgeWatchdog = null;
 
 function settleBridge(error) {
-  if (error) bridgeError = error;
+  if (error) { bridgeError = error; bridgeReady = false; }
   else { bridgeReady = true; bridgeError = ""; }
   while (bridgeWaiters.length) {
     const w = bridgeWaiters.shift();
@@ -19,7 +20,7 @@ function settleBridge(error) {
   }
 }
 function bridgeUrl() {
-  return API_URL + (API_URL.includes("?") ? "&" : "?") + "bridge=1&v=14";
+  return API_URL + (API_URL.includes("?") ? "&" : "?") + "bridge=1&v=15";
 }
 function startBridge(forceReload=false) {
   if (!apiConfigured) {
@@ -27,12 +28,13 @@ function startBridge(forceReload=false) {
     return;
   }
   bridgeReady = false;
+  bridgeRpcReady = false;
   bridgeError = "";
   clearTimeout(bridgeWatchdog);
   const src = bridgeUrl() + (forceReload ? "&reload=" + Date.now() : "");
   bridgeWatchdog = setTimeout(() => {
-    if (!bridgeReady) settleBridge("Halaman Apps Script terbuka, tetapi Bridge.html tidak mengirim sinyal READY. Periksa nama file Bridge, simpan perubahan, lalu deploy sebagai New version.");
-  }, 18000);
+    if (!bridgeReady) settleBridge("Halaman Apps Script terbuka, tetapi dokumen Bridge tidak mengirim sinyal READY. Pastikan doGet memakai HtmlService.createHtmlOutputFromFile(\"Bridge\"), file HTML bernama Bridge, lalu deploy sebagai New version.");
+  }, 22000);
   bridge.src = src;
 }
 function waitForBridge() {
@@ -51,7 +53,16 @@ function waitForBridge() {
 window.addEventListener("message", (event) => {
   if (event.source !== bridge.contentWindow || !event.data || event.data.channel !== "SIM_MUI") return;
   if (event.data.type === "READY") { clearTimeout(bridgeWatchdog); settleBridge(); return; }
-  if (event.data.type === "BRIDGE_ERROR") { clearTimeout(bridgeWatchdog); settleBridge(event.data.error || "Bridge Apps Script gagal diinisialisasi."); return; }
+  if (event.data.type === "RPC_READY") { bridgeRpcReady = true; return; }
+  if (event.data.type === "BRIDGE_ERROR") {
+    clearTimeout(bridgeWatchdog);
+    const message = event.data.error || "Bridge Apps Script gagal mengaktifkan runtime.";
+    settleBridge(message);
+    for (const [id, request] of pending.entries()) {
+      clearTimeout(request.timer); pending.delete(id); request.reject(new Error(message));
+    }
+    return;
+  }
   if (event.data.type !== "RESPONSE") return;
   const p = pending.get(event.data.id); if (!p) return;
   clearTimeout(p.timer); pending.delete(event.data.id);
