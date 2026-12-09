@@ -7,87 +7,87 @@
   <meta name="description" content="Sistem Informasi Manajemen MUI Provinsi Kepulauan Riau">
   <link rel="icon" href="https://raw.githubusercontent.com/varizreza/sim-mui-kepri/main/assets/mui-kepri-logo.webp">
   <style>
-  :root{--navy:#08753B;--navy2:#075B32;--blue:#0D9248;--gold:#A8D9B9;--bg:#F3F8F4;--text:#183328;--muted:#718579;--line:#E1EBE4;--white:#fff;--green:#198754}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}.app-shell{min-height:100vh;display:flex}.sidebar{width:258px;background:linear-gradient(180deg,var(--navy2),#08753B);color:#fff;padding:25px 16px;display:flex;flex-direction:column;flex-shrink:0}.brand{display:flex;align-items:center;gap:12px;padding:0 9px 30px}.brand-mark{width:43px;height:43px;border:1px solid #c7a75e;border-radius:14px;display:grid;place-items:center;color:#FFFFFF;font-weight:800}.brand b{display:block;font-size:15px;letter-spacing:.3px}.brand small{color:#D0E7D7;font-size:11px}.sidebar nav{display:grid;gap:7px}.nav-item{border:0;background:transparent;color:#D9EADF;text-align:left;padding:12px 14px;border-radius:10px;font:inherit;cursor:pointer;display:flex;gap:13px;align-items:center}.nav-item.active,.nav-item:hover{background:#ffffff1b;color:#fff}.side-foot{margin-top:auto;color:#D0E7D7;font-size:11px;padding:20px 9px}.status-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#77D39B;margin-right:7px}.main{min-width:0;flex:1;display:flex;flex-direction:column}.topbar{height:91px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 34px;position:sticky;top:0;z-index:5}.eyebrow{font-size:10px;letter-spacing:1.35px;font-weight:800;color:#8292a4}.topbar h1{font-size:22px;margin:1px 0 0}.top-actions{display:flex;align-items:center;gap:10px}.role-chip{background:#E8F5EC;color:var(--navy);font-size:12px;font-weight:700;padding:7px 12px;border-radius:20px}.btn{border:0;border-radius:9px;padding:10px 15px;font-weight:700;font-size:13px;cursor:pointer}.btn-outline{border:1px solid #CDE1D3;background:#fff;color:var(--navy)}.btn-primary{background:var(--navy);color:#fff}.full{width:100%;margin-top:8px}.mobile-menu{display:none}.content{padding:27px 34px;max-width:1500px;width:100%;margin:auto;flex:1}.welcome{background:linear-gradient(110deg,#08753B,#0BA257);color:white;border-radius:16px;padding:27px 32px;display:flex;justify-content:space-between;align-items:center;overflow:hidden;position:relative}.welcome h2{font-size:25px;margin:5px 0}.welcome p{margin:0;color:#E5F5E9;font-size:13px}.eyebrow.light{color:#DDF3E4}.welcome-seal{width:94px;height:94px;border:2px solid #C6E8D1;border-radius:50%;display:grid;place-items:center;color:#FFFFFF;font-size:22px;font-weight:800;box-shadow:0 0 0 8px #ffffff0d;margin-right:15px}.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:20px 0}.stat-card,.panel{background:#fff;border:1px solid var(--line);border-radius:13px;box-shadow:0 3px 14px #1c35500a}.stat-card{padding:18px 20px}.stat-card span{display:block;color:#64796B;font-size:12px}.stat-card strong{display:block;font-size:29px;line-height:1.4;color:var(--navy);margin:3px 0}.stat-card small{color:#91A398;font-size:11px}.dashboard-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:16px}.panel{padding:19px 21px;margin-bottom:17px}.panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:17px}.panel h3{font-size:15px;margin:0}.panel-head p{font-size:11px;color:var(--muted);margin:3px 0 0}.chart-placeholder{display:flex;align-items:center;gap:28px;min-height:130px;padding:5px 12px}.donut{width:116px;height:116px;border-radius:50%;background:conic-gradient(#0D9248 0 72%,#A8D9B9 72% 100%);position:relative}.donut:after{content:"";position:absolute;inset:24px;background:white;border-radius:50%}.legend{display:grid;gap:10px;font-size:12px;color:#5D7565}.legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:7px}.blue{background:#0D9248}.gold{background:#A8D9B9}.summary-line{display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid #E8F0EA;font-size:12px}.summary-line:last-child{border:0}.summary-line span{color:var(--muted)}.summary-line b{font-weight:650}.text-green{color:var(--green)}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left;font-size:12px}th{color:#718579;font-weight:700;background:#F4F9F5;padding:11px 12px}td{padding:12px;border-bottom:1px solid #E8F0EA}td.empty{text-align:center;color:#91a0ae;padding:28px}.text-btn{border:0;background:none;color:var(--blue);font-weight:700;cursor:pointer}footer{text-align:center;color:#829488;font-size:11px;padding:16px;border-top:1px solid var(--line)}.modal-backdrop{position:fixed;inset:0;background:#052B1888;z-index:20;display:grid;place-items:center;padding:20px}.modal{width:min(420px,100%);background:white;border-radius:16px;padding:29px;position:relative;box-shadow:0 20px 80px #06351C30}.modal h2{margin:5px 0;font-size:22px}.modal p{color:var(--muted);font-size:13px;margin:0 0 20px}.modal label{display:block;font-size:12px;font-weight:700;margin:13px 0}.modal input{display:block;width:100%;padding:12px;border:1px solid #D5E4D9;border-radius:8px;margin-top:6px;font:inherit}.modal-close{position:absolute;right:17px;top:13px;border:0;background:none;font-size:25px;color:#8492a0;cursor:pointer}.form-error{color:#c0392b;font-size:12px;min-height:17px}.toast{position:fixed;bottom:22px;right:22px;background:#075B32;color:#fff;padding:12px 17px;border-radius:9px;box-shadow:0 8px 30px #06351C30;opacity:0;transform:translateY(10px);transition:.2s;z-index:30;font-size:13px}.toast.show{opacity:1;transform:none}.hidden{display:none!important}.bridge-frame{position:absolute;width:1px;height:1px;border:0;left:-10000px}.admin-only{display:none}.is-admin .admin-only{display:flex}@media(max-width:850px){.sidebar{position:fixed;z-index:10;left:-270px;top:0;bottom:0;transition:.2s}.sidebar.open{left:0}.topbar{height:76px;padding:0 17px;gap:12px}.mobile-menu{display:block;border:0;background:none;font-size:21px;color:var(--navy)}.content{padding:18px 15px}.stats-grid{grid-template-columns:repeat(2,1fr);gap:10px}.stat-card{padding:14px}.stat-card strong{font-size:25px}.dashboard-grid{grid-template-columns:1fr}.welcome{padding:23px}.welcome-seal{width:65px;height:65px;margin:0;font-size:17px}.welcome h2{font-size:21px}.topbar h1{font-size:19px}.top-actions{gap:6px}.role-chip{display:none}}@media(max-width:430px){.welcome-seal{display:none}.topbar{padding:0 12px}.btn{padding:9px 10px;font-size:12px}.panel{padding:16px}.stats-grid{gap:8px}}
-  
-  /* Modul usulan koreksi nama/gelar */
-  .page-intro{margin:4px 0 20px}.page-intro h2{font-size:24px;color:var(--navy);margin:4px 0}.page-intro p{max-width:850px;color:var(--muted);font-size:13px;margin:0}.form-panel{max-width:980px;padding:24px}.status-tag{font-size:11px;font-weight:750;border-radius:30px;padding:6px 11px}.status-tag.pending{background:#EAF7EE;color:#17633A}.stack-form{display:grid;gap:16px}.stack-form label{display:grid;gap:6px;font-size:12px;font-weight:700;color:#3F5B49}.stack-form input,.stack-form select,.stack-form textarea{width:100%;border:1px solid #D5E4D9;border-radius:9px;padding:11px 12px;font:inherit;font-size:13px;color:var(--text);background:#fff}.stack-form input:focus,.stack-form select:focus,.stack-form textarea:focus{outline:2px solid #0D924833;border-color:var(--blue)}.stack-form textarea{resize:vertical}.preview-box{background:#F3F9F4;border:1px solid #DFEBE2;border-radius:10px;padding:12px 14px;display:grid;gap:4px}.preview-box span,.preview-box small{font-size:11px;color:var(--muted)}.preview-box strong{font-size:15px;color:var(--navy);min-height:22px}.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}.form-actions{display:flex;justify-content:flex-end;gap:9px}.privacy-note{color:#718579;font-size:11px;margin:5px 2px}.review-actions{display:flex;gap:6px;flex-wrap:wrap}.btn-small{padding:7px 10px;font-size:11px}.correction-table{min-width:850px}.correction-table td{vertical-align:top;max-width:260px}.correction-table td small{display:block;color:#829488;font-size:10px;margin-top:4px}.proposed-cell{color:var(--navy)}.form-error{color:#b42318;font-size:12px;min-height:16px}
-  @media(max-width:650px){.form-panel{padding:17px}.form-row{grid-template-columns:1fr}.form-actions{justify-content:stretch}.form-actions .btn{flex:1}.page-intro h2{font-size:21px}.panel-head{gap:10px;align-items:flex-start}}
-  
-  /* Identitas visual resmi MUI Provinsi Kepulauan Riau */
-  .brand-logo{width:50px;height:50px;object-fit:contain;background:#fff;border-radius:50%;padding:2px;flex:0 0 50px;box-shadow:0 2px 10px #003d1c26}
-  .brand{gap:12px}
-  .welcome-seal{background:#fff;border:0;padding:5px;box-shadow:0 0 0 7px #ffffff22;margin-right:15px}
-  .welcome-seal img{display:block;width:100%;height:100%;object-fit:contain;border-radius:50%}
-  .login-brand{display:flex;align-items:center;gap:13px;margin:0 0 12px}
-  .login-brand img{width:62px;height:62px;object-fit:contain;flex:0 0 62px}
-  .login-brand h2{margin:3px 0 0}
-  .nav-item.active,.nav-item:hover{background:#ffffff20;color:#fff}
-  .btn-primary:hover{background:#066A36}
-  .btn-outline:hover{border-color:#0D9248;background:#F1F8F3}
-  .text-btn:hover{color:#075B32}
-  @media(max-width:850px){.welcome-seal{width:72px;height:72px;margin:0;padding:4px}}
-  
-  /* V1.3 — struktur organisasi bertingkat dan profil unggulan */
-  .org-welcome{min-height:150px;margin-bottom:18px}.org-welcome h2{font-size:30px;margin:6px 0}.period-chip{display:inline-flex;align-items:center;background:#EAF7EE;color:#17633A;border-radius:20px;padding:7px 12px;font-size:11px;font-weight:750;white-space:nowrap}.featured-panel,.organization-panel{padding:22px 24px}.featured-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:13px}.profile-card{display:flex;align-items:center;gap:13px;padding:14px;border:1px solid #E0EBE3;border-radius:12px;background:#fff;min-width:0;text-align:left;box-shadow:0 3px 12px #0D5B2E08}.featured-profile{min-height:104px;background:linear-gradient(135deg,#F8FCF9,#fff)}.tree-profile{max-width:290px;min-width:230px}.profile-avatar{width:52px;height:52px;flex:0 0 52px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:linear-gradient(135deg,#D9F0E0,#A8D9B9);color:#075B32;font-size:16px;font-weight:850;border:2px solid #CDE8D5}.featured-profile .profile-avatar{width:64px;height:64px;flex-basis:64px}.profile-avatar img{width:100%;height:100%;object-fit:cover}.profile-copy{display:grid;gap:3px;min-width:0}.profile-copy strong{font-size:13px;line-height:1.35;overflow-wrap:anywhere;color:#163B29}.profile-copy small{font-size:11px;color:#718579}.profile-title{font-size:10px;line-height:1.3;text-transform:uppercase;letter-spacing:.7px;font-weight:850;color:#0D9248}.org-chart{overflow-x:auto;padding:8px 4px 22px}.org-tree{list-style:none;margin:0;padding:0;display:grid;gap:15px;min-width:max-content}.org-node{list-style:none;position:relative}.org-node>ul{list-style:none;margin:13px 0 0 24px;padding:0 0 0 22px;border-left:2px solid #CDE5D4;display:grid;gap:12px}.org-node>ul>.org-node:before{content:"";position:absolute;left:-24px;top:25px;width:22px;border-top:2px solid #CDE5D4}.org-node.depth-0>.profile-card{border-left:4px solid #0D9248}.org-node.depth-1>.profile-card{border-left:4px solid #58B67C}.org-node.depth-2>.profile-card{border-left:4px solid #A8D9B9}.org-loading,.empty-state{padding:24px;text-align:center;color:#718579;font-size:13px;background:#F6FAF7;border:1px dashed #CFE2D4;border-radius:11px}.connection-error{padding:18px;background:#FFF8F3;border:1px solid #F0D5C8;border-radius:10px;color:#8A3C22}.connection-error p{margin:6px 0;font-size:13px}.connection-error small{font-size:11px}.org-config-table{min-width:1040px}.org-config-table td{vertical-align:middle}.org-config-table td small{display:block;color:#718579;font-size:10px;margin-top:4px}.org-config-table select,.org-config-table input[type=number],.org-config-table input[type=text],.org-config-table td>input{width:100%;min-width:125px;padding:9px 10px;border:1px solid #D5E4D9;border-radius:8px;background:#fff;font:inherit;font-size:12px;color:#183328}.highlight-check{display:flex;align-items:center;gap:7px;white-space:nowrap;font-size:11px;font-weight:650;color:#17633A}.highlight-check input{width:16px;height:16px;accent-color:#0D9248}.form-actions{margin-top:12px}.login-brand img{background:#fff;border-radius:50%;padding:2px}.modal{width:min(520px,100%)}.modal input{font-size:14px;padding:14px}.modal .form-error{font-size:12px;line-height:1.45}.btn-primary{background:#08753B}.btn-primary:hover{background:#075B32}
-  @media(min-width:1000px){.featured-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.org-tree{min-width:100%;grid-template-columns:repeat(2,minmax(0,1fr))}.org-tree>.org-node{min-width:0}.org-tree>.org-node>.profile-card{max-width:none}}
-  @media(max-width:850px){.org-welcome h2{font-size:23px}.featured-panel,.organization-panel{padding:17px}.featured-grid{grid-template-columns:1fr}.tree-profile{min-width:230px}.org-tree{min-width:max-content}.org-config-table{min-width:1000px}}
-  
-  .connection-test{padding:0;margin:0 0 8px;font-size:11px;text-align:left}.connection-test:disabled{opacity:.55;cursor:wait}.modal .connection-test{color:#08753B}
-  
-  
-  /* V1.4 — dashboard hierarchy and quick name correction */
-  .org-welcome{min-height:218px;margin-bottom:17px;padding:32px 38px;border-radius:20px;background:radial-gradient(circle at 78% 34%,#36B56F 0,#149A54 23%,transparent 24%),linear-gradient(118deg,#064B2C 0%,#08753B 48%,#109A52 100%);box-shadow:0 16px 38px #0B65351A;isolation:isolate}
-  .welcome-copy{position:relative;z-index:2;max-width:720px}.welcome-kicker{display:flex;align-items:center;gap:9px;color:#D9F3E2;font-size:10px;font-weight:850;letter-spacing:1.55px}.kicker-dot{width:7px;height:7px;border-radius:50%;background:#BCEACB;box-shadow:0 0 0 5px #FFFFFF18}.org-welcome h2{font-size:34px;line-height:1.15;letter-spacing:-.7px;margin:13px 0 8px;color:#fff}.org-welcome p{font-size:14px;line-height:1.65;color:#E2F5E9;max-width:610px}.welcome-period{display:inline-flex;align-items:center;gap:12px;padding:8px 13px;margin-top:17px;border:1px solid #FFFFFF38;border-radius:11px;background:#FFFFFF12;color:#fff}.welcome-period span{font-size:9px;letter-spacing:1px;color:#C9EBD5;font-weight:800}.welcome-period b{font-size:11px}.welcome-seal{position:relative;z-index:2;width:124px;height:124px;flex:0 0 124px;border:5px solid #FFFFFFD9;background:#fff;border-radius:50%;padding:4px;box-shadow:0 0 0 10px #FFFFFF18,0 16px 35px #003D1F3D;margin-right:5px}.welcome-seal img{width:100%;height:100%;object-fit:contain;border-radius:50%}.welcome-orbit{position:absolute;z-index:1;border:1px solid #FFFFFF21;border-radius:50%;pointer-events:none}.orbit-one{width:330px;height:330px;right:-55px;top:-72px}.orbit-two{width:245px;height:245px;right:-12px;top:-30px}
-  .org-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 19px}.summary-tile{display:flex;align-items:center;gap:13px;min-height:76px;padding:14px 16px;background:#fff;border:1px solid #E2EDE5;border-radius:14px;box-shadow:0 4px 15px #144A2B08}.summary-symbol{display:grid;place-items:center;width:39px;height:39px;flex:0 0 39px;border-radius:12px;background:#EAF7EE;color:#08753B;font-size:20px;font-weight:800}.summary-tile-2 .summary-symbol{background:#F2F8E9;color:#548A32}.summary-tile-3 .summary-symbol{background:#EAF4F5;color:#247A78}.summary-tile-4 .summary-symbol{background:#F4F0FA;color:#7B5A9E}.summary-tile strong{display:block;color:#123E28;font-size:24px;line-height:1.1;font-weight:850}.summary-tile small{display:block;color:#778A7D;font-size:10px;margin-top:5px;font-weight:650}
-  .featured-panel,.organization-panel{padding:23px 25px;border-radius:16px;box-shadow:0 6px 22px #144A2B09;margin-bottom:18px}.section-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:19px}.section-heading h3{font-size:18px;letter-spacing:-.25px;color:#143E2A;margin:3px 0}.section-heading p{font-size:12px;color:#7B8E81;margin:0}.section-kicker{font-size:9px;letter-spacing:1.35px;font-weight:850;color:#139451}.period-chip{border:1px solid #D8EDE0;background:#F0F8F2;color:#17633A;padding:8px 13px}.featured-grid{gap:13px;grid-template-columns:repeat(auto-fit,minmax(245px,1fr))}.profile-card{border-color:#E1ECE4;border-radius:14px;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}.profile-card:hover{transform:translateY(-2px);border-color:#BBDCC6;box-shadow:0 10px 25px #0D5B2E12}.featured-profile{min-height:112px;padding:15px;background:linear-gradient(145deg,#F7FCF8,#fff 70%)}.featured-profile:nth-child(1){border-color:#BBDCC6;background:linear-gradient(145deg,#EAF7EE,#fff 78%)}.profile-avatar{background:linear-gradient(135deg,#D5F0DE,#9BD6AF);border-color:#D3EBDD;color:#075B32}.featured-profile .profile-avatar{width:66px;height:66px;flex-basis:66px}.profile-copy{flex:1}.profile-title{font-size:9px;letter-spacing:1px;color:#16864B}.profile-name-line{display:flex;align-items:center;gap:7px;min-width:0}.profile-copy strong{font-size:13px;line-height:1.4;color:#153D29;min-width:0}.profile-copy small{font-size:10px;color:#829286}
-  .name-edit-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;flex:0 0 auto;border:1px solid #C9E5D2;border-radius:7px;background:#F2FAF4;color:#08753B;padding:4px 7px;font:inherit;font-size:10px;font-weight:700;line-height:1.2;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s}.name-edit-btn span:first-child{font-size:13px;line-height:1}.name-edit-btn:hover{background:#E2F4E8;border-color:#8EC9A2}.tree-profile{min-width:240px;max-width:340px;background:#fff}.org-chart{padding:10px 3px 20px}.org-tree{gap:17px}.org-tree>.org-node{min-width:0}.org-node>ul{border-left:2px solid #CFE7D7;gap:11px;margin-top:12px;padding-left:22px}.org-node>ul>.org-node:before{border-color:#CFE7D7;top:26px}.org-node.depth-0>.profile-card{border-left:4px solid #08753B;background:#F8FCF9}.org-node.depth-1>.profile-card{border-left:4px solid #239B5A}.org-node.depth-2>.profile-card{border-left:4px solid #70BD8B}.org-node.depth-3>.profile-card{border-left:4px solid #B1D8BD}.org-node.depth-4>.profile-card,.org-node.depth-5>.profile-card{border-left:4px solid #D0E5D6}.organization-panel .section-heading{margin-bottom:14px}.organization-panel .section-heading .btn{white-space:nowrap}
-  .members-hero{display:flex;align-items:center;justify-content:space-between;gap:20px;background:linear-gradient(115deg,#07512E,#098345 66%,#18A15B);padding:25px 30px;border-radius:18px;color:#fff;margin-bottom:17px;overflow:hidden}.members-hero h2{font-size:26px;margin:7px 0}.members-hero p{margin:0;color:#DDF3E4;font-size:13px}.members-hero-mark{width:74px;height:74px;display:grid;place-items:center;border:1px solid #FFFFFF80;border-radius:50%;font-size:19px;font-weight:900;box-shadow:0 0 0 8px #FFFFFF12}.members-panel{padding:22px 24px}.members-panel-head{flex-wrap:wrap}.member-search{display:flex;align-items:center;gap:8px;min-width:240px;padding:0 11px;border:1px solid #DCE9DF;background:#F9FCFA;border-radius:9px;color:#39825A}.member-search input{width:100%;border:0;outline:0;background:transparent;padding:9px 0;font:inherit;font-size:12px;color:#183328}.member-directory{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.member-directory-row{display:flex;align-items:center;gap:11px;min-width:0;padding:12px;border:1px solid #E5EEE7;border-radius:11px;background:#fff}.member-initial{display:grid;place-items:center;width:39px;height:39px;flex:0 0 39px;border-radius:50%;background:#E5F4E9;color:#08753B;font-size:12px;font-weight:850}.member-directory-name{display:grid;gap:3px;min-width:0;flex:1}.member-directory-name strong{font-size:12px;color:#153D29;overflow-wrap:anywhere}.member-directory-name small{font-size:10px;color:#849489}.directory-edit{font-size:10px;padding:6px 8px}.connection-error{display:flex;align-items:flex-start;gap:14px;padding:21px;background:#FFF9F4;border:1px solid #F0D9C9;border-radius:13px;color:#873D24}.connection-icon{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:50%;background:#FCE8DB;color:#A34D28;font-size:20px;font-weight:900}.connection-error p{margin:6px 0 5px}.connection-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.org-loading{display:flex;align-items:center;justify-content:center;gap:10px;min-height:88px}.loader-dot{width:9px;height:9px;border-radius:50%;background:#0D9248;box-shadow:0 0 0 5px #0D924814;animation:pulse-dot 1s infinite alternate}@keyframes pulse-dot{to{box-shadow:0 0 0 9px #0D924800;opacity:.55}}
-  @media(min-width:1000px){.org-tree{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.org-tree>.org-node{width:100%}}
-  @media(max-width:850px){.org-welcome{padding:24px;min-height:190px}.org-welcome h2{font-size:27px}.welcome-seal{width:91px;height:91px;flex-basis:91px}.org-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.summary-tile{min-height:68px;padding:11px}.summary-tile strong{font-size:21px}.section-heading h3{font-size:16px}.featured-panel,.organization-panel{padding:18px}.member-directory{grid-template-columns:1fr}.members-hero{padding:22px}.members-hero h2{font-size:22px}}
-  @media(max-width:520px){.org-welcome{padding:22px 18px;min-height:0}.org-welcome h2{font-size:24px}.org-welcome p{font-size:12px;max-width:275px}.welcome-kicker{font-size:8px;letter-spacing:1px}.welcome-seal{width:69px;height:69px;flex-basis:69px;border-width:3px;margin:0}.welcome-period{gap:7px;padding:7px 9px}.welcome-period span{font-size:8px}.welcome-period b{font-size:10px}.orbit-one{right:-185px}.orbit-two{right:-150px}.summary-symbol{width:34px;height:34px;flex-basis:34px}.summary-tile strong{font-size:19px}.summary-tile small{font-size:9px}.section-heading{align-items:flex-start}.section-heading .btn{font-size:9px;padding:7px}.featured-grid{grid-template-columns:1fr}.profile-card{padding:12px}.tree-profile{min-width:230px}.org-tree{min-width:max-content}.org-chart{overflow-x:auto}.members-hero{padding:20px 17px}.members-hero-mark{width:58px;height:58px;flex-basis:58px;font-size:15px}.members-hero h2{font-size:20px}.member-search{min-width:100%;width:100%}.members-panel{padding:16px}.member-directory-row{gap:8px;padding:10px}.directory-edit{padding:6px}.name-edit-btn span:last-child{font-size:9px}}
-  
-  
-  
-  /* V1.9 — CRUD anggota dan struktur komisi */
-  .member-admin-grid,.commission-admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:18px;align-items:start}
-  .member-editor-panel,.member-bulk-panel,.commission-editor-panel,.commission-assignment-panel{padding:20px}
-  .member-admin-grid .panel,.commission-admin-grid .panel{margin-bottom:0}
-  .member-admin-actions,.commission-admin-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-  .member-inactive{opacity:.67;background:#F7F8F7}
-  .member-inactive .member-initial{background:#E9ECEA;color:#68736B}
-  .btn-danger{background:#FFF3F0;border:1px solid #F0CBC2;color:#A53A28}
-  .btn-danger:hover{background:#FCE6E0;border-color:#E8B0A4}
-  #memberForm .form-actions,#bulkMemberForm .form-actions,#commissionForm .form-actions,#commissionAssignmentForm .form-actions{justify-content:flex-start}
-  .field-help{display:block;color:#7B8E81;font-size:10px;font-weight:450;line-height:1.5;margin-top:5px}
-  .commission-public-panel{padding:23px 25px;margin-bottom:18px;border-radius:16px;box-shadow:0 6px 22px #144A2B09}
-  .commission-public-list{display:grid;gap:13px}
-  .commission-public-card{border:1px solid #DDEBE1;border-radius:14px;padding:17px;background:linear-gradient(145deg,#FBFEFC,#fff)}
-  .commission-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:14px}
-  .commission-card-head h4{font-size:17px;color:#153D29;margin:4px 0}
-  .commission-card-head p{font-size:11px;color:#718579;margin:0;max-width:700px}
-  .commission-count{flex:0 0 auto;border-radius:20px;background:#EAF7EE;color:#17633A;padding:6px 10px;font-size:10px;font-weight:750}
-  .commission-leadership{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  .commission-role{display:grid;gap:4px;background:#F2F8F4;border:1px solid #E0EEE4;border-radius:10px;padding:12px}
-  .commission-role small{font-size:9px;color:#16864B;font-weight:850;text-transform:uppercase;letter-spacing:.8px}
-  .commission-role b{font-size:13px;color:#153D29}
-  .commission-role span{font-size:10px;color:#718579}
-  .commission-role.empty-role{background:#FAFBFA}
-  .commission-role.empty-role b{color:#89968D;font-weight:600}
-  .commission-members{margin-top:14px}
-  .commission-members>strong{display:block;font-size:11px;color:#43614E;margin-bottom:8px}
-  .commission-member-list{display:flex;gap:7px;flex-wrap:wrap}
-  .commission-member-list span{background:#F3F7F4;border:1px solid #E4ECE6;color:#3E5948;border-radius:18px;padding:6px 10px;font-size:10px}
-  .commission-empty-members{font-size:11px;color:#89968D;margin:0}
-  .commission-admin-list{display:grid;gap:9px}
-  .commission-admin-row{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:14px;border:1px solid #E2ECE5;border-radius:11px;background:#fff}
-  .commission-admin-copy{display:grid;gap:4px;min-width:0}
-  .commission-admin-copy>b{font-size:13px;color:#153D29}
-  .commission-admin-copy>small,.commission-admin-copy>span{font-size:10px;color:#718579;overflow-wrap:anywhere}
-  #commissionAssignmentForm select[multiple]{min-height:160px}
-  @media(max-width:850px){.member-admin-grid,.commission-admin-grid{grid-template-columns:1fr}.commission-admin-row{align-items:flex-start;flex-direction:column}.commission-admin-actions{justify-content:flex-start}.commission-public-panel{padding:18px}}
-  @media(max-width:520px){.commission-leadership{grid-template-columns:1fr}.commission-card-head{align-items:flex-start}.commission-count{font-size:9px}.member-admin-actions{flex-direction:column}.member-admin-actions .btn{padding:6px 7px;font-size:9px}.member-admin-grid .panel,.commission-admin-grid .panel{padding:16px}}
-  
-  
+:root{--navy:#08753B;--navy2:#075B32;--blue:#0D9248;--gold:#A8D9B9;--bg:#F3F8F4;--text:#183328;--muted:#718579;--line:#E1EBE4;--white:#fff;--green:#198754}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}.app-shell{min-height:100vh;display:flex}.sidebar{width:258px;background:linear-gradient(180deg,var(--navy2),#08753B);color:#fff;padding:25px 16px;display:flex;flex-direction:column;flex-shrink:0}.brand{display:flex;align-items:center;gap:12px;padding:0 9px 30px}.brand-mark{width:43px;height:43px;border:1px solid #c7a75e;border-radius:14px;display:grid;place-items:center;color:#FFFFFF;font-weight:800}.brand b{display:block;font-size:15px;letter-spacing:.3px}.brand small{color:#D0E7D7;font-size:11px}.sidebar nav{display:grid;gap:7px}.nav-item{border:0;background:transparent;color:#D9EADF;text-align:left;padding:12px 14px;border-radius:10px;font:inherit;cursor:pointer;display:flex;gap:13px;align-items:center}.nav-item.active,.nav-item:hover{background:#ffffff1b;color:#fff}.side-foot{margin-top:auto;color:#D0E7D7;font-size:11px;padding:20px 9px}.status-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#77D39B;margin-right:7px}.main{min-width:0;flex:1;display:flex;flex-direction:column}.topbar{height:91px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 34px;position:sticky;top:0;z-index:5}.eyebrow{font-size:10px;letter-spacing:1.35px;font-weight:800;color:#8292a4}.topbar h1{font-size:22px;margin:1px 0 0}.top-actions{display:flex;align-items:center;gap:10px}.role-chip{background:#E8F5EC;color:var(--navy);font-size:12px;font-weight:700;padding:7px 12px;border-radius:20px}.btn{border:0;border-radius:9px;padding:10px 15px;font-weight:700;font-size:13px;cursor:pointer}.btn-outline{border:1px solid #CDE1D3;background:#fff;color:var(--navy)}.btn-primary{background:var(--navy);color:#fff}.full{width:100%;margin-top:8px}.mobile-menu{display:none}.content{padding:27px 34px;max-width:1500px;width:100%;margin:auto;flex:1}.welcome{background:linear-gradient(110deg,#08753B,#0BA257);color:white;border-radius:16px;padding:27px 32px;display:flex;justify-content:space-between;align-items:center;overflow:hidden;position:relative}.welcome h2{font-size:25px;margin:5px 0}.welcome p{margin:0;color:#E5F5E9;font-size:13px}.eyebrow.light{color:#DDF3E4}.welcome-seal{width:94px;height:94px;border:2px solid #C6E8D1;border-radius:50%;display:grid;place-items:center;color:#FFFFFF;font-size:22px;font-weight:800;box-shadow:0 0 0 8px #ffffff0d;margin-right:15px}.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:20px 0}.stat-card,.panel{background:#fff;border:1px solid var(--line);border-radius:13px;box-shadow:0 3px 14px #1c35500a}.stat-card{padding:18px 20px}.stat-card span{display:block;color:#64796B;font-size:12px}.stat-card strong{display:block;font-size:29px;line-height:1.4;color:var(--navy);margin:3px 0}.stat-card small{color:#91A398;font-size:11px}.dashboard-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:16px}.panel{padding:19px 21px;margin-bottom:17px}.panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:17px}.panel h3{font-size:15px;margin:0}.panel-head p{font-size:11px;color:var(--muted);margin:3px 0 0}.chart-placeholder{display:flex;align-items:center;gap:28px;min-height:130px;padding:5px 12px}.donut{width:116px;height:116px;border-radius:50%;background:conic-gradient(#0D9248 0 72%,#A8D9B9 72% 100%);position:relative}.donut:after{content:"";position:absolute;inset:24px;background:white;border-radius:50%}.legend{display:grid;gap:10px;font-size:12px;color:#5D7565}.legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:7px}.blue{background:#0D9248}.gold{background:#A8D9B9}.summary-line{display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid #E8F0EA;font-size:12px}.summary-line:last-child{border:0}.summary-line span{color:var(--muted)}.summary-line b{font-weight:650}.text-green{color:var(--green)}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left;font-size:12px}th{color:#718579;font-weight:700;background:#F4F9F5;padding:11px 12px}td{padding:12px;border-bottom:1px solid #E8F0EA}td.empty{text-align:center;color:#91a0ae;padding:28px}.text-btn{border:0;background:none;color:var(--blue);font-weight:700;cursor:pointer}footer{text-align:center;color:#829488;font-size:11px;padding:16px;border-top:1px solid var(--line)}.modal-backdrop{position:fixed;inset:0;background:#052B1888;z-index:20;display:grid;place-items:center;padding:20px}.modal{width:min(420px,100%);background:white;border-radius:16px;padding:29px;position:relative;box-shadow:0 20px 80px #06351C30}.modal h2{margin:5px 0;font-size:22px}.modal p{color:var(--muted);font-size:13px;margin:0 0 20px}.modal label{display:block;font-size:12px;font-weight:700;margin:13px 0}.modal input{display:block;width:100%;padding:12px;border:1px solid #D5E4D9;border-radius:8px;margin-top:6px;font:inherit}.modal-close{position:absolute;right:17px;top:13px;border:0;background:none;font-size:25px;color:#8492a0;cursor:pointer}.form-error{color:#c0392b;font-size:12px;min-height:17px}.toast{position:fixed;bottom:22px;right:22px;background:#075B32;color:#fff;padding:12px 17px;border-radius:9px;box-shadow:0 8px 30px #06351C30;opacity:0;transform:translateY(10px);transition:.2s;z-index:30;font-size:13px}.toast.show{opacity:1;transform:none}.hidden{display:none!important}.bridge-frame{position:absolute;width:1px;height:1px;border:0;left:-10000px}.admin-only{display:none}.is-admin .admin-only{display:flex}@media(max-width:850px){.sidebar{position:fixed;z-index:10;left:-270px;top:0;bottom:0;transition:.2s}.sidebar.open{left:0}.topbar{height:76px;padding:0 17px;gap:12px}.mobile-menu{display:block;border:0;background:none;font-size:21px;color:var(--navy)}.content{padding:18px 15px}.stats-grid{grid-template-columns:repeat(2,1fr);gap:10px}.stat-card{padding:14px}.stat-card strong{font-size:25px}.dashboard-grid{grid-template-columns:1fr}.welcome{padding:23px}.welcome-seal{width:65px;height:65px;margin:0;font-size:17px}.welcome h2{font-size:21px}.topbar h1{font-size:19px}.top-actions{gap:6px}.role-chip{display:none}}@media(max-width:430px){.welcome-seal{display:none}.topbar{padding:0 12px}.btn{padding:9px 10px;font-size:12px}.panel{padding:16px}.stats-grid{gap:8px}}
+
+/* Modul usulan koreksi nama/gelar */
+.page-intro{margin:4px 0 20px}.page-intro h2{font-size:24px;color:var(--navy);margin:4px 0}.page-intro p{max-width:850px;color:var(--muted);font-size:13px;margin:0}.form-panel{max-width:980px;padding:24px}.status-tag{font-size:11px;font-weight:750;border-radius:30px;padding:6px 11px}.status-tag.pending{background:#EAF7EE;color:#17633A}.stack-form{display:grid;gap:16px}.stack-form label{display:grid;gap:6px;font-size:12px;font-weight:700;color:#3F5B49}.stack-form input,.stack-form select,.stack-form textarea{width:100%;border:1px solid #D5E4D9;border-radius:9px;padding:11px 12px;font:inherit;font-size:13px;color:var(--text);background:#fff}.stack-form input:focus,.stack-form select:focus,.stack-form textarea:focus{outline:2px solid #0D924833;border-color:var(--blue)}.stack-form textarea{resize:vertical}.preview-box{background:#F3F9F4;border:1px solid #DFEBE2;border-radius:10px;padding:12px 14px;display:grid;gap:4px}.preview-box span,.preview-box small{font-size:11px;color:var(--muted)}.preview-box strong{font-size:15px;color:var(--navy);min-height:22px}.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}.form-actions{display:flex;justify-content:flex-end;gap:9px}.privacy-note{color:#718579;font-size:11px;margin:5px 2px}.review-actions{display:flex;gap:6px;flex-wrap:wrap}.btn-small{padding:7px 10px;font-size:11px}.correction-table{min-width:850px}.correction-table td{vertical-align:top;max-width:260px}.correction-table td small{display:block;color:#829488;font-size:10px;margin-top:4px}.proposed-cell{color:var(--navy)}.form-error{color:#b42318;font-size:12px;min-height:16px}
+@media(max-width:650px){.form-panel{padding:17px}.form-row{grid-template-columns:1fr}.form-actions{justify-content:stretch}.form-actions .btn{flex:1}.page-intro h2{font-size:21px}.panel-head{gap:10px;align-items:flex-start}}
+
+/* Identitas visual resmi MUI Provinsi Kepulauan Riau */
+.brand-logo{width:50px;height:50px;object-fit:contain;background:#fff;border-radius:50%;padding:2px;flex:0 0 50px;box-shadow:0 2px 10px #003d1c26}
+.brand{gap:12px}
+.welcome-seal{background:#fff;border:0;padding:5px;box-shadow:0 0 0 7px #ffffff22;margin-right:15px}
+.welcome-seal img{display:block;width:100%;height:100%;object-fit:contain;border-radius:50%}
+.login-brand{display:flex;align-items:center;gap:13px;margin:0 0 12px}
+.login-brand img{width:62px;height:62px;object-fit:contain;flex:0 0 62px}
+.login-brand h2{margin:3px 0 0}
+.nav-item.active,.nav-item:hover{background:#ffffff20;color:#fff}
+.btn-primary:hover{background:#066A36}
+.btn-outline:hover{border-color:#0D9248;background:#F1F8F3}
+.text-btn:hover{color:#075B32}
+@media(max-width:850px){.welcome-seal{width:72px;height:72px;margin:0;padding:4px}}
+
+/* V1.3 — struktur organisasi bertingkat dan profil unggulan */
+.org-welcome{min-height:150px;margin-bottom:18px}.org-welcome h2{font-size:30px;margin:6px 0}.period-chip{display:inline-flex;align-items:center;background:#EAF7EE;color:#17633A;border-radius:20px;padding:7px 12px;font-size:11px;font-weight:750;white-space:nowrap}.featured-panel,.organization-panel{padding:22px 24px}.featured-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:13px}.profile-card{display:flex;align-items:center;gap:13px;padding:14px;border:1px solid #E0EBE3;border-radius:12px;background:#fff;min-width:0;text-align:left;box-shadow:0 3px 12px #0D5B2E08}.featured-profile{min-height:104px;background:linear-gradient(135deg,#F8FCF9,#fff)}.tree-profile{max-width:290px;min-width:230px}.profile-avatar{width:52px;height:52px;flex:0 0 52px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:linear-gradient(135deg,#D9F0E0,#A8D9B9);color:#075B32;font-size:16px;font-weight:850;border:2px solid #CDE8D5}.featured-profile .profile-avatar{width:64px;height:64px;flex-basis:64px}.profile-avatar img{width:100%;height:100%;object-fit:cover}.profile-copy{display:grid;gap:3px;min-width:0}.profile-copy strong{font-size:13px;line-height:1.35;overflow-wrap:anywhere;color:#163B29}.profile-copy small{font-size:11px;color:#718579}.profile-title{font-size:10px;line-height:1.3;text-transform:uppercase;letter-spacing:.7px;font-weight:850;color:#0D9248}.org-chart{overflow-x:auto;padding:8px 4px 22px}.org-tree{list-style:none;margin:0;padding:0;display:grid;gap:15px;min-width:max-content}.org-node{list-style:none;position:relative}.org-node>ul{list-style:none;margin:13px 0 0 24px;padding:0 0 0 22px;border-left:2px solid #CDE5D4;display:grid;gap:12px}.org-node>ul>.org-node:before{content:"";position:absolute;left:-24px;top:25px;width:22px;border-top:2px solid #CDE5D4}.org-node.depth-0>.profile-card{border-left:4px solid #0D9248}.org-node.depth-1>.profile-card{border-left:4px solid #58B67C}.org-node.depth-2>.profile-card{border-left:4px solid #A8D9B9}.org-loading,.empty-state{padding:24px;text-align:center;color:#718579;font-size:13px;background:#F6FAF7;border:1px dashed #CFE2D4;border-radius:11px}.connection-error{padding:18px;background:#FFF8F3;border:1px solid #F0D5C8;border-radius:10px;color:#8A3C22}.connection-error p{margin:6px 0;font-size:13px}.connection-error small{font-size:11px}.org-config-table{min-width:1040px}.org-config-table td{vertical-align:middle}.org-config-table td small{display:block;color:#718579;font-size:10px;margin-top:4px}.org-config-table select,.org-config-table input[type=number],.org-config-table input[type=text],.org-config-table td>input{width:100%;min-width:125px;padding:9px 10px;border:1px solid #D5E4D9;border-radius:8px;background:#fff;font:inherit;font-size:12px;color:#183328}.highlight-check{display:flex;align-items:center;gap:7px;white-space:nowrap;font-size:11px;font-weight:650;color:#17633A}.highlight-check input{width:16px;height:16px;accent-color:#0D9248}.form-actions{margin-top:12px}.login-brand img{background:#fff;border-radius:50%;padding:2px}.modal{width:min(520px,100%)}.modal input{font-size:14px;padding:14px}.modal .form-error{font-size:12px;line-height:1.45}.btn-primary{background:#08753B}.btn-primary:hover{background:#075B32}
+@media(min-width:1000px){.featured-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.org-tree{min-width:100%;grid-template-columns:repeat(2,minmax(0,1fr))}.org-tree>.org-node{min-width:0}.org-tree>.org-node>.profile-card{max-width:none}}
+@media(max-width:850px){.org-welcome h2{font-size:23px}.featured-panel,.organization-panel{padding:17px}.featured-grid{grid-template-columns:1fr}.tree-profile{min-width:230px}.org-tree{min-width:max-content}.org-config-table{min-width:1000px}}
+
+.connection-test{padding:0;margin:0 0 8px;font-size:11px;text-align:left}.connection-test:disabled{opacity:.55;cursor:wait}.modal .connection-test{color:#08753B}
+
+
+/* V1.4 — dashboard hierarchy and quick name correction */
+.org-welcome{min-height:218px;margin-bottom:17px;padding:32px 38px;border-radius:20px;background:radial-gradient(circle at 78% 34%,#36B56F 0,#149A54 23%,transparent 24%),linear-gradient(118deg,#064B2C 0%,#08753B 48%,#109A52 100%);box-shadow:0 16px 38px #0B65351A;isolation:isolate}
+.welcome-copy{position:relative;z-index:2;max-width:720px}.welcome-kicker{display:flex;align-items:center;gap:9px;color:#D9F3E2;font-size:10px;font-weight:850;letter-spacing:1.55px}.kicker-dot{width:7px;height:7px;border-radius:50%;background:#BCEACB;box-shadow:0 0 0 5px #FFFFFF18}.org-welcome h2{font-size:34px;line-height:1.15;letter-spacing:-.7px;margin:13px 0 8px;color:#fff}.org-welcome p{font-size:14px;line-height:1.65;color:#E2F5E9;max-width:610px}.welcome-period{display:inline-flex;align-items:center;gap:12px;padding:8px 13px;margin-top:17px;border:1px solid #FFFFFF38;border-radius:11px;background:#FFFFFF12;color:#fff}.welcome-period span{font-size:9px;letter-spacing:1px;color:#C9EBD5;font-weight:800}.welcome-period b{font-size:11px}.welcome-seal{position:relative;z-index:2;width:124px;height:124px;flex:0 0 124px;border:5px solid #FFFFFFD9;background:#fff;border-radius:50%;padding:4px;box-shadow:0 0 0 10px #FFFFFF18,0 16px 35px #003D1F3D;margin-right:5px}.welcome-seal img{width:100%;height:100%;object-fit:contain;border-radius:50%}.welcome-orbit{position:absolute;z-index:1;border:1px solid #FFFFFF21;border-radius:50%;pointer-events:none}.orbit-one{width:330px;height:330px;right:-55px;top:-72px}.orbit-two{width:245px;height:245px;right:-12px;top:-30px}
+.org-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 19px}.summary-tile{display:flex;align-items:center;gap:13px;min-height:76px;padding:14px 16px;background:#fff;border:1px solid #E2EDE5;border-radius:14px;box-shadow:0 4px 15px #144A2B08}.summary-symbol{display:grid;place-items:center;width:39px;height:39px;flex:0 0 39px;border-radius:12px;background:#EAF7EE;color:#08753B;font-size:20px;font-weight:800}.summary-tile-2 .summary-symbol{background:#F2F8E9;color:#548A32}.summary-tile-3 .summary-symbol{background:#EAF4F5;color:#247A78}.summary-tile-4 .summary-symbol{background:#F4F0FA;color:#7B5A9E}.summary-tile strong{display:block;color:#123E28;font-size:24px;line-height:1.1;font-weight:850}.summary-tile small{display:block;color:#778A7D;font-size:10px;margin-top:5px;font-weight:650}
+.featured-panel,.organization-panel{padding:23px 25px;border-radius:16px;box-shadow:0 6px 22px #144A2B09;margin-bottom:18px}.section-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:19px}.section-heading h3{font-size:18px;letter-spacing:-.25px;color:#143E2A;margin:3px 0}.section-heading p{font-size:12px;color:#7B8E81;margin:0}.section-kicker{font-size:9px;letter-spacing:1.35px;font-weight:850;color:#139451}.period-chip{border:1px solid #D8EDE0;background:#F0F8F2;color:#17633A;padding:8px 13px}.featured-grid{gap:13px;grid-template-columns:repeat(auto-fit,minmax(245px,1fr))}.profile-card{border-color:#E1ECE4;border-radius:14px;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}.profile-card:hover{transform:translateY(-2px);border-color:#BBDCC6;box-shadow:0 10px 25px #0D5B2E12}.featured-profile{min-height:112px;padding:15px;background:linear-gradient(145deg,#F7FCF8,#fff 70%)}.featured-profile:nth-child(1){border-color:#BBDCC6;background:linear-gradient(145deg,#EAF7EE,#fff 78%)}.profile-avatar{background:linear-gradient(135deg,#D5F0DE,#9BD6AF);border-color:#D3EBDD;color:#075B32}.featured-profile .profile-avatar{width:66px;height:66px;flex-basis:66px}.profile-copy{flex:1}.profile-title{font-size:9px;letter-spacing:1px;color:#16864B}.profile-name-line{display:flex;align-items:center;gap:7px;min-width:0}.profile-copy strong{font-size:13px;line-height:1.4;color:#153D29;min-width:0}.profile-copy small{font-size:10px;color:#829286}
+.name-edit-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;flex:0 0 auto;border:1px solid #C9E5D2;border-radius:7px;background:#F2FAF4;color:#08753B;padding:4px 7px;font:inherit;font-size:10px;font-weight:700;line-height:1.2;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s}.name-edit-btn span:first-child{font-size:13px;line-height:1}.name-edit-btn:hover{background:#E2F4E8;border-color:#8EC9A2}.tree-profile{min-width:240px;max-width:340px;background:#fff}.org-chart{padding:10px 3px 20px}.org-tree{gap:17px}.org-tree>.org-node{min-width:0}.org-node>ul{border-left:2px solid #CFE7D7;gap:11px;margin-top:12px;padding-left:22px}.org-node>ul>.org-node:before{border-color:#CFE7D7;top:26px}.org-node.depth-0>.profile-card{border-left:4px solid #08753B;background:#F8FCF9}.org-node.depth-1>.profile-card{border-left:4px solid #239B5A}.org-node.depth-2>.profile-card{border-left:4px solid #70BD8B}.org-node.depth-3>.profile-card{border-left:4px solid #B1D8BD}.org-node.depth-4>.profile-card,.org-node.depth-5>.profile-card{border-left:4px solid #D0E5D6}.organization-panel .section-heading{margin-bottom:14px}.organization-panel .section-heading .btn{white-space:nowrap}
+.members-hero{display:flex;align-items:center;justify-content:space-between;gap:20px;background:linear-gradient(115deg,#07512E,#098345 66%,#18A15B);padding:25px 30px;border-radius:18px;color:#fff;margin-bottom:17px;overflow:hidden}.members-hero h2{font-size:26px;margin:7px 0}.members-hero p{margin:0;color:#DDF3E4;font-size:13px}.members-hero-mark{width:74px;height:74px;display:grid;place-items:center;border:1px solid #FFFFFF80;border-radius:50%;font-size:19px;font-weight:900;box-shadow:0 0 0 8px #FFFFFF12}.members-panel{padding:22px 24px}.members-panel-head{flex-wrap:wrap}.member-search{display:flex;align-items:center;gap:8px;min-width:240px;padding:0 11px;border:1px solid #DCE9DF;background:#F9FCFA;border-radius:9px;color:#39825A}.member-search input{width:100%;border:0;outline:0;background:transparent;padding:9px 0;font:inherit;font-size:12px;color:#183328}.member-directory{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.member-directory-row{display:flex;align-items:center;gap:11px;min-width:0;padding:12px;border:1px solid #E5EEE7;border-radius:11px;background:#fff}.member-initial{display:grid;place-items:center;width:39px;height:39px;flex:0 0 39px;border-radius:50%;background:#E5F4E9;color:#08753B;font-size:12px;font-weight:850}.member-directory-name{display:grid;gap:3px;min-width:0;flex:1}.member-directory-name strong{font-size:12px;color:#153D29;overflow-wrap:anywhere}.member-directory-name small{font-size:10px;color:#849489}.directory-edit{font-size:10px;padding:6px 8px}.connection-error{display:flex;align-items:flex-start;gap:14px;padding:21px;background:#FFF9F4;border:1px solid #F0D9C9;border-radius:13px;color:#873D24}.connection-icon{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:50%;background:#FCE8DB;color:#A34D28;font-size:20px;font-weight:900}.connection-error p{margin:6px 0 5px}.connection-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.org-loading{display:flex;align-items:center;justify-content:center;gap:10px;min-height:88px}.loader-dot{width:9px;height:9px;border-radius:50%;background:#0D9248;box-shadow:0 0 0 5px #0D924814;animation:pulse-dot 1s infinite alternate}@keyframes pulse-dot{to{box-shadow:0 0 0 9px #0D924800;opacity:.55}}
+@media(min-width:1000px){.org-tree{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.org-tree>.org-node{width:100%}}
+@media(max-width:850px){.org-welcome{padding:24px;min-height:190px}.org-welcome h2{font-size:27px}.welcome-seal{width:91px;height:91px;flex-basis:91px}.org-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.summary-tile{min-height:68px;padding:11px}.summary-tile strong{font-size:21px}.section-heading h3{font-size:16px}.featured-panel,.organization-panel{padding:18px}.member-directory{grid-template-columns:1fr}.members-hero{padding:22px}.members-hero h2{font-size:22px}}
+@media(max-width:520px){.org-welcome{padding:22px 18px;min-height:0}.org-welcome h2{font-size:24px}.org-welcome p{font-size:12px;max-width:275px}.welcome-kicker{font-size:8px;letter-spacing:1px}.welcome-seal{width:69px;height:69px;flex-basis:69px;border-width:3px;margin:0}.welcome-period{gap:7px;padding:7px 9px}.welcome-period span{font-size:8px}.welcome-period b{font-size:10px}.orbit-one{right:-185px}.orbit-two{right:-150px}.summary-symbol{width:34px;height:34px;flex-basis:34px}.summary-tile strong{font-size:19px}.summary-tile small{font-size:9px}.section-heading{align-items:flex-start}.section-heading .btn{font-size:9px;padding:7px}.featured-grid{grid-template-columns:1fr}.profile-card{padding:12px}.tree-profile{min-width:230px}.org-tree{min-width:max-content}.org-chart{overflow-x:auto}.members-hero{padding:20px 17px}.members-hero-mark{width:58px;height:58px;flex-basis:58px;font-size:15px}.members-hero h2{font-size:20px}.member-search{min-width:100%;width:100%}.members-panel{padding:16px}.member-directory-row{gap:8px;padding:10px}.directory-edit{padding:6px}.name-edit-btn span:last-child{font-size:9px}}
+
+
+
+/* V1.9 — CRUD anggota dan struktur komisi */
+.member-admin-grid,.commission-admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:18px;align-items:start}
+.member-editor-panel,.member-bulk-panel,.commission-editor-panel,.commission-assignment-panel{padding:20px}
+.member-admin-grid .panel,.commission-admin-grid .panel{margin-bottom:0}
+.member-admin-actions,.commission-admin-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.member-inactive{opacity:.67;background:#F7F8F7}
+.member-inactive .member-initial{background:#E9ECEA;color:#68736B}
+.btn-danger{background:#FFF3F0;border:1px solid #F0CBC2;color:#A53A28}
+.btn-danger:hover{background:#FCE6E0;border-color:#E8B0A4}
+#memberForm .form-actions,#bulkMemberForm .form-actions,#commissionForm .form-actions,#commissionAssignmentForm .form-actions{justify-content:flex-start}
+.field-help{display:block;color:#7B8E81;font-size:10px;font-weight:450;line-height:1.5;margin-top:5px}
+.commission-public-panel{padding:23px 25px;margin-bottom:18px;border-radius:16px;box-shadow:0 6px 22px #144A2B09}
+.commission-public-list{display:grid;gap:13px}
+.commission-public-card{border:1px solid #DDEBE1;border-radius:14px;padding:17px;background:linear-gradient(145deg,#FBFEFC,#fff)}
+.commission-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:14px}
+.commission-card-head h4{font-size:17px;color:#153D29;margin:4px 0}
+.commission-card-head p{font-size:11px;color:#718579;margin:0;max-width:700px}
+.commission-count{flex:0 0 auto;border-radius:20px;background:#EAF7EE;color:#17633A;padding:6px 10px;font-size:10px;font-weight:750}
+.commission-leadership{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.commission-role{display:grid;gap:4px;background:#F2F8F4;border:1px solid #E0EEE4;border-radius:10px;padding:12px}
+.commission-role small{font-size:9px;color:#16864B;font-weight:850;text-transform:uppercase;letter-spacing:.8px}
+.commission-role b{font-size:13px;color:#153D29}
+.commission-role span{font-size:10px;color:#718579}
+.commission-role.empty-role{background:#FAFBFA}
+.commission-role.empty-role b{color:#89968D;font-weight:600}
+.commission-members{margin-top:14px}
+.commission-members>strong{display:block;font-size:11px;color:#43614E;margin-bottom:8px}
+.commission-member-list{display:flex;gap:7px;flex-wrap:wrap}
+.commission-member-list span{background:#F3F7F4;border:1px solid #E4ECE6;color:#3E5948;border-radius:18px;padding:6px 10px;font-size:10px}
+.commission-empty-members{font-size:11px;color:#89968D;margin:0}
+.commission-admin-list{display:grid;gap:9px}
+.commission-admin-row{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:14px;border:1px solid #E2ECE5;border-radius:11px;background:#fff}
+.commission-admin-copy{display:grid;gap:4px;min-width:0}
+.commission-admin-copy>b{font-size:13px;color:#153D29}
+.commission-admin-copy>small,.commission-admin-copy>span{font-size:10px;color:#718579;overflow-wrap:anywhere}
+#commissionAssignmentForm select[multiple]{min-height:160px}
+@media(max-width:850px){.member-admin-grid,.commission-admin-grid{grid-template-columns:1fr}.commission-admin-row{align-items:flex-start;flex-direction:column}.commission-admin-actions{justify-content:flex-start}.commission-public-panel{padding:18px}}
+@media(max-width:520px){.commission-leadership{grid-template-columns:1fr}.commission-card-head{align-items:flex-start}.commission-count{font-size:9px}.member-admin-actions{flex-direction:column}.member-admin-actions .btn{padding:6px 7px;font-size:9px}.member-admin-grid .panel,.commission-admin-grid .panel{padding:16px}}
+
+
 /* V1.9.8 — Direktori anggota dalam tabel per komisi */
 .member-directory-groups{display:grid;grid-template-columns:1fr;gap:14px}
 .member-group-card{border:1px solid #DDEBE1;border-radius:13px;background:#fff;overflow:hidden}
@@ -133,7 +133,8 @@
         <button type="button" class="nav-item" data-page="koreksi">✎ <span>Usulkan Koreksi</span></button>
         <button type="button" class="nav-item admin-only" data-page="persetujuan">✓ <span>Persetujuan Koreksi</span></button>
         <button type="button" class="nav-item admin-only" data-page="struktur">⌘ <span>Atur Struktur</span></button>
-        <button type="button" class="nav-item admin-only" data-page="komisi">▤ <span>Komisi</span></button>
+        <button type="button" class="nav-item admin-only" data-page="komisi">▤ <span>Susunan Komisi</span></button>
+        <button type="button" class="nav-item admin-only" data-page="daftar-komisi">▤ <span>Daftar Komisi</span></button>
         <button type="button" class="nav-item admin-only" data-page="laporan">▤ <span>Laporan</span></button>
         <button type="button" class="nav-item admin-only" data-page="pengguna">⚙ <span>Pengguna</span></button>
       </nav>
@@ -445,10 +446,10 @@ function openLogin(){$("#loginModal").classList.remove("hidden");}
 function closeLogin(){$("#loginModal").classList.add("hidden");}
 $("#loginBtn").addEventListener("click",openLogin);$ ("[data-close]").addEventListener("click",closeLogin);
 $("#loginModal").addEventListener("click",e=>{if(e.target.id==="loginModal")closeLogin();});
-$("#loginForm").addEventListener("submit",async e=>{e.preventDefault();$("#loginError").textContent="";const f=new FormData(e.currentTarget);try{const r=await api("login",{username:f.get("username"),password:f.get("password")});sessionToken=r.token;muiSessionSet("mui_session",sessionToken);applyAdmin(r.user);closeLogin();toast("Berhasil masuk.");if(currentPage==="persetujuan")await renderAdminCorrections();else if(currentPage==="struktur")await renderOrgSettings();else if(currentPage==="anggota")await renderMembersPage();else if(currentPage==="komisi")await renderCommissionsPage();}catch(err){$("#loginError").textContent=err.message;}});
+$("#loginForm").addEventListener("submit",async e=>{e.preventDefault();$("#loginError").textContent="";const f=new FormData(e.currentTarget);try{const r=await api("login",{username:f.get("username"),password:f.get("password")});sessionToken=r.token;muiSessionSet("mui_session",sessionToken);applyAdmin(r.user);closeLogin();toast("Berhasil masuk.");if(currentPage==="persetujuan")await renderAdminCorrections();else if(currentPage==="struktur")await renderOrgSettings();else if(currentPage==="anggota")await renderMembersPage();else if(currentPage==="komisi")await renderCommissionsPage();else if(currentPage==="daftar-komisi")await renderCommissionCatalogPage();}catch(err){$("#loginError").textContent=err.message;}});
 $("#testConnectionBtn").addEventListener("click",async()=>{const b=$("#testConnectionBtn");b.disabled=true;$("#loginError").textContent="Menghubungkan ulang ke Apps Script dan memeriksa database…";try{const r=await checkServerConnection(true);$("#loginError").textContent=`Koneksi berhasil · Database aktif · ${r.version}`;}catch(err){$("#loginError").textContent=err.message;}finally{b.disabled=false;}});
 function applyAdmin(user){document.body.classList.add("is-admin");$("#roleChip").textContent=user.role||"Admin";$("#loginBtn").classList.add("hidden");$("#logoutBtn").classList.remove("hidden");}
-$("#logoutBtn").addEventListener("click",async()=>{try{await api("logout");}catch(_){}sessionToken="";muiSessionRemove("mui_session");document.body.classList.remove("is-admin");$("#roleChip").textContent="Publik";$("#loginBtn").classList.remove("hidden");$("#logoutBtn").classList.add("hidden");toast("Anda telah keluar.");if(["persetujuan","struktur","komisi"].includes(currentPage)){currentPage="dashboard";$("[data-page=dashboard]").click();}else if(currentPage==="anggota"){await renderMembersPage();}});
+$("#logoutBtn").addEventListener("click",async()=>{try{await api("logout");}catch(_){}sessionToken="";muiSessionRemove("mui_session");document.body.classList.remove("is-admin");$("#roleChip").textContent="Publik";$("#loginBtn").classList.remove("hidden");$("#logoutBtn").classList.add("hidden");toast("Anda telah keluar.");if(["persetujuan","struktur","komisi","daftar-komisi"].includes(currentPage)){currentPage="dashboard";$("[data-page=dashboard]").click();}else if(currentPage==="anggota"){await renderMembersPage();}});
 
 function setActiveNav(page){document.querySelectorAll(".nav-item").forEach(x=>x.classList.toggle("active",x.dataset.page===page));}
 async function renderCorrectionForm(prefill={}){
@@ -553,7 +554,7 @@ async function renderMembersPage(){
   function makeAdminGroups(commissionData){
     const result=[],assigned=new Set();
     const main=createGroup("main","Kepengurusan Utama","utama",0);
-    rows.filter(m=>String(m.status||"Aktif").toLowerCase()!=="nonaktif"&&String(m.jabatanUtama||"").trim()).forEach(m=>{
+    rows.filter(m=>String(m.status||"Aktif").toLowerCase()!=="nonaktif"&&String(m.jabatanUtama||"").trim()).slice().sort((a,b)=>(Number(a.urutanUtama)||0)-(Number(b.urutanUtama)||0)).forEach(m=>{
       addGroupMember(main,m,m.jabatanUtama||"Pengurus");assigned.add(String(m.id));
     });
     if(main.members.length)result.push(main);
@@ -564,9 +565,9 @@ async function renderMembersPage(){
       const group=createGroup("commission-"+c.id,String(c.nama||"Komisi tanpa nama")+(inactive?" · Nonaktif":""),"komisi",c.urutan,c.status);
       const byId=id=>rows.find(m=>String(m.id)===String(id)&&String(m.status||"Aktif").toLowerCase()!=="nonaktif");
       const chairman=byId(c.ketuaId),secretary=byId(c.sekretarisId);
-      if(chairman){addGroupMember(group,chairman,"Ketua");assigned.add(String(chairman.id));}
-      if(secretary){addGroupMember(group,secretary,"Sekretaris");assigned.add(String(secretary.id));}
-      (c.memberIds||[]).forEach(id=>{const m=byId(id);if(m){addGroupMember(group,m,"Anggota");assigned.add(String(m.id));}});
+      const roleById={};if(chairman)roleById[String(chairman.id)]="Ketua";if(secretary)roleById[String(secretary.id)]="Sekretaris";
+      const orderIds=c.memberOrderIds&&c.memberOrderIds.length?c.memberOrderIds:[chairman&&chairman.id,secretary&&secretary.id].concat(c.memberIds||[]).filter(Boolean);
+      orderIds.forEach(id=>{const m=byId(id);if(m){addGroupMember(group,m,roleById[String(id)]||"Anggota");assigned.add(String(m.id));}});
       if(group.members.length||!inactive)result.push(group);
     });
 
@@ -582,7 +583,7 @@ async function renderMembersPage(){
   function makePublicGroups(organization){
     const result=[],assigned=new Set(),byId=id=>rows.find(m=>String(m.id)===String(id));
     const main=createGroup("main","Kepengurusan Utama","utama",0);
-    (organization.nodes||[]).forEach(p=>{
+    (organization.nodes||[]).slice().sort((a,b)=>(Number(a.urutan)||0)-(Number(b.urutan)||0)).forEach(p=>{
       const member=byId(p.anggotaId);
       if(member){addGroupMember(main,member,p.jabatan||"Pengurus");assigned.add(String(member.id));}
     });
@@ -590,9 +591,8 @@ async function renderMembersPage(){
 
     (organization.commissions||[]).forEach((c,index)=>{
       const group=createGroup("commission-"+c.id,String(c.nama||"Komisi"),"komisi",c.urutan||index);
-      if(c.ketua){const m=byId(c.ketua.anggotaId);if(m){addGroupMember(group,m,"Ketua");assigned.add(String(m.id));}}
-      if(c.sekretaris){const m=byId(c.sekretaris.anggotaId);if(m){addGroupMember(group,m,"Sekretaris");assigned.add(String(m.id));}}
-      (c.anggota||[]).forEach(p=>{const m=byId(p.anggotaId);if(m){addGroupMember(group,m,p.jabatan||"Anggota");assigned.add(String(m.id));}});
+      const people=[c.ketua,c.sekretaris].concat(c.anggota||[]).filter(Boolean).sort((a,b)=>(Number(a.urutan)||0)-(Number(b.urutan)||0));
+      people.forEach(p=>{const m=byId(p.anggotaId);if(m){const role=p===c.ketua?"Ketua":p===c.sekretaris?"Sekretaris":(p.jabatan||"Anggota");addGroupMember(group,m,role);assigned.add(String(m.id));}});
       result.push(group);
     });
 
@@ -623,13 +623,15 @@ async function renderMembersPage(){
         }else{
           actions='<button class="name-edit-btn directory-edit" type="button" data-edit-name data-member-id="'+esc(m.id)+'" data-current-name="'+esc(m.nama)+'"><span aria-hidden="true">✎</span><span>Edit nama</span></button>';
         }
-        return '<tr><td class="member-row-number">'+(index+1)+'</td><td><strong class="member-table-name">'+esc(m.nama)+'</strong></td><td>'+esc(role)+'</td>'+
+        const sortable=isAdmin&&!q&&active&&(group.kind==="utama"||group.kind==="komisi");
+        const handle=sortable?'<button type="button" class="drag-handle" title="Seret untuk mengubah urutan" aria-label="Seret untuk mengubah urutan">⠿</button>':'';
+        return '<tr data-member-row="'+esc(m.id)+'" data-group-key="'+esc(group.key)+'" draggable="'+(sortable?'true':'false')+'"><td class="member-row-number">'+(index+1)+'</td><td class="drag-cell">'+handle+'</td><td><strong class="member-table-name">'+esc(m.nama)+'</strong></td><td>'+esc(role)+'</td>'+
           (isAdmin?'<td><span class="member-status '+(active?'is-active':'is-inactive')+'">'+(active?'Aktif':'Nonaktif')+'</span></td>':'')+
           '<td>'+actions+'</td></tr>';
       }).join("");
-      const colspan=isAdmin?5:4;
+      const colspan=isAdmin?6:4;
       html+='<section class="member-group-card"><div class="member-group-head"><div><span class="section-kicker">'+(group.kind==="komisi"?"KOMISI MUI KEPRI":group.kind==="utama"?"STRUKTUR ORGANISASI":"DIREKTORI ANGGOTA")+'</span><h4>'+esc(group.title)+'</h4></div><span class="member-group-count">'+visible.length+' anggota</span></div>'+
-        '<div class="table-wrap"><table class="member-directory-table"><thead><tr><th>No.</th><th>Nama Anggota</th><th>Jabatan</th>'+cols+'</tr></thead><tbody>'+
+        '<div class="table-wrap"><table class="member-directory-table"><thead><tr><th>No.</th>'+(isAdmin?'<th>Seret</th>':'')+'<th>Nama Anggota</th><th>Jabatan</th>'+cols+'</tr></thead><tbody>'+
         (rowsHtml||'<tr><td colspan="'+colspan+'" class="empty">Belum ada anggota pada kelompok ini.</td></tr>')+'</tbody></table></div></section>';
     });
     target.innerHTML=html||'<div class="empty-state">Tidak ada anggota yang cocok dengan pencarian.</div>';
@@ -647,6 +649,35 @@ async function renderMembersPage(){
     draw();
   }
   search.addEventListener("input",draw);
+  let draggedMemberId="",draggedGroupKey="";
+  target.addEventListener("dragstart",e=>{
+    const row=e.target.closest("tr[data-member-row][draggable='true']");
+    if(!row||!isAdmin)return;
+    draggedMemberId=row.dataset.memberRow;draggedGroupKey=row.dataset.groupKey;
+    row.classList.add("is-dragging");
+    if(e.dataTransfer){e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",draggedMemberId);}
+  });
+  target.addEventListener("dragover",e=>{
+    const row=e.target.closest("tr[data-member-row][draggable='true']");
+    if(!row||!draggedMemberId||row.dataset.groupKey!==draggedGroupKey)return;
+    e.preventDefault();if(e.dataTransfer)e.dataTransfer.dropEffect="move";
+    const body=row.parentElement,rect=row.getBoundingClientRect();
+    const after=e.clientY>rect.top+rect.height/2;
+    body.insertBefore(document.querySelector("tr.is-dragging"),after?row.nextSibling:row);
+  });
+  target.addEventListener("drop",async e=>{
+    const row=e.target.closest("tr[data-member-row][draggable='true']");
+    if(!row||!draggedMemberId||row.dataset.groupKey!==draggedGroupKey)return;
+    e.preventDefault();
+    const body=row.parentElement,ids=Array.from(body.querySelectorAll("tr[data-member-row]")).map(x=>x.dataset.memberRow);
+    const groupKey=draggedGroupKey;draggedMemberId="";draggedGroupKey="";
+    try{const result=await api("saveMemberGroupOrder",{groupKey,memberIds:ids});toast(result.updated+" posisi anggota berhasil diperbarui.");await loadRows();}
+    catch(err){toast("Urutan tidak tersimpan: "+err.message);await loadRows();}
+  });
+  target.addEventListener("dragend",e=>{
+    target.querySelectorAll(".is-dragging").forEach(x=>x.classList.remove("is-dragging"));
+    draggedMemberId="";draggedGroupKey="";
+  });
   try{await loadRows();}catch(err){target.innerHTML='<div class="connection-error"><b>Direktori belum dapat dimuat</b><p>'+esc(err.message)+'</p></div>';}
 
   if(!isAdmin)return;
@@ -700,87 +731,155 @@ async function renderMembersPage(){
     }
   });
 }
+
 async function renderCommissionsPage(){
-  $("#pageTitle").textContent="Data Komisi";
+  $("#pageTitle").textContent="Susunan Komisi";
   $("#appContent").innerHTML=
-    '<section class="page-intro"><div class="eyebrow">PENGELOLAAN KOMISI</div><h2>Komisi MUI Provinsi Kepulauan Riau</h2><p>Buat komisi, lalu tetapkan ketua, sekretaris, dan beberapa anggota. Struktur komisi akan tampil di bawah kepengurusan utama pada halaman publik.</p></section>'+
-    '<div class="commission-admin-grid"><section class="panel commission-editor-panel"><div class="panel-head"><div><h3 id="commissionFormTitle">Tambah komisi</h3><p>Nama dan keterangan komisi.</p></div></div>'+
-    '<form id="commissionForm" class="stack-form"><input type="hidden" name="id"><label>Nama komisi <input name="nama" maxlength="160" required placeholder="Contoh: Komisi Fatwa"></label>'+
-    '<label>Keterangan / ruang lingkup <textarea name="keterangan" rows="3" maxlength="1000" placeholder="Tugas dan ruang lingkup komisi (opsional)"></textarea></label>'+
-    '<label>Urutan tampilan <input name="urutan" type="number" min="0" max="9999" value="0"></label><div class="form-actions"><button type="button" class="btn btn-outline hidden" id="cancelCommissionEdit">Batal edit</button><button class="btn btn-primary" type="submit" id="saveCommissionBtn">Simpan komisi</button></div></form></section>'+
-    '<section class="panel commission-assignment-panel"><div class="panel-head"><div><h3>Susunan personel komisi</h3><p>Ketua dan sekretaris wajib berbeda orang.</p></div></div>'+
+    '<section class="page-intro"><div class="eyebrow">PENGELOLAAN PERSONEL</div><h2>Susunan Personel Komisi</h2><p>Pilih komisi, lalu tentukan ketua, sekretaris, dan anggota. Untuk menambah atau mengubah daftar serta tugas komisi, gunakan menu Daftar Komisi.</p></section>'+
+    '<section class="panel commission-assignment-panel"><div class="panel-head"><div><h3>Pengaturan personel</h3><p>Ketua dan sekretaris wajib orang yang berbeda.</p></div><button type="button" class="btn btn-outline" id="refreshCommissionAssignments">Muat ulang</button></div>'+
     '<form id="commissionAssignmentForm" class="stack-form"><label>Pilih komisi <select name="komisiId" id="commissionSelect" required><option value="">Memuat komisi…</option></select></label>'+
     '<div class="form-row"><label>Ketua komisi <select name="ketuaId" id="commissionChair" required><option value="">Pilih ketua</option></select></label><label>Sekretaris komisi <select name="sekretarisId" id="commissionSecretary" required><option value="">Pilih sekretaris</option></select></label></div>'+
-    '<label>Anggota komisi <select name="memberIds" id="commissionMembers" multiple size="7"></select><small class="field-help">Gunakan Ctrl (Windows) atau Cmd (Mac) untuk memilih lebih dari satu nama. Ketua dan sekretaris tidak perlu dipilih kembali di sini.</small></label>'+
-    '<div class="form-actions"><button class="btn btn-primary" type="submit" id="saveCommissionAssignmentBtn">Simpan susunan komisi</button></div></form></section></div>'+
-    '<section class="panel table-panel"><div class="panel-head"><div><h3>Daftar komisi</h3><p id="commissionCount">Memuat data komisi…</p></div><button class="btn btn-outline" id="refreshCommissions">Muat ulang</button></div><div id="commissionList" class="commission-admin-list"><div class="org-loading">Memuat komisi…</div></div></section>';
-  const form=$("#commissionForm"),assignment=$("#commissionAssignmentForm"),select=$("#commissionSelect");
+    '<label>Anggota komisi <select name="memberIds" id="commissionMembers" multiple size="9"></select><small class="field-help">Gunakan Ctrl (Windows) atau Cmd (Mac) untuk memilih lebih dari satu nama. Ketua dan sekretaris tidak perlu dipilih kembali di sini.</small></label>'+
+    '<div class="form-actions"><button class="btn btn-primary" type="submit" id="saveCommissionAssignmentBtn">Simpan susunan komisi</button></div></form></section>'+
+    '<section class="panel table-panel"><div class="panel-head"><div><h3>Ringkasan komisi aktif</h3><p id="commissionAssignmentCount">Memuat data…</p></div></div><div id="commissionAssignmentSummary" class="commission-admin-list"><div class="org-loading">Memuat komisi…</div></div></section>';
+  const assignment=$("#commissionAssignmentForm"),select=$("#commissionSelect");
   const chair=$("#commissionChair"),secretary=$("#commissionSecretary"),memberSelect=$("#commissionMembers");
-  const list=$("#commissionList"),cancel=$("#cancelCommissionEdit");let items=[],members=[];
-  function resetCommissionForm(){form.reset();form.elements.id.value="";form.elements.urutan.value="0";
-    $("#commissionFormTitle").textContent="Tambah komisi";$("#saveCommissionBtn").textContent="Simpan komisi";cancel.classList.add("hidden");}
+  const summary=$("#commissionAssignmentSummary");let items=[],members=[];
   function setAssignmentOptions(selectedId){
     const opts=members.map(m=>'<option value="'+esc(m.id)+'">'+esc(m.nama)+'</option>').join("");
-    chair.innerHTML='<option value="">Pilih ketua</option>'+opts;secretary.innerHTML='<option value="">Pilih sekretaris</option>'+opts;memberSelect.innerHTML=opts;
+    chair.innerHTML='<option value="">Pilih ketua</option>'+opts;
+    secretary.innerHTML='<option value="">Pilih sekretaris</option>'+opts;
+    memberSelect.innerHTML=opts;
     const current=items.find(x=>String(x.id)===String(selectedId));
     if(current){chair.value=current.ketuaId||"";secretary.value=current.sekretarisId||"";
       Array.from(memberSelect.options).forEach(o=>o.selected=(current.memberIds||[]).includes(o.value));}
     else{chair.value="";secretary.value="";Array.from(memberSelect.options).forEach(o=>o.selected=false);}
   }
-  function drawCommissions(){
+  function drawSummary(){
     const active=items.filter(x=>String(x.status||"Aktif").toLowerCase()!=="nonaktif");
-    $("#commissionCount").textContent=items.length+" komisi · "+active.length+" aktif";
-    list.innerHTML=items.map(c=>{
-      const enabled=String(c.status||"Aktif").toLowerCase()!=="nonaktif";
+    $("#commissionAssignmentCount").textContent=active.length+" komisi aktif";
+    summary.innerHTML=active.map(c=>{
       const chairName=members.find(m=>m.id===c.ketuaId)?.nama||"Belum ditetapkan";
       const secretaryName=members.find(m=>m.id===c.sekretarisId)?.nama||"Belum ditetapkan";
-      return '<article class="commission-admin-row '+(enabled?'':'member-inactive')+'"><div class="commission-admin-copy"><b>'+esc(c.nama)+'</b><small>'+esc(c.keterangan||'Tanpa keterangan')+'</small><span>Ketua: '+esc(chairName)+' · Sekretaris: '+esc(secretaryName)+'</span><span>'+((c.memberIds||[]).length)+' anggota tambahan'+(enabled?'':' · NONAKTIF')+'</span></div><div class="commission-admin-actions"><button type="button" class="btn btn-outline btn-small" data-commission-edit="'+esc(c.id)+'">Edit</button><button type="button" class="btn btn-outline btn-small" data-commission-config="'+esc(c.id)+'">Atur personel</button>'+(enabled?'<button type="button" class="btn btn-danger btn-small" data-commission-delete="'+esc(c.id)+'">Nonaktifkan</button>':'<button type="button" class="btn btn-primary btn-small" data-commission-activate="'+esc(c.id)+'">Aktifkan</button>')+'</div></article>';
-    }).join("")||'<div class="empty-state">Belum ada komisi. Tambahkan komisi melalui formulir di atas.</div>';
+      return '<article class="commission-admin-row"><div class="commission-admin-copy"><b>'+esc(c.nama)+'</b><small>'+esc(c.keterangan||"Tugas komisi belum diisi")+'</small><span>Ketua: '+esc(chairName)+' · Sekretaris: '+esc(secretaryName)+'</span><span>'+(c.memberIds||[]).length+' anggota tambahan</span></div><button type="button" class="btn btn-outline btn-small" data-select-assignment="'+esc(c.id)+'">Atur personel</button></article>';
+    }).join("")||'<div class="empty-state">Belum ada komisi aktif. Tambahkan terlebih dahulu melalui menu Daftar Komisi.</div>';
   }
   async function load(){
-    list.innerHTML='<div class="org-loading">Memuat komisi…</div>';
+    summary.innerHTML='<div class="org-loading">Memuat komisi…</div>';
     try{
       const data=await api("adminCommissions");items=data.items||[];members=data.members||[];
-      select.innerHTML='<option value="">Pilih komisi</option>'+items.filter(x=>String(x.status||"Aktif").toLowerCase()!=="nonaktif").map(x=>'<option value="'+esc(x.id)+'">'+esc(x.nama)+'</option>').join("");
-      const opts='<option value="">Pilih anggota</option>'+members.map(m=>'<option value="'+esc(m.id)+'">'+esc(m.nama)+'</option>').join("");
-      chair.innerHTML=opts;secretary.innerHTML=opts;memberSelect.innerHTML=members.map(m=>'<option value="'+esc(m.id)+'">'+esc(m.nama)+'</option>').join("");
-      drawCommissions();if(select.value)setAssignmentOptions(select.value);
-      else if(select.options.length>1){select.selectedIndex=1;setAssignmentOptions(select.value);}else setAssignmentOptions("");
-    }catch(err){list.innerHTML='<div class="connection-error"><b>Data komisi tidak dapat dimuat</b><p>'+esc(err.message)+'</p></div>';}
+      const active=items.filter(x=>String(x.status||"Aktif").toLowerCase()!=="nonaktif");
+      select.innerHTML='<option value="">Pilih komisi</option>'+active.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.nama)+'</option>').join("");
+      drawSummary();
+      if(select.value)setAssignmentOptions(select.value);
+      else if(select.options.length>1){select.selectedIndex=1;setAssignmentOptions(select.value);}
+      else setAssignmentOptions("");
+    }catch(err){summary.innerHTML='<div class="connection-error"><b>Data komisi tidak dapat dimuat</b><p>'+esc(err.message)+'</p></div>';}
   }
-  form.addEventListener("submit",async e=>{
-    e.preventDefault();const button=$("#saveCommissionBtn");button.disabled=true;
-    try{const result=await api("saveCommission",Object.fromEntries(new FormData(form).entries()));
-      toast("Komisi berhasil disimpan.");resetCommissionForm();await load();select.value=result.id;setAssignmentOptions(result.id);}
-    catch(err){toast(err.message);}finally{button.disabled=false;}
+  select.addEventListener("change",()=>setAssignmentOptions(select.value));
+  summary.addEventListener("click",e=>{
+    const b=e.target.closest("[data-select-assignment]");if(!b)return;
+    select.value=b.dataset.selectAssignment;setAssignmentOptions(select.value);assignment.scrollIntoView({behavior:"smooth",block:"center"});
   });
-  cancel.addEventListener("click",resetCommissionForm);select.addEventListener("change",()=>setAssignmentOptions(select.value));
   assignment.addEventListener("submit",async e=>{
     e.preventDefault();const button=$("#saveCommissionAssignmentBtn");
     const payload={komisiId:select.value,ketuaId:chair.value,sekretarisId:secretary.value,memberIds:Array.from(memberSelect.selectedOptions).map(o=>o.value)};
     button.disabled=true;
-    try{const result=await api("saveCommissionAssignments",payload);toast("Susunan komisi tersimpan · "+result.anggota+" personel.");
-      await load();select.value=payload.komisiId;setAssignmentOptions(payload.komisiId);}
+    try{const result=await api("saveCommissionAssignments",payload);toast("Susunan komisi tersimpan · "+result.anggota+" personel.");await load();select.value=payload.komisiId;setAssignmentOptions(payload.komisiId);}
     catch(err){toast(err.message);}finally{button.disabled=false;}
   });
-  list.addEventListener("click",async e=>{
-    const edit=e.target.closest("[data-commission-edit]");
-    if(edit){const c=items.find(x=>String(x.id)===String(edit.dataset.commissionEdit));if(!c)return;
-      form.elements.id.value=c.id;form.elements.nama.value=c.nama;form.elements.keterangan.value=c.keterangan||"";form.elements.urutan.value=Number(c.urutan)||0;
-      $("#commissionFormTitle").textContent="Edit komisi";$("#saveCommissionBtn").textContent="Simpan perubahan";cancel.classList.remove("hidden");
-      form.scrollIntoView({behavior:"smooth",block:"center"});return;}
-    const config=e.target.closest("[data-commission-config]");
-    if(config){select.value=config.dataset.commissionConfig;setAssignmentOptions(select.value);assignment.scrollIntoView({behavior:"smooth",block:"center"});return;}
-    const off=e.target.closest("[data-commission-delete]");
-    if(off){if(!window.confirm("Nonaktifkan komisi ini? Data susunan tetap tersimpan."))return;off.disabled=true;
-      try{await api("deleteCommission",{id:off.dataset.commissionDelete});toast("Komisi dinonaktifkan.");await load();}
-      catch(err){toast(err.message);off.disabled=false;}return;}
-    const on=e.target.closest("[data-commission-activate]");
-    if(on){const c=items.find(x=>String(x.id)===String(on.dataset.commissionActivate));if(!c)return;
-      try{await api("saveCommission",{id:c.id,nama:c.nama,keterangan:c.keterangan,urutan:c.urutan,status:"Aktif"});toast("Komisi diaktifkan kembali.");await load();}
-      catch(err){toast(err.message);}}
+  $("#refreshCommissionAssignments").addEventListener("click",load);
+  await load();
+}
+
+async function renderCommissionCatalogPage(){
+  $("#pageTitle").textContent="Daftar Komisi";
+  $("#appContent").innerHTML=
+    '<section class="page-intro"><div class="eyebrow">MASTER DATA ORGANISASI</div><h2>Daftar Komisi MUI Provinsi Kepulauan Riau</h2><p>Kelola nama komisi dan uraian tugas/fungsinya. Uraian ini juga akan ditampilkan pada halaman struktur organisasi publik.</p></section>'+
+    '<div class="commission-catalog-grid"><section class="panel commission-editor-panel"><div class="panel-head"><div><h3 id="catalogFormTitle">Tambah komisi</h3><p>Lengkapi nama dan tugas utama komisi.</p></div></div>'+
+    '<form id="commissionCatalogForm" class="stack-form"><input type="hidden" name="id"><label>Nama komisi <input name="nama" maxlength="160" required placeholder="Contoh: Komisi Fatwa"></label>'+
+    '<label>Penjelasan tugas dan fungsi <textarea name="keterangan" rows="7" maxlength="3000" required placeholder="Jelaskan tanggung jawab, ruang lingkup, dan tugas utama komisi."></textarea><small class="field-help">Maksimal 3.000 karakter. Penjelasan akan tampil di halaman publik.</small></label>'+
+    '<label>Urutan tampilan <input name="urutan" type="number" min="0" max="9999" value="0"></label>'+
+    '<div class="form-actions"><button type="button" class="btn btn-outline hidden" id="cancelCatalogEdit">Batal edit</button><button type="submit" class="btn btn-primary" id="saveCatalogBtn">Simpan komisi</button></div></form></section>'+
+    '<section class="panel table-panel commission-catalog-panel"><div class="panel-head"><div><h3>Komisi terdaftar</h3><p id="catalogCount">Memuat data…</p></div><button class="btn btn-outline" type="button" id="refreshCatalog">Muat ulang</button></div>'+
+    '<div id="commissionCatalogList" class="commission-catalog-list"><div class="org-loading">Memuat komisi…</div></div><p class="field-help">Seret ikon ⠿ untuk mengubah urutan tampilan komisi.</p></section></div>';
+  const form=$("#commissionCatalogForm"),list=$("#commissionCatalogList"),cancel=$("#cancelCatalogEdit");
+  let items=[];
+  function resetForm(){
+    form.reset();form.elements.id.value="";form.elements.urutan.value="0";
+    $("#catalogFormTitle").textContent="Tambah komisi";$("#saveCatalogBtn").textContent="Simpan komisi";cancel.classList.add("hidden");
+  }
+  function draw(){
+    const active=items.filter(x=>String(x.status||"Aktif").toLowerCase()!=="nonaktif");
+    $("#catalogCount").textContent=items.length+" komisi terdaftar · "+active.length+" aktif";
+    list.innerHTML=items.map(c=>{
+      const enabled=String(c.status||"Aktif").toLowerCase()!=="nonaktif";
+      return '<article class="commission-catalog-card '+(enabled?'':'member-inactive')+'" data-commission-card="'+esc(c.id)+'" draggable="true">'+
+        '<div class="commission-catalog-main"><span class="drag-handle catalog-drag-handle" title="Seret untuk mengubah urutan">⠿</span><div class="commission-admin-copy"><div class="catalog-title-row"><b>'+esc(c.nama)+'</b><span class="member-status '+(enabled?'is-active':'is-inactive')+'">'+(enabled?'Aktif':'Nonaktif')+'</span></div><small class="catalog-task-label">Tugas dan fungsi</small><p>'+esc(c.keterangan||'Penjelasan tugas belum diisi.')+'</p></div></div>'+
+        '<div class="commission-admin-actions"><button type="button" class="btn btn-outline btn-small" data-catalog-edit="'+esc(c.id)+'">Edit</button>'+(enabled?'<button type="button" class="btn btn-danger btn-small" data-catalog-delete="'+esc(c.id)+'">Hapus</button>':'<button type="button" class="btn btn-primary btn-small" data-catalog-activate="'+esc(c.id)+'">Aktifkan</button>')+'</div></article>';
+    }).join("")||'<div class="empty-state">Belum ada komisi. Tambahkan komisi melalui formulir ini.</div>';
+  }
+  async function load(){
+    list.innerHTML='<div class="org-loading">Memuat komisi…</div>';
+    try{const data=await api("adminCommissions");items=(data.items||[]).slice().sort((a,b)=>(Number(a.urutan)||0)-(Number(b.urutan)||0));draw();}
+    catch(err){list.innerHTML='<div class="connection-error"><b>Daftar komisi tidak dapat dimuat</b><p>'+esc(err.message)+'</p></div>';}
+  }
+  form.addEventListener("submit",async e=>{
+    e.preventDefault();const button=$("#saveCatalogBtn");button.disabled=true;
+    const submittedForm=e.currentTarget;
+    try{
+      const result=await api("saveCommission",Object.fromEntries(new FormData(submittedForm).entries()));
+      toast("Data komisi berhasil disimpan.");resetForm();await load();
+      const card=Array.from(list.querySelectorAll("[data-commission-card]")).find(x=>x.dataset.commissionCard===String(result.id));if(card)card.scrollIntoView({behavior:"smooth",block:"center"});
+    }catch(err){toast(err.message);}finally{button.disabled=false;}
   });
-  $("#refreshCommissions").addEventListener("click",load);await load();
+  cancel.addEventListener("click",resetForm);
+  list.addEventListener("click",async e=>{
+    const edit=e.target.closest("[data-catalog-edit]");
+    if(edit){
+      const c=items.find(x=>String(x.id)===String(edit.dataset.catalogEdit));if(!c)return;
+      form.elements.id.value=c.id;form.elements.nama.value=c.nama||"";form.elements.keterangan.value=c.keterangan||"";form.elements.urutan.value=Number(c.urutan)||0;
+      $("#catalogFormTitle").textContent="Edit komisi";$("#saveCatalogBtn").textContent="Simpan perubahan";cancel.classList.remove("hidden");
+      form.scrollIntoView({behavior:"smooth",block:"center"});form.elements.nama.focus();return;
+    }
+    const del=e.target.closest("[data-catalog-delete]");
+    if(del){
+      const c=items.find(x=>String(x.id)===String(del.dataset.catalogDelete));if(!c)return;
+      if(!window.confirm('Hapus komisi "'+c.nama+'"? Data personelnya tetap disimpan dan komisi dapat diaktifkan kembali.'))return;
+      del.disabled=true;
+      try{await api("deleteCommission",{id:c.id});toast("Komisi dihapus (dinonaktifkan).");await load();}
+      catch(err){toast(err.message);del.disabled=false;}return;
+    }
+    const activate=e.target.closest("[data-catalog-activate]");
+    if(activate){
+      const c=items.find(x=>String(x.id)===String(activate.dataset.catalogActivate));if(!c)return;
+      activate.disabled=true;
+      try{await api("saveCommission",{id:c.id,nama:c.nama,keterangan:c.keterangan,urutan:c.urutan,status:"Aktif"});toast("Komisi diaktifkan kembali.");await load();}
+      catch(err){toast(err.message);activate.disabled=false;}
+    }
+  });
+  let draggedCard=null;
+  list.addEventListener("dragstart",e=>{
+    const card=e.target.closest("[data-commission-card]");if(!card)return;
+    draggedCard=card;if(e.dataTransfer){e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",card.dataset.commissionCard);}
+    card.classList.add("is-dragging");
+  });
+  list.addEventListener("dragover",e=>{
+    const card=e.target.closest("[data-commission-card]");if(!card||!draggedCard||card===draggedCard)return;
+    e.preventDefault();if(e.dataTransfer)e.dataTransfer.dropEffect="move";
+    const rect=card.getBoundingClientRect(),after=e.clientY>rect.top+rect.height/2;
+    list.insertBefore(draggedCard,after?card.nextSibling:card);
+  });
+  list.addEventListener("drop",async e=>{
+    if(!draggedCard)return;e.preventDefault();
+    const ids=Array.from(list.querySelectorAll("[data-commission-card]")).map(x=>x.dataset.commissionCard);
+    draggedCard.classList.remove("is-dragging");draggedCard=null;
+    try{const result=await api("saveCommissionOrder",{ids});toast(result.updated+" komisi diurutkan ulang.");await load();}
+    catch(err){toast("Urutan komisi tidak tersimpan: "+err.message);await load();}
+  });
+  list.addEventListener("dragend",()=>{if(draggedCard)draggedCard.classList.remove("is-dragging");draggedCard=null;});
+  $("#refreshCatalog").addEventListener("click",load);
+  await load();
 }
 
 async function renderOrgSettings(){
@@ -793,11 +892,29 @@ async function renderOrgSettings(){
       const items=await api("adminOrganizationConfig");
       if(!items.length){area.innerHTML='<div class="empty-state">Belum ada penempatan pengurus. Isi sheet <b>Penempatan</b> terlebih dahulu. Setiap baris akan mendapat ID posisi otomatis setelah menjalankan setupDatabase().</div>';return;}
       const options=items.map(x=>`<option value="${esc(x.id)}">${esc(x.nama)} — ${esc(x.jabatan)}</option>`).join("");
-      area.innerHTML=`<div class="table-wrap"><table class="org-config-table"><thead><tr><th>Nama / Jabatan</th><th>Atasan langsung</th><th>Urutan</th><th>Profil unggulan</th><th>Label tampilan</th></tr></thead><tbody>${items.map(x=>`<tr data-org-config-row="${esc(x.id)}"><td><b>${esc(x.nama)}</b><small>${esc(x.jabatan)}${x.komisi?" · "+esc(x.komisi):""}</small></td><td><select name="parent"><option value="">Tidak memiliki atasan / posisi puncak</option>${items.filter(y=>y.id!==x.id).map(y=>`<option value="${esc(y.id)}" ${y.id===x.parentPlacementId?"selected":""}>${esc(y.nama)} — ${esc(y.jabatan)}</option>`).join("")}</select></td><td><input name="urutan" type="number" min="0" max="9999" value="${Number(x.urutan)||0}"></td><td><label class="highlight-check"><input name="highlight" type="checkbox" ${x.highlight?"checked":""}><span>Tampilkan</span></label></td><td><input name="highlightLabel" maxlength="80" value="${esc(x.highlightLabel||"")}" placeholder="Contoh: Ketua Umum"></td></tr>`).join("")}</tbody></table></div>`;
+      area.innerHTML=`<p class="field-help">Seret ikon ⠿ untuk mengubah urutan posisi. Hubungan atasan-bawahan tetap mengikuti kolom Atasan langsung.</p><div class="table-wrap"><table class="org-config-table"><thead><tr><th>Seret</th><th>Nama / Jabatan</th><th>Atasan langsung</th><th>Urutan</th><th>Profil unggulan</th><th>Label tampilan</th></tr></thead><tbody>${items.map(x=>`<tr data-org-config-row="${esc(x.id)}" draggable="true"><td class="drag-cell"><span class="drag-handle" title="Seret untuk mengubah urutan">⠿</span></td><td><b>${esc(x.nama)}</b><small>${esc(x.jabatan)}${x.komisi?" · "+esc(x.komisi):""}</small></td><td><select name="parent"><option value="">Tidak memiliki atasan / posisi puncak</option>${items.filter(y=>y.id!==x.id).map(y=>`<option value="${esc(y.id)}" ${y.id===x.parentPlacementId?"selected":""}>${esc(y.nama)} — ${esc(y.jabatan)}</option>`).join("")}</select></td><td><input name="urutan" type="number" min="0" max="9999" value="${Number(x.urutan)||0}"></td><td><label class="highlight-check"><input name="highlight" type="checkbox" ${x.highlight?"checked":""}><span>Tampilkan</span></label></td><td><input name="highlightLabel" maxlength="80" value="${esc(x.highlightLabel||"")}" placeholder="Contoh: Ketua Umum"></td></tr>`).join("")}</tbody></table></div>`;
       save.disabled=false;
     }catch(err){area.innerHTML=`<div class="connection-error"><b>Pengaturan tidak dapat dimuat</b><p>${esc(err.message)}</p></div>`;}
   }
   $("#refreshOrgConfig").addEventListener("click",load);
+  let draggedOrgRow=null;
+  area.addEventListener("dragstart",e=>{
+    const row=e.target.closest("[data-org-config-row]");if(!row)return;
+    draggedOrgRow=row;row.classList.add("is-dragging");
+    if(e.dataTransfer){e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",row.dataset.orgConfigRow);}
+  });
+  area.addEventListener("dragover",e=>{
+    const row=e.target.closest("[data-org-config-row]");if(!row||!draggedOrgRow||row===draggedOrgRow)return;
+    e.preventDefault();if(e.dataTransfer)e.dataTransfer.dropEffect="move";
+    const body=row.parentElement,rect=row.getBoundingClientRect();
+    body.insertBefore(draggedOrgRow,e.clientY>rect.top+rect.height/2?row.nextSibling:row);
+  });
+  area.addEventListener("drop",e=>{
+    if(!draggedOrgRow)return;e.preventDefault();
+    Array.from(area.querySelectorAll("[data-org-config-row]")).forEach((row,index)=>{row.querySelector('[name="urutan"]').value=index;});
+    draggedOrgRow.classList.remove("is-dragging");draggedOrgRow=null;
+  });
+  area.addEventListener("dragend",()=>{if(draggedOrgRow)draggedOrgRow.classList.remove("is-dragging");draggedOrgRow=null;});
   save.addEventListener("click",async()=>{
     const rows=Array.from(area.querySelectorAll("[data-org-config-row]"));
     const items=rows.map(row=>({id:row.dataset.orgConfigRow,parentPlacementId:row.querySelector('[name="parent"]').value,urutan:row.querySelector('[name="urutan"]').value,highlight:row.querySelector('[name="highlight"]').checked,highlightLabel:row.querySelector('[name="highlightLabel"]').value}));
@@ -820,8 +937,11 @@ async function navigate(page, context={}){
     if(!sessionToken){toast("Masuk sebagai admin untuk mengatur struktur organisasi.");openLogin();return;}
     await renderOrgSettings();
   } else if(page==="komisi"){
-    if(!sessionToken){toast("Masuk sebagai admin untuk mengelola komisi.");openLogin();return;}
+    if(!sessionToken){toast("Masuk sebagai admin untuk mengelola susunan komisi.");openLogin();return;}
     await renderCommissionsPage();
+  } else if(page==="daftar-komisi"){
+    if(!sessionToken){toast("Masuk sebagai admin untuk mengelola daftar komisi.");openLogin();return;}
+    await renderCommissionCatalogPage();
   } else {$("#pageTitle").textContent=document.querySelector(`[data-page="${page}"] span`).textContent;$("#appContent").innerHTML=`<section class="page-intro"><div class="eyebrow">MODUL SIM MUI KEPRI</div><h2>${esc($("#pageTitle").textContent)}</h2><p>Modul ini akan diaktifkan pada tahap pengembangan berikutnya.</p></section>`;}
 }
 $("#navigation").addEventListener("click",e=>{const b=e.target.closest("[data-page]");if(!b)return;navigate(b.dataset.page);});
