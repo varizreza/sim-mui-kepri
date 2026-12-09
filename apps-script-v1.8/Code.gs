@@ -7,7 +7,7 @@
  * appended; no existing data is cleared or replaced by setupDatabase().
  */
 
-const MUI_VERSION = '1.9.9';
+const MUI_VERSION = '1.10.0';
 const MUI_SESSION_TTL = 21600;
 const MUI_SHEETS = {
   Anggota: ['AnggotaID', 'NamaLengkap', 'FotoURL', 'Status', 'Email', 'NoHP', 'CreatedAt', 'UpdatedAt'],
@@ -378,10 +378,13 @@ function adminMembers_() { return buildAdminDirectoryData_().members; }
 
 function getOrCreatePosition_(ss,name,level) {
   const title=String(name||'').trim().slice(0,120);if(!title)return '';
-  const sheet=ensureSheet_(ss,'Jabatan');
-  const found=readRecords_(sheet).find(r=>String(r.data.NamaJabatan||'').trim().toLocaleLowerCase('id')===title.toLocaleLowerCase('id'));
-  if(found){if(!isActive_(found.data.Status))setCell_(sheet,found.row,'Status','Aktif');return String(found.data.JabatanID||found.row);}
-  const records=readRecords_(sheet),nextOrder=records.reduce((m,r)=>Math.max(m,Number(r.data.Urutan)||0),0)+1,id=Utilities.getUuid();
+  const sheet=ensureSheet_(ss,'Jabatan'),records=readRecords_(sheet);
+  const found=records.find(r=>String(r.data.NamaJabatan||'').trim().toLocaleLowerCase('id')===title.toLocaleLowerCase('id'));
+  if(found){
+    if(!isActive_(found.data.Status))batchSetFields_(sheet,[{row:found.row,fields:{Status:'Aktif'}}]);
+    return String(found.data.JabatanID||found.row);
+  }
+  const nextOrder=records.reduce((m,r)=>Math.max(m,Number(r.data.Urutan)||0),0)+1,id=Utilities.getUuid();
   appendRecord_(sheet,{JabatanID:id,NamaJabatan:title,Level:String(level||'Pengurus'),Urutan:nextOrder,Status:'Aktif'});
   return id;
 }
