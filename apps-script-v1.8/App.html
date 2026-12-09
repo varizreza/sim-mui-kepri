@@ -256,9 +256,9 @@ async function renderMembersPage(){
       const group=createGroup("commission-"+c.id,String(c.nama||"Komisi tanpa nama")+(inactive?" · Nonaktif":""),"komisi",c.urutan,c.status);
       const byId=id=>rows.find(m=>String(m.id)===String(id)&&String(m.status||"Aktif").toLowerCase()!=="nonaktif");
       const chairman=byId(c.ketuaId),secretary=byId(c.sekretarisId);
-      if(chairman){addGroupMember(group,chairman,"Ketua");assigned.add(String(chairman.id));}
-      if(secretary){addGroupMember(group,secretary,"Sekretaris");assigned.add(String(secretary.id));}
-      (c.memberIds||[]).forEach(id=>{const m=byId(id);if(m){addGroupMember(group,m,"Anggota");assigned.add(String(m.id));}});
+      const roleById={};if(chairman)roleById[String(chairman.id)]="Ketua";if(secretary)roleById[String(secretary.id)]="Sekretaris";
+      const orderIds=c.memberOrderIds&&c.memberOrderIds.length?c.memberOrderIds:[chairman&&chairman.id,secretary&&secretary.id].concat(c.memberIds||[]).filter(Boolean);
+      orderIds.forEach(id=>{const m=byId(id);if(m){addGroupMember(group,m,roleById[String(id)]||"Anggota");assigned.add(String(m.id));}});
       if(group.members.length||!inactive)result.push(group);
     });
 
@@ -282,9 +282,8 @@ async function renderMembersPage(){
 
     (organization.commissions||[]).forEach((c,index)=>{
       const group=createGroup("commission-"+c.id,String(c.nama||"Komisi"),"komisi",c.urutan||index);
-      if(c.ketua){const m=byId(c.ketua.anggotaId);if(m){addGroupMember(group,m,"Ketua");assigned.add(String(m.id));}}
-      if(c.sekretaris){const m=byId(c.sekretaris.anggotaId);if(m){addGroupMember(group,m,"Sekretaris");assigned.add(String(m.id));}}
-      (c.anggota||[]).forEach(p=>{const m=byId(p.anggotaId);if(m){addGroupMember(group,m,p.jabatan||"Anggota");assigned.add(String(m.id));}});
+      const people=[c.ketua,c.sekretaris].concat(c.anggota||[]).filter(Boolean).sort((a,b)=>(Number(a.urutan)||0)-(Number(b.urutan)||0));
+      people.forEach(p=>{const m=byId(p.anggotaId);if(m){const role=p===c.ketua?"Ketua":p===c.sekretaris?"Sekretaris":(p.jabatan||"Anggota");addGroupMember(group,m,role);assigned.add(String(m.id));}});
       result.push(group);
     });
 
@@ -304,7 +303,7 @@ async function renderMembersPage(){
       });
       if(!visible.length)return;
       visible.forEach(item=>visibleIds.add(String(item.member.id)));
-      const cols=isAdmin?'<th>Urutan</th><th>Status</th><th>Aksi</th>':'<th>Aksi</th>';
+      const cols=isAdmin?'<th>Status</th><th>Aksi</th>':'<th>Aksi</th>';
       const rowsHtml=visible.map((item,index)=>{
         const m=item.member,active=String(m.status||"Aktif").toLowerCase()!=="nonaktif";
         const role=item.roles.join(" · ")||"Jabatan belum ditetapkan";
