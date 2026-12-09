@@ -347,6 +347,45 @@ function api(action, payload = {}) {
 async function checkServerConnection() { return api("health"); }
 
 function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),3000);}
+function bindPointerReorder(container,itemSelector,handleSelector,idField,onSave,groupField){
+  if(!container||container.dataset.pointerSortReady==="true")return;
+  container.dataset.pointerSortReady="true";
+  let active=null;
+  container.addEventListener("pointerdown",e=>{
+    if(e.pointerType==="mouse"||e.button!==0)return;
+    const handle=e.target.closest(handleSelector);
+    if(!handle||!container.contains(handle))return;
+    const item=handle.closest(itemSelector);
+    if(!item)return;
+    active={item:pointerItem(item),pointerId:e.pointerId,group:groupField?String(item.dataset[groupField]||""):""};
+    item.classList.add("is-dragging");
+    try{handle.setPointerCapture(e.pointerId);}catch(_){}
+    e.preventDefault();
+  });
+  container.addEventListener("pointermove",e=>{
+    if(!active||active.pointerId!==e.pointerId)return;
+    const hit=document.elementFromPoint(e.clientX,e.clientY);
+    const target=hit&&hit.closest(itemSelector);
+    if(!target||target===active.item||!container.contains(target))return;
+    if(active.item.parentElement!==target.parentElement)return;
+    if(groupField&&String(target.dataset[groupField]||"")!==active.group)return;
+    const rect=target.getBoundingClientRect();
+    active.item.parentElement.insertBefore(active.item,e.clientY>rect.top+rect.height/2?target.nextSibling:target);
+  });
+  container.addEventListener("pointerup",async e=>{
+    if(!active||active.pointerId!==e.pointerId)return;
+    const item=active.item,parent=item.parentElement;
+    item.classList.remove("is-dragging");active=null;
+    const ids=Array.from(parent.querySelectorAll(itemSelector)).map(x=>String(x.dataset[idField]||"")).filter(Boolean);
+    try{await onSave(item,ids);}catch(err){toast(err.message||"Urutan gagal disimpan.");}
+  });
+  container.addEventListener("pointercancel",async e=>{
+    if(!active||active.pointerId!==e.pointerId)return;
+    active.item.classList.remove("is-dragging");active=null;
+    if(typeof container.__pointerSortCancel==="function")await container.__pointerSortCancel();
+  });
+}
+function pointerItem(item){return item;}
 function setStats(d={}){$("#totalAnggota").textContent=d.totalAnggota??"0";$("#totalPengurus").textContent=d.totalPengurus??"0";$("#totalKomisi").textContent=d.totalKomisi??"0";$("#totalWilayah").textContent=d.totalWilayah??"0";$("#periodLabel").textContent=d.periode||"Belum diatur";}
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function formatNamePreview(value){
@@ -678,6 +717,11 @@ async function renderMembersPage(){
     target.querySelectorAll(".is-dragging").forEach(x=>x.classList.remove("is-dragging"));
     draggedMemberId="";draggedGroupKey="";
   });
+  bindPointerReorder(target,'tr[data-member-row][draggable="true"]','.drag-handle',"memberRow",async(item,ids)=>{
+    try{const result=await api("saveMemberGroupOrder",{groupKey:item.dataset.groupKey,memberIds:ids});toast(result.updated+" posisi anggota berhasil diperbarui.");await loadRows();}
+    catch(err){toast("Urutan tidak tersimpan: "+err.message);await loadRows();}
+  },"groupKey");
+  target.__pointerSortCancel=loadRows;
   try{await loadRows();}catch(err){target.innerHTML='<div class="connection-error"><b>Direktori belum dapat dimuat</b><p>'+esc(err.message)+'</p></div>';}
 
   if(!isAdmin)return;
@@ -878,6 +922,11 @@ async function renderCommissionCatalogPage(){
     catch(err){toast("Urutan komisi tidak tersimpan: "+err.message);await load();}
   });
   list.addEventListener("dragend",()=>{if(draggedCard)draggedCard.classList.remove("is-dragging");draggedCard=null;});
+  bindPointerReorder(list,"[data-commission-card]",".catalog-drag-handle","commissionCard",async(item,ids)=>{
+    try{const result=await api("saveCommissionOrder",{ids});toast(result.updated+" komisi diurutkan ulang.");await load();}
+    catch(err){toast("Urutan komisi tidak tersimpan: "+err.message);await load();}
+  });
+  list.__pointerSortCancel=load;
   $("#refreshCatalog").addEventListener("click",load);
   await load();
 }
@@ -915,6 +964,15 @@ async function renderOrgSettings(){
     draggedOrgRow.classList.remove("is-dragging");draggedOrgRow=null;
   });
   area.addEventListener("dragend",()=>{if(draggedOrgRow)draggedOrgRow.classList.remove("is-dragging");draggedOrgRow=null;});
+  bindPointerReorder(area,"[data-org-config-row]",".drag-handle","orgConfigRow",async()=>{
+    const rows=Array.from(area.querySelectorAll("[data-org-config-row]"));
+    rows.forEach((row,index)=>{row.querySelector('[name="urutan"]').value=index;});
+    const items=rows.map(row=>({id:row.dataset.orgConfigRow,parentPlacementId:row.querySelector('[name="parent"]').value,urutan:row.querySelector('[name="urutan"]').value,highlight:row.querySelector('[name="highlight"]').checked,highlightLabel:row.querySelector('[name="highlightLabel"]').value}));
+    save.disabled=true;
+    try{const result=await api("saveOrganizationConfig",{items});toast(result.updated+" posisi berhasil diperbarui.");await load();}
+    catch(err){toast("Urutan tidak tersimpan: "+err.message);await load();}
+  });
+  area.__pointerSortCancel=load;
   save.addEventListener("click",async()=>{
     const rows=Array.from(area.querySelectorAll("[data-org-config-row]"));
     const items=rows.map(row=>({id:row.dataset.orgConfigRow,parentPlacementId:row.querySelector('[name="parent"]').value,urutan:row.querySelector('[name="urutan"]').value,highlight:row.querySelector('[name="highlight"]').checked,highlightLabel:row.querySelector('[name="highlightLabel"]').value}));
