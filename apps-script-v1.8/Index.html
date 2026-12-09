@@ -8,6 +8,13 @@
   <link rel="icon" href="https://raw.githubusercontent.com/varizreza/sim-mui-kepri/main/assets/mui-kepri-logo.webp">
   <?!= include('Styles'); ?>
   <title>SIM MUI KEPRI</title>
+  <style>
+    /* Pengaman tampilan: modal tersembunyi tidak boleh menutup seluruh aplikasi. */
+    #loginModal.hidden,.modal-backdrop.hidden{display:none!important;visibility:hidden!important;pointer-events:none!important}
+    #muiRuntimeNotice{display:none;position:fixed;z-index:99999;left:12px;right:12px;top:12px;margin:auto;max-width:850px;padding:12px 15px;border:1px solid #e8b9a8;border-radius:12px;background:#fff8f4;color:#74391f;box-shadow:0 8px 30px #44200f22;font:13px/1.5 system-ui,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;pointer-events:none}
+    #muiRuntimeNotice.show{display:block}
+    #muiRuntimeNotice strong{display:block;margin-bottom:3px}
+  </style>
 </head>
 <body>
   <div class="app-shell">
@@ -157,6 +164,40 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <div id="muiRuntimeNotice" role="status" aria-live="assertive"></div>
+  <script>
+    (function () {
+      var panel = document.getElementById("muiRuntimeNotice");
+      window.__MUI_APP_BOOT__ = "index-ready";
+      window.__MUI_REPORT_ERROR__ = function (message) {
+        if (!panel) return;
+        panel.textContent = "";
+        var title = document.createElement("strong");
+        title.textContent = "Diagnostik SIM MUI KEPRI";
+        var detail = document.createElement("div");
+        detail.textContent = String(message || "Kesalahan tidak diketahui");
+        panel.appendChild(title);
+        panel.appendChild(detail);
+        panel.classList.add("show");
+      };
+      window.__MUI_CLEAR_ERROR__ = function () {
+        if (panel) panel.classList.remove("show");
+      };
+      window.addEventListener("error", function (event) {
+        var where = event.filename ? "\\n" + event.filename + (event.lineno ? ":" + event.lineno : "") : "";
+        window.__MUI_REPORT_ERROR__("JavaScript berhenti: " + (event.message || "script error") + where);
+      });
+      window.addEventListener("unhandledrejection", function (event) {
+        var reason = event.reason && event.reason.message ? event.reason.message : String(event.reason || "Promise rejected");
+        window.__MUI_REPORT_ERROR__("Permintaan aplikasi gagal: " + reason);
+      });
+      window.setTimeout(function () {
+        if (window.__MUI_APP_BOOT__ !== "handlers-ready") {
+          window.__MUI_REPORT_ERROR__("JavaScript aplikasi tidak selesai dipasang. Periksa apakah file App.html terbaru sudah disalin ke project Apps Script dan deployment sudah memakai New version.");
+        }
+      }, 8000);
+    })();
+  </script>
   <?!= include('App'); ?>
 </body>
 </html>
