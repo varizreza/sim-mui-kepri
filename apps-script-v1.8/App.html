@@ -370,11 +370,13 @@ async function renderMembersPage(){
 
   async function loadRows(){
     if(isAdmin){
-      const result=await Promise.all([api("adminMembers"),api("adminCommissions")]);
-      rows=result[0]||[];groups=makeAdminGroups(result[1]||{items:[]});
+      const result=await api("adminDirectoryData");
+      rows=result.members||[];
+      groups=makeAdminGroups(result.commissions||{items:[]});
     }else{
-      const result=await Promise.all([api("publicMembers"),api("publicOrganization")]);
-      rows=result[0]||[];groups=makePublicGroups(result[1]||{});
+      const result=await api("publicDirectoryData");
+      rows=result.members||[];
+      groups=makePublicGroups(result||{});
     }
     draw();
   }
