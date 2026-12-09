@@ -278,7 +278,7 @@ function adminOrganizationConfig_() {
   return readRecords_(ss.getSheetByName('Penempatan')).filter(r => isActive_(r.data.Status) && !String(r.data.KomisiID || '').trim()).map(r => {
     const p = r.data, member = members[String(p.AnggotaID || '')] || {}, position = positions[String(p.JabatanID || '')] || {}, committee = committees[String(p.KomisiID || '')] || {};
     return { id: String(p.PenempatanID || r.row), anggotaId: String(p.AnggotaID || ''), nama: String(member.NamaLengkap || p.NamaLengkap || p.Nama || ''), jabatan: String(position.NamaJabatan || p.NamaJabatan || p.Jabatan || 'Pengurus'), komisi: String(committee.NamaKomisi || p.NamaKomisi || p.Komisi || ''), parentPlacementId: String(p.ParentPlacementID || ''), urutan: Number(p.Urutan || 0), highlight: truthy_(p.IsHighlight), highlightLabel: String(p.HighlightLabel || '') };
-  });
+  }).sort((a,b) => Number(a.urutan || 0) - Number(b.urutan || 0) || a.nama.localeCompare(b.nama, 'id'));
 }
 
 function saveOrganizationConfig_(payload, user) {
