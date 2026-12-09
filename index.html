@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#123b63"><meta name="description" content="Sistem Informasi Manajemen MUI Provinsi Kepulauan Riau">
+  <link rel="manifest" href="./manifest.webmanifest"><link rel="stylesheet" href="./styles.css">
+  <title>SIM MUI KEPRI</title>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand"><div class="brand-mark">MUI</div><div><b>SIM MUI KEPRI</b><small>Sistem Informasi Organisasi</small></div></div>
+      <nav id="navigation">
+        <button class="nav-item active" data-page="dashboard">▦ <span>Dashboard</span></button>
+        <button class="nav-item" data-page="anggota">♙ <span>Data Anggota</span></button>
+        <button class="nav-item" data-page="koreksi">✎ <span>Usulkan Koreksi</span></button>
+        <button class="nav-item admin-only" data-page="persetujuan">✓ <span>Persetujuan Koreksi</span></button>
+        <button class="nav-item admin-only" data-page="struktur">⌘ <span>Struktur Organisasi</span></button>
+        <button class="nav-item admin-only" data-page="laporan">▤ <span>Laporan</span></button>
+        <button class="nav-item admin-only" data-page="pengguna">⚙ <span>Pengguna</span></button>
+      </nav>
+      <div class="side-foot"><span class="status-dot"></span> Sistem Informasi MUI Kepri</div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <button class="icon-btn mobile-menu" id="menuBtn" aria-label="Menu">☰</button>
+        <div><div class="eyebrow">MAJELIS ULAMA INDONESIA</div><h1 id="pageTitle">Dashboard</h1></div>
+        <div class="top-actions"><span class="role-chip" id="roleChip">Publik</span><button class="btn btn-outline" id="loginBtn">Masuk Admin</button><button class="btn btn-outline hidden" id="logoutBtn">Keluar</button></div>
+      </header>
+      <section class="content" id="appContent">
+        <div class="welcome"><div><div class="eyebrow light">PROVINSI KEPULAUAN RIAU</div><h2>Portal Data Organisasi</h2><p>Informasi pengurus dan anggota MUI Provinsi Kepulauan Riau.</p></div><div class="welcome-seal">MUI</div></div>
+        <div class="stats-grid" id="stats">
+          <article class="stat-card"><span>Total Anggota</span><strong id="totalAnggota">—</strong><small>Data terdaftar</small></article>
+          <article class="stat-card"><span>Pengurus Aktif</span><strong id="totalPengurus">—</strong><small>Periode berjalan</small></article>
+          <article class="stat-card"><span>Komisi & Bidang</span><strong id="totalKomisi">—</strong><small>Struktur organisasi</small></article>
+          <article class="stat-card"><span>Kabupaten/Kota</span><strong id="totalWilayah">—</strong><small>Cakupan data</small></article>
+        </div>
+        <div class="dashboard-grid">
+          <article class="panel chart-panel"><div class="panel-head"><div><h3>Komposisi Anggota</h3><p>Distribusi berdasarkan jenis kelamin</p></div></div><div class="chart-placeholder" id="genderChart"><div class="donut"></div><div class="legend"><span><i class="blue"></i> Laki-laki</span><span><i class="gold"></i> Perempuan</span></div></div></article>
+          <article class="panel"><div class="panel-head"><div><h3>Ringkasan Organisasi</h3><p>Informasi periode aktif</p></div></div><div class="summary-line"><span>Periode</span><b id="periodLabel">Belum diatur</b></div><div class="summary-line"><span>Wilayah</span><b>Provinsi Kepulauan Riau</b></div><div class="summary-line"><span>Status sistem</span><b class="text-green">● Terhubung</b></div></article>
+        </div>
+        <article class="panel table-panel"><div class="panel-head"><div><h3>Pengurus Terbaru</h3><p>Daftar pengurus yang ditampilkan untuk publik</p></div><button class="text-btn" data-go="anggota">Lihat semua →</button></div><div class="table-wrap"><table><thead><tr><th>Nama</th><th>Jabatan</th><th>Komisi</th><th>Wilayah</th></tr></thead><tbody id="recentRows"><tr><td colspan="4" class="empty">Menghubungkan ke database…</td></tr></tbody></table></div></article>
+      </section>
+      <footer>© <span id="year"></span> MUI Provinsi Kepulauan Riau · SIM MUI KEPRI</footer>
+    </main>
+  </div>
+  <div class="modal-backdrop hidden" id="loginModal"><form class="modal" id="loginForm"><button type="button" class="modal-close" data-close>×</button><div class="eyebrow">AREA ADMINISTRATOR</div><h2>Masuk ke SIM MUI</h2><p>Gunakan akun operator yang telah terdaftar.</p><label>Email / Username<input name="username" autocomplete="username" required></label><label>Password<input name="password" type="password" autocomplete="current-password" required></label><div class="form-error" id="loginError"></div><button class="btn btn-primary full" type="submit">Masuk</button></form></div>
+  <div class="toast" id="toast"></div>
+  <iframe id="gasBridge" title="API bridge" class="bridge-frame"></iframe>
+  <script src="./app.js"></script>
+</body></html>

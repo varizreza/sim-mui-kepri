@@ -1,0 +1,11 @@
+{
+  "name": "SIM MUI KEPRI",
+  "short_name": "SIM MUI",
+  "description": "Sistem Informasi Manajemen MUI Provinsi Kepulauan Riau",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f6fa",
+  "theme_color": "#123b63",
+  "icons": []
+}
