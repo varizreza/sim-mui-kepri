@@ -447,7 +447,7 @@ function adminCommissions_() {
     const secretary=assigned.find(x=>/sekretaris/i.test(x.jabatan));
     return {id:id,nama:String(r.data.NamaKomisi||''),keterangan:String(r.data.Keterangan||''),urutan:Number(r.data.Urutan||0),
       status:String(r.data.Status||'Aktif'),ketuaId:chairman?chairman.id:'',sekretarisId:secretary?secretary.id:'',
-      memberIds:assigned.filter(x=>x.id!==(chairman&&chairman.id)&&x.id!==(secretary&&secretary.id)).map(x=>x.id)};
+      memberIds:assigned.filter(x=>x.id!==(chairman&&chairman.id)&&x.id!==(secretary&&secretary.id)).map(x=>x.id),memberOrderIds:assigned.map(x=>x.id)};
   }).filter(x=>x.nama).sort((a,b)=>a.urutan-b.urutan||a.nama.localeCompare(b.nama,'id'));
   return {items:items,members:members.map(r=>({id:String(r.data.AnggotaID||r.row),nama:String(r.data.NamaLengkap||'')}))
     .filter(x=>x.nama).sort((a,b)=>a.nama.localeCompare(b.nama,'id'))};
