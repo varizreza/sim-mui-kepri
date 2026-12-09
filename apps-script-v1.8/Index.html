@@ -132,7 +132,7 @@
 .eyd-note-chip{padding:4px 8px;border-radius:20px;background:#EEF7F0;color:#2F7047;font-size:10px}
 .eyd-note-muted{color:#839188;font-size:10px}
 @media(max-width:750px){.eyd-compare-grid{grid-template-columns:1fr}.eyd-original p{min-height:55px}.eyd-panel{padding:16px}.eyd-toolbar{justify-content:flex-start;width:100%}.eyd-toolbar .btn{flex:1}.eyd-review-head{align-items:flex-start;flex-wrap:wrap}.eyd-commission-title{min-width:calc(100% - 100px)}}
-</style>
+
 
 
 /* V1.9.9 — drag-and-drop ordering and commission catalog */
@@ -158,6 +158,7 @@ tr.is-dragging{opacity:.42;background:#EAF7EE}
 .commission-catalog-panel>.field-help{margin-top:14px}
 @media(max-width:1000px){.commission-catalog-grid{grid-template-columns:1fr}}
 @media(max-width:650px){.commission-catalog-card{flex-direction:column;align-items:stretch;padding:13px}.commission-catalog-card .commission-admin-actions{justify-content:flex-start}.commission-catalog-card .commission-admin-actions .btn{flex:1}.commission-catalog-panel{padding:16px}.drag-handle{width:26px;height:28px}}
+</style>
 
   <title>SIM MUI KEPRI</title>
   <style>
@@ -482,6 +483,7 @@ function formatNamePreview(value){
   return parts.join(", ");
 }
 
+
 const MUI_EYD_RULES = [
   ["aktifitas","aktivitas"],["analisa","analisis"],["ijin","izin"],["praktek","praktik"],
   ["resiko","risiko"],["sekedar","sekadar"],["silahkan","silakan"],["sistim","sistem"],
@@ -495,8 +497,7 @@ const MUI_EYD_RULES = [
   ["ustadzah","ustazah"],["ustadz","ustaz"],["musholla","musala"],["ramadhan","Ramadan"]
 ];
 function replaceEydWord_(source, from, to) {
-  const escaped = from.replace(/[.*+?^${}()|[\]\\]/g, "\\async function loadDashboard(){");
-  const rx = new RegExp("\\b" + escaped + "\\b", "gi");
+  const rx = new RegExp("\\b" + from + "\\b", "gi");
   return source.replace(rx, match => {
     if (match === match.toUpperCase()) return to.toUpperCase();
     if (match.charAt(0) === match.charAt(0).toUpperCase()) return to.charAt(0).toUpperCase() + to.slice(1);
@@ -505,19 +506,19 @@ function replaceEydWord_(source, from, to) {
 }
 function inspectEydText_(input) {
   const original = String(input == null ? "" : input);
-  let text = original.normalize("NFC").replace(/\\r\\n?/g, "\\n");
+  let text = original.normalize("NFC").replace(/\r\n?/g, "\n");
   const notes = [];
   function apply(next, note) {
     if (next !== text) { text = next; notes.push(note); }
   }
-  apply(text.replace(/[ \\t]{2,}/g, " "), "Spasi ganda dirapikan.");
-  apply(text.replace(/[ \\t]+([,;:!?])/g, "$1"), "Spasi sebelum tanda baca dirapikan.");
-  apply(text.replace(/([,;!?])(?=\\S)/g, "$1 "), "Spasi setelah tanda baca ditambahkan.");
+  apply(text.replace(/[ \t]{2,}/g, " "), "Spasi ganda dirapikan.");
+  apply(text.replace(/[ \t]+([,;:!?])/g, "$1"), "Spasi sebelum tanda baca dirapikan.");
+  apply(text.replace(/([,;!?])(?=\S)/g, "$1 "), "Spasi setelah tanda baca ditambahkan.");
   MUI_EYD_RULES.forEach(pair => {
     const next = replaceEydWord_(text, pair[0], pair[1]);
     if (next !== text) { text = next; notes.push(pair[0] + " → " + pair[1]); }
   });
-  apply(text.replace(/(^|[.!?]\\s+)([a-z])/g, (all, prefix, letter) => prefix + letter.toUpperCase()),
+  apply(text.replace(/(^|[.!?]\s+)([a-z])/g, (all, prefix, letter) => prefix + letter.toUpperCase()),
     "Huruf awal kalimat disesuaikan menjadi kapital.");
   return { original: original, text: text, notes: notes, changed: text !== original };
 }
@@ -1236,7 +1237,7 @@ $("#menuBtn").addEventListener("click",()=>$("#sidebar").classList.toggle("open"
 document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b){const n=document.querySelector(`[data-page="${b.dataset.go}"]`);if(n)n.click();}});
 $("#year").textContent=new Date().getFullYear();
 window.__MUI_APP_BOOT__ = "handlers-ready";
-(async()=>{await loadDashboard();if(sessionToken){try{const u=await api("me");applyAdmin(u.user);}catch(_){sessionToken="";muiSessionRemove("mui_session");}}})(); 
+(async()=>{await loadDashboard();if(sessionToken){try{const u=await api("me");applyAdmin(u.user);}catch(_){sessionToken="";muiSessionRemove("mui_session");}}})();
   } catch (error) {
     window.__MUI_APP_BOOT__ = "bootstrap-error";
     var detail = error && error.stack ? error.stack : (error && error.message ? error.message : String(error));
