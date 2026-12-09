@@ -99,3 +99,28 @@
 @media(max-width:650px){.member-group-head{padding:13px}.member-group-head h4{font-size:14px}.member-directory-table{min-width:630px}.member-table-actions .btn{padding:6px 8px;font-size:10px}}
 
 </style>
+
+
+/* V1.9.9 — drag-and-drop ordering and commission catalog */
+.drag-cell{width:46px;text-align:center}
+.drag-handle{display:inline-flex;align-items:center;justify-content:center;width:28px;height:30px;border:1px solid #D7E7DC;border-radius:7px;background:#F5FAF6;color:#4C8060;font-size:18px;line-height:1;cursor:grab;user-select:none;touch-action:none}
+.drag-handle:active{cursor:grabbing;background:#E5F4E9}
+tr[draggable="true"]{cursor:grab}
+tr.is-dragging{opacity:.42;background:#EAF7EE}
+.commission-catalog-grid{display:grid;grid-template-columns:minmax(280px,.8fr) minmax(0,1.2fr);gap:16px;align-items:start}
+.commission-catalog-grid>.panel{margin-bottom:0}
+.commission-catalog-panel{padding:20px}
+.commission-catalog-list{display:grid;gap:10px}
+.commission-catalog-card{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:15px;border:1px solid #DDEBE1;border-radius:12px;background:#fff}
+.commission-catalog-card.is-dragging{opacity:.42;border-style:dashed;background:#F0F8F2}
+.commission-catalog-main{display:flex;align-items:flex-start;gap:11px;min-width:0;flex:1}
+.catalog-drag-handle{margin-top:1px;flex:0 0 28px}
+.commission-catalog-card .commission-admin-copy{gap:7px}
+.catalog-title-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.catalog-title-row>b{font-size:14px;color:#153D29}
+.catalog-task-label{font-size:9px!important;text-transform:uppercase;letter-spacing:.8px;font-weight:850;color:#16864B!important}
+.commission-catalog-card .commission-admin-copy p{margin:0;color:#62786A;font-size:11px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.commission-catalog-card .commission-admin-actions{flex:0 0 auto}
+.commission-catalog-panel>.field-help{margin-top:14px}
+@media(max-width:1000px){.commission-catalog-grid{grid-template-columns:1fr}}
+@media(max-width:650px){.commission-catalog-card{flex-direction:column;align-items:stretch;padding:13px}.commission-catalog-card .commission-admin-actions{justify-content:flex-start}.commission-catalog-card .commission-admin-actions .btn{flex:1}.commission-catalog-panel{padding:16px}.drag-handle{width:26px;height:28px}}
