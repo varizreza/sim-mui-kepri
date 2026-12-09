@@ -96,6 +96,7 @@ function apiDispatch(action, payload, token) {
       case 'bulkCreateMembers': return bulkCreateMembers_(payload, requireAdmin_(token));
       case 'deleteMember': return deleteMember_(payload, requireAdmin_(token));
       case 'adminCommissions': requireAdmin_(token); return adminCommissions_();
+      case 'adminCommissionCatalog': requireAdmin_(token); return adminCommissionCatalog_();
       case 'saveCommission': return saveCommission_(payload, requireAdmin_(token));
       case 'saveCommissionAssignments': return saveCommissionAssignments_(payload, requireAdmin_(token));
       case 'deleteCommission': return deleteCommission_(payload, requireAdmin_(token));
@@ -372,7 +373,6 @@ function buildAdminDirectoryData_() {
     .filter(x=>x.nama).sort((a,b)=>a.nama.localeCompare(b.nama,'id'))}};
 }
 function adminMembers_() { return buildAdminDirectoryData_().members; }
-function adminCommissions_() { return buildAdminDirectoryData_().commissions; }
 
 function getOrCreatePosition_(ss,name,level) {
   const title=String(name||'').trim().slice(0,120);if(!title)return '';
@@ -471,6 +471,14 @@ function deleteMember_(payload,user) {
   return {ok:true};
 }
 function adminCommissions_() { return buildAdminDirectoryData_().commissions; }
+function adminCommissionCatalog_() {
+  const items=readRecords_(getDatabase_().getSheetByName('Komisi')).map(r=>({
+    id:String(r.data.KomisiID||r.row),nama:String(r.data.NamaKomisi||''),
+    keterangan:String(r.data.Keterangan||''),urutan:Number(r.data.Urutan||0),
+    status:String(r.data.Status||'Aktif')
+  })).filter(x=>x.nama).sort((a,b)=>a.urutan-b.urutan||a.nama.localeCompare(b.nama,'id'));
+  return {items:items};
+}
 function saveCommission_(payload,user) {
   const id=String(payload.id||'').trim(),name=String(payload.nama||'').trim().slice(0,160),description=String(payload.keterangan||'').trim().slice(0,3000);
   if(!name)throw new Error('Nama komisi wajib diisi.');
