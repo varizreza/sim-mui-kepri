@@ -783,21 +783,26 @@ async function renderCommissionsPage(){
     '<section class="panel commission-assignment-panel"><div class="panel-head"><div><h3>Pengaturan personel</h3><p>Ketua dan sekretaris wajib orang yang berbeda.</p></div><button type="button" class="btn btn-outline" id="refreshCommissionAssignments">Muat ulang</button></div>'+
     '<form id="commissionAssignmentForm" class="stack-form"><label>Pilih komisi <select name="komisiId" id="commissionSelect" required><option value="">Memuat komisi…</option></select></label>'+
     '<div class="form-row"><label>Ketua komisi <select name="ketuaId" id="commissionChair" required><option value="">Pilih ketua</option></select></label><label>Sekretaris komisi <select name="sekretarisId" id="commissionSecretary" required><option value="">Pilih sekretaris</option></select></label></div>'+
-    '<label>Anggota komisi <select name="memberIds" id="commissionMembers" multiple size="9"></select><small class="field-help">Gunakan Ctrl (Windows) atau Cmd (Mac) untuk memilih lebih dari satu nama. Ketua dan sekretaris tidak perlu dipilih kembali di sini.</small></label>'+
+    '<label>Anggota komisi <select name="memberIds" id="commissionMembers" multiple size="9"></select><small class="field-help">Gunakan Ctrl (Windows) atau Cmd (Mac) untuk memilih beberapa nama. Nama yang dipilih sebagai Ketua atau Sekretaris otomatis dikeluarkan dari daftar anggota.</small></label>'+
     '<div class="form-actions"><button class="btn btn-primary" type="submit" id="saveCommissionAssignmentBtn">Simpan susunan komisi</button></div></form></section>'+
     '<section class="panel table-panel"><div class="panel-head"><div><h3>Ringkasan komisi aktif</h3><p id="commissionAssignmentCount">Memuat data…</p></div></div><div id="commissionAssignmentSummary" class="commission-admin-list"><div class="org-loading">Memuat komisi…</div></div></section>';
   const assignment=$("#commissionAssignmentForm"),select=$("#commissionSelect");
   const chair=$("#commissionChair"),secretary=$("#commissionSecretary"),memberSelect=$("#commissionMembers");
   const summary=$("#commissionAssignmentSummary");let items=[],members=[];
+  function refreshMemberOptions(preferredIds){
+    const selectedIds=new Set((preferredIds||[]).map(String));
+    const blockedIds=new Set([String(chair.value||""),String(secretary.value||"")].filter(Boolean));
+    const available=members.filter(m=>!blockedIds.has(String(m.id)));
+    memberSelect.innerHTML=available.map(m=>'<option value="'+esc(m.id)+'">'+esc(m.nama)+'</option>').join("");
+    Array.from(memberSelect.options).forEach(o=>{o.selected=selectedIds.has(String(o.value))&&!blockedIds.has(String(o.value));});
+  }
   function setAssignmentOptions(selectedId){
     const opts=members.map(m=>'<option value="'+esc(m.id)+'">'+esc(m.nama)+'</option>').join("");
     chair.innerHTML='<option value="">Pilih ketua</option>'+opts;
     secretary.innerHTML='<option value="">Pilih sekretaris</option>'+opts;
-    memberSelect.innerHTML=opts;
     const current=items.find(x=>String(x.id)===String(selectedId));
-    if(current){chair.value=current.ketuaId||"";secretary.value=current.sekretarisId||"";
-      Array.from(memberSelect.options).forEach(o=>o.selected=(current.memberIds||[]).includes(o.value));}
-    else{chair.value="";secretary.value="";Array.from(memberSelect.options).forEach(o=>o.selected=false);}
+    if(current){chair.value=current.ketuaId||"";secretary.value=current.sekretarisId||"";refreshMemberOptions(current.memberIds||[]);}
+    else{chair.value="";secretary.value="";refreshMemberOptions([]);}
   }
   function drawSummary(){
     const active=items.filter(x=>String(x.status||"Aktif").toLowerCase()!=="nonaktif");
@@ -821,6 +826,8 @@ async function renderCommissionsPage(){
     }catch(err){summary.innerHTML='<div class="connection-error"><b>Data komisi tidak dapat dimuat</b><p>'+esc(err.message)+'</p></div>';}
   }
   select.addEventListener("change",()=>setAssignmentOptions(select.value));
+  chair.addEventListener("change",()=>refreshMemberOptions(Array.from(memberSelect.selectedOptions).map(o=>o.value)));
+  secretary.addEventListener("change",()=>refreshMemberOptions(Array.from(memberSelect.selectedOptions).map(o=>o.value)));
   summary.addEventListener("click",e=>{
     const b=e.target.closest("[data-select-assignment]");if(!b)return;
     select.value=b.dataset.selectAssignment;setAssignmentOptions(select.value);assignment.scrollIntoView({behavior:"smooth",block:"center"});
