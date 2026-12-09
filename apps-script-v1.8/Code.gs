@@ -177,16 +177,19 @@ function publicMembers_() {
 
 function publicOrganization_(includeMembers) {
   const ss = getDatabase_();
-  const memberRows = readRecords_(ss.getSheetByName('Anggota'));
-  const members = indexById_(memberRows, 'AnggotaID');
-  const positions = indexById_(readRecords_(ss.getSheetByName('Jabatan')), 'JabatanID');
-  const committeeRows = readRecords_(ss.getSheetByName('Komisi'));
-  const placements = readRecords_(ss.getSheetByName('Penempatan')).filter(r => isActive_(r.data.Status));
+  const memberRows=readRecords_(ss.getSheetByName('Anggota'));
+  const members=indexById_(memberRows,'AnggotaID');
+  const positions=indexById_(readRecords_(ss.getSheetByName('Jabatan')),'JabatanID');
+  const committeeRows=readRecords_(ss.getSheetByName('Komisi'));
+  const committees=indexById_(committeeRows,'KomisiID');
+  const placements=readRecords_(ss.getSheetByName('Penempatan')).filter(r=>isActive_(r.data.Status));
+  const placementsByCommission={};
+  placements.forEach(p=>{const id=String(p.data.KomisiID||'');if(id){if(!placementsByCommission[id])placementsByCommission[id]=[];placementsByCommission[id].push(p);}});
   function profileFromPlacement_(r) {
     const p = r.data, member = members[String(p.AnggotaID || '')] || {};
     if (member.Status !== undefined && !isActive_(member.Status)) return null;
     const position = positions[String(p.JabatanID || '')] || {};
-    const committee = p.KomisiID ? committeeRows.find(c => String(c.data.KomisiID || '') === String(p.KomisiID)) : null;
+    const committee = p.KomisiID ? committees[String(p.KomisiID)] : null;
     const name = String(member.NamaLengkap || p.NamaLengkap || p.Nama || '');
     if (!name) return null;
     return {
@@ -202,7 +205,7 @@ function publicOrganization_(includeMembers) {
   const featured=nodes.filter(n=>n.highlight).sort((a,b)=>a.urutan-b.urutan);
   const commissions=committeeRows.filter(r=>isActive_(r.data.Status)).map(r=>{
     const id=String(r.data.KomisiID || r.row);
-    const assigned=placements.filter(p=>String(p.data.KomisiID || '')===id).map(profileFromPlacement_).filter(Boolean)
+    const assigned=(placementsByCommission[id]||[]).map(profileFromPlacement_).filter(Boolean)
       .sort((a,b)=>a.urutan-b.urutan || a.nama.localeCompare(b.nama,'id'));
     const ketua=assigned.find(p=>/ketua/i.test(p.jabatan)&&!/sekretaris/i.test(p.jabatan))||null;
     const sekretaris=assigned.find(p=>/sekretaris/i.test(p.jabatan))||null;
@@ -309,14 +312,14 @@ function saveOrganizationConfig_(payload, user) {
       else throw new Error('Atasan yang dipilih tidak ditemukan: ' + cursor);
     }
   });
-  items.forEach(item => {
-    const record = byId[String(item.id)];
-    setCell_(sheet, record.row, 'ParentPlacementID', String(item.parentPlacementId || ''));
-    setCell_(sheet, record.row, 'Urutan', Math.max(0, Math.min(9999, Number(item.urutan) || 0)));
-    setCell_(sheet, record.row, 'IsHighlight', item.highlight ? true : false);
-    setCell_(sheet, record.row, 'HighlightLabel', String(item.highlightLabel || '').trim().slice(0,80));
-    setCell_(sheet, record.row, 'UpdatedAt', new Date());
-  });
+  const now=new Date();
+  batchSetFields_(sheet,items.map(item=>({row:byId[String(item.id)].row,fields:{
+    ParentPlacementID:String(item.parentPlacementId||''),
+    Urutan:Math.max(0,Math.min(9999,Number(item.urutan)||0)),
+    IsHighlight:item.highlight?true:false,
+    HighlightLabel:String(item.highlightLabel||'').trim().slice(0,80),
+    UpdatedAt:now
+  }})));
   audit_(user.id, 'SAVE_ORGANIZATION_CONFIG', 'Penempatan', items.length + ' posisi diperbarui.');
   return { ok: true, updated: items.length };
 }
@@ -329,6 +332,7 @@ function buildAdminDirectoryData_() {
   const memberMap=indexById_(activeMembers,'AnggotaID');
   const positionMap=indexById_(readRecords_(ss.getSheetByName('Jabatan')),'JabatanID');
   const commissionRows=readRecords_(ss.getSheetByName('Komisi'));
+  const commissionMap=indexById_(commissionRows,'KomisiID');
   const placements=readRecords_(ss.getSheetByName('Penempatan')).filter(r=>isActive_(r.data.Status));
   const placementsByMember={},placementsByCommission={};
   placements.forEach(p=>{
@@ -340,9 +344,9 @@ function buildAdminDirectoryData_() {
   const members=memberRows.map(r=>{
     const id=String(r.data.AnggotaID||r.row),memberPlacements=placementsByMember[id]||[];
     const titles=memberPlacements.map(p=>{
-      const title=positionMap[String(p.data.JabatanID||'')]||{},commission=commissionRows.find(c=>String(c.data.KomisiID||'')===String(p.data.KomisiID||''))||{};
+      const title=positionMap[String(p.data.JabatanID||'')]||{},commission=commissionMap[String(p.data.KomisiID||'')]||{};
       const role=String(title.NamaJabatan||p.data.NamaJabatan||p.data.Jabatan||'');
-      return role?role+(commission.data.NamaKomisi?' · '+commission.data.NamaKomisi:''):'';
+      return role?role+(commission.NamaKomisi?' · '+commission.NamaKomisi:''):'';
     }).filter(Boolean);
     const main=memberPlacements.find(p=>!String(p.data.KomisiID||'').trim());
     const mainPosition=main?(positionMap[String(main.data.JabatanID||'')]||{}):{};
@@ -503,31 +507,70 @@ function saveCommission_(payload,user) {
   audit_(user.id,id?'UPDATE_COMMISSION':'CREATE_COMMISSION',commissionId,'Data komisi disimpan.');
   return {ok:true,id:commissionId};
 }
-function saveCommissionAssignments_(payload,user) {
-  const commissionId=String(payload.komisiId||'').trim(),chairmanId=String(payload.ketuaId||'').trim(),secretaryId=String(payload.sekretarisId||'').trim();
-  const memberIds=Array.isArray(payload.memberIds)?payload.memberIds.map(String).filter(Boolean):[];
-  if(!commissionId)throw new Error('Pilih komisi terlebih dahulu.');
-  if(!chairmanId||!secretaryId)throw new Error('Setiap komisi wajib memiliki ketua dan sekretaris.');
-  if(chairmanId===secretaryId)throw new Error('Ketua dan sekretaris harus orang yang berbeda.');
-  if(memberIds.length>500)throw new Error('Anggota komisi maksimal 500 orang.');
-  if(new Set(memberIds).size!==memberIds.length)throw new Error('Terdapat anggota yang dipilih lebih dari satu kali.');
-  if(memberIds.includes(chairmanId)||memberIds.includes(secretaryId))throw new Error('Ketua atau sekretaris tidak boleh dipilih kembali sebagai anggota biasa.');
-  const ss=getDatabase_(),commission=findByValue_(ss.getSheetByName('Komisi'),'KomisiID',commissionId);
-  if(!commission||!isActive_(commission.data.Status))throw new Error('Komisi tidak ditemukan atau sedang nonaktif.');
-  const memberSheet=ss.getSheetByName('Anggota');
-  [chairmanId,secretaryId].concat(memberIds).forEach(id=>{
-    const member=findByValue_(memberSheet,'AnggotaID',id);
-    if(!member||!isActive_(member.data.Status))throw new Error('Ada anggota yang tidak ditemukan atau berstatus nonaktif: '+id);
+function getOrCreatePositionsBulk_(ss,names,level) {
+  const sheet=ensureSheet_(ss,'Jabatan'),records=readRecords_(sheet),byName={};
+  let nextOrder=records.reduce((max,r)=>Math.max(max,Number(r.data.Urutan)||0),0);
+  const updates=[],creates=[],result={};
+  names.forEach(rawName=>{
+    const name=String(rawName||'').trim().slice(0,120),key=name.toLocaleLowerCase('id');
+    if(!name)return;
+    let found=records.find(r=>String(r.data.NamaJabatan||'').trim().toLocaleLowerCase('id')===key);
+    if(found){
+      const id=String(found.data.JabatanID||found.row);
+      result[name]=id;
+      if(!isActive_(found.data.Status))updates.push({row:found.row,fields:{Status:'Aktif'}});
+    }else if(byName[key]){
+      result[name]=byName[key];
+    }else{
+      const id=Utilities.getUuid();byName[key]=id;result[name]=id;
+      creates.push({JabatanID:id,NamaJabatan:name,Level:String(level||'Komisi'),Urutan:++nextOrder,Status:'Aktif'});
+    }
   });
-  const placementSheet=ensureSheet_(ss,'Penempatan');
-  readRecords_(placementSheet).forEach(p=>{if(String(p.data.KomisiID||'')===commissionId&&isActive_(p.data.Status)){
-    setCell_(placementSheet,p.row,'Status','Nonaktif');setCell_(placementSheet,p.row,'UpdatedAt',new Date());
-  }});
-  const cp=getOrCreatePosition_(ss,'Ketua Komisi','Komisi'),sp=getOrCreatePosition_(ss,'Sekretaris Komisi','Komisi'),mp=getOrCreatePosition_(ss,'Anggota Komisi','Komisi');
-  appendMemberPlacement_(ss,chairmanId,cp,commissionId,0);appendMemberPlacement_(ss,secretaryId,sp,commissionId,1);
-  memberIds.forEach((id,index)=>appendMemberPlacement_(ss,id,mp,commissionId,index+2));
-  audit_(user.id,'SAVE_COMMISSION_ASSIGNMENTS',commissionId,'Ketua, sekretaris, dan '+memberIds.length+' anggota komisi diperbarui.');
-  return {ok:true,anggota:memberIds.length+2};
+  if(updates.length)batchSetFields_(sheet,updates);
+  if(creates.length)appendRecordsBatch_(sheet,creates);
+  return result;
+}
+
+function saveCommissionAssignments_(payload,user) {
+  const lock=LockService.getScriptLock();
+  if(!lock.tryLock(10000))throw new Error('Sistem sedang menyimpan data lain. Silakan coba kembali.');
+  try{
+    const commissionId=String(payload.komisiId||'').trim();
+    const chairmanId=String(payload.ketuaId||'').trim();
+    const secretaryId=String(payload.sekretarisId||'').trim();
+    const memberIds=Array.isArray(payload.memberIds)?payload.memberIds.map(String).filter(Boolean):[];
+    if(!commissionId)throw new Error('Pilih komisi terlebih dahulu.');
+    if(!chairmanId||!secretaryId)throw new Error('Setiap komisi wajib memiliki ketua dan sekretaris.');
+    if(chairmanId===secretaryId)throw new Error('Ketua dan sekretaris harus orang yang berbeda.');
+    if(memberIds.length>500)throw new Error('Anggota komisi maksimal 500 orang.');
+    if(new Set(memberIds).size!==memberIds.length)throw new Error('Terdapat anggota yang dipilih lebih dari satu kali.');
+    if(memberIds.includes(chairmanId)||memberIds.includes(secretaryId))throw new Error('Ketua atau sekretaris tidak boleh dipilih kembali sebagai anggota biasa.');
+    const ss=getDatabase_();
+    const commissionRows=readRecords_(ss.getSheetByName('Komisi'));
+    const commission=commissionRows.find(r=>String(r.data.KomisiID||r.row)===commissionId);
+    if(!commission||!isActive_(commission.data.Status))throw new Error('Komisi tidak ditemukan atau sedang nonaktif.');
+    const memberSheet=ss.getSheetByName('Anggota'),memberRows=readRecords_(memberSheet),memberMap={};
+    memberRows.forEach(r=>{memberMap[String(r.data.AnggotaID||r.row)]=r;});
+    [chairmanId,secretaryId].concat(memberIds).forEach(id=>{
+      const member=memberMap[id];
+      if(!member||!isActive_(member.data.Status))throw new Error('Ada anggota yang tidak ditemukan atau berstatus nonaktif: '+id);
+    });
+    const placementSheet=ensureSheet_(ss,'Penempatan');
+    const oldPlacements=readRecords_(placementSheet);
+    const now=new Date();
+    const deactivate=oldPlacements.filter(p=>String(p.data.KomisiID||'')===commissionId&&isActive_(p.data.Status))
+      .map(p=>({row:p.row,fields:{Status:'Nonaktif',UpdatedAt:now}}));
+    if(deactivate.length)batchSetFields_(placementSheet,deactivate);
+    const positionIds=getOrCreatePositionsBulk_(ss,['Ketua Komisi','Sekretaris Komisi','Anggota Komisi'],'Komisi');
+    const rows=[
+      {PenempatanID:Utilities.getUuid(),AnggotaID:chairmanId,JabatanID:positionIds['Ketua Komisi'],KomisiID:commissionId,ParentPlacementID:'',Urutan:0,IsHighlight:false,HighlightLabel:'',Periode:'',Status:'Aktif',CreatedAt:now,UpdatedAt:now},
+      {PenempatanID:Utilities.getUuid(),AnggotaID:secretaryId,JabatanID:positionIds['Sekretaris Komisi'],KomisiID:commissionId,ParentPlacementID:'',Urutan:1,IsHighlight:false,HighlightLabel:'',Periode:'',Status:'Aktif',CreatedAt:now,UpdatedAt:now}
+    ];
+    memberIds.forEach((id,index)=>rows.push({PenempatanID:Utilities.getUuid(),AnggotaID:id,JabatanID:positionIds['Anggota Komisi'],KomisiID:commissionId,ParentPlacementID:'',Urutan:index+2,IsHighlight:false,HighlightLabel:'',Periode:'',Status:'Aktif',CreatedAt:now,UpdatedAt:now}));
+    appendRecordsBatch_(placementSheet,rows);
+    audit_(user.id,'SAVE_COMMISSION_ASSIGNMENTS',commissionId,'Ketua, sekretaris, dan '+memberIds.length+' anggota komisi diperbarui.');
+    return {ok:true,anggota:memberIds.length+2};
+  }finally{lock.releaseLock();}
 }
 function deleteCommission_(payload,user) {
   const id=String(payload.id||'').trim();if(!id)throw new Error('ID komisi tidak valid.');
