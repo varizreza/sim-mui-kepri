@@ -1,52 +1,7 @@
 <!doctype html>
-<html lang="id">
-<head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#08753B"><meta name="description" content="Sistem Informasi Manajemen MUI Provinsi Kepulauan Riau">
-  <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="./assets/icons/mui-192.png"><link rel="apple-touch-icon" href="./assets/icons/mui-192.png"><link rel="stylesheet" href="./styles.css">
-  <title>SIM MUI KEPRI</title>
-</head>
-<body>
-  <div class="app-shell">
-    <aside class="sidebar" id="sidebar">
-      <div class="brand"><img class="brand-logo" src="./assets/mui-kepri-logo.webp" alt="Logo Majelis Ulama Indonesia Provinsi Kepulauan Riau"><div><b>SIM MUI KEPRI</b><small>Sistem Informasi Organisasi</small></div></div>
-      <nav id="navigation">
-        <button class="nav-item active" data-page="dashboard">▦ <span>Struktur Organisasi</span></button>
-        <button class="nav-item" data-page="anggota">♙ <span>Data Anggota</span></button>
-        <button class="nav-item" data-page="koreksi">✎ <span>Usulkan Koreksi</span></button>
-        <button class="nav-item admin-only" data-page="persetujuan">✓ <span>Persetujuan Koreksi</span></button>
-        <button class="nav-item admin-only" data-page="struktur">⌘ <span>Atur Struktur</span></button>
-        <button class="nav-item admin-only" data-page="laporan">▤ <span>Laporan</span></button>
-        <button class="nav-item admin-only" data-page="pengguna">⚙ <span>Pengguna</span></button>
-      </nav>
-      <div class="side-foot"><span class="status-dot"></span> Sistem Informasi MUI Kepri</div>
-    </aside>
-    <main class="main">
-      <header class="topbar">
-        <button class="icon-btn mobile-menu" id="menuBtn" aria-label="Menu">☰</button>
-        <div><div class="eyebrow">MAJELIS ULAMA INDONESIA</div><h1 id="pageTitle">Struktur Organisasi</h1></div>
-        <div class="top-actions"><span class="role-chip" id="roleChip">Publik</span><button class="btn btn-outline" id="loginBtn">Masuk Admin</button><button class="btn btn-outline hidden" id="logoutBtn">Keluar</button></div>
-      </header>
-      <section class="content" id="appContent">
-        <section class="welcome org-welcome">
-          <div class="welcome-copy"><div class="welcome-kicker"><span class="kicker-dot"></span> MAJELIS ULAMA INDONESIA · PROVINSI KEPULAUAN RIAU</div><h2>Struktur Kepengurusan</h2><p>Kenali pimpinan, bidang, dan jajaran pengurus MUI Provinsi Kepulauan Riau.</p><div class="welcome-period"><span>PERIODE KEPENGURUSAN</span><b id="heroPeriod">Periode aktif</b></div></div>
-          <div class="welcome-seal"><img src="./assets/mui-kepri-logo.webp" alt="Lambang MUI Provinsi Kepulauan Riau"></div>
-          <div class="welcome-orbit orbit-one"></div><div class="welcome-orbit orbit-two"></div>
-        </section>
-        <section class="org-summary" id="orgSummary" aria-label="Ringkasan struktur organisasi">
-          <article class="summary-tile"><span class="summary-symbol">♙</span><div><strong>—</strong><small>Pengurus terdata</small></div></article>
-          <article class="summary-tile"><span class="summary-symbol">✦</span><div><strong>—</strong><small>Profil unggulan</small></div></article>
-          <article class="summary-tile"><span class="summary-symbol">▤</span><div><strong>—</strong><small>Bidang / komisi</small></div></article>
-          <article class="summary-tile"><span class="summary-symbol">◈</span><div><strong>—</strong><small>Posisi pimpinan</small></div></article>
-        </section>
-        <section class="panel featured-panel"><div class="section-heading"><div><span class="section-kicker">TOKOH PIMPINAN</span><h3>Profil Pimpinan Unggulan</h3><p>Profil utama yang ditetapkan oleh administrator</p></div><span class="period-chip" id="orgPeriod">Periode aktif</span></div><div class="featured-grid" id="featuredProfiles"><div class="org-loading">Memuat profil unggulan…</div></div></section>
-        <section class="panel organization-panel"><div class="section-heading"><div><span class="section-kicker">HIERARKI KEPENGURUSAN</span><h3>Bagan Struktur Organisasi</h3><p>Susunan pimpinan, bidang, dan komisi berdasarkan tingkatan</p></div><button class="btn btn-outline btn-small" data-open-members>Lihat direktori anggota <span aria-hidden="true">→</span></button></div><div id="orgTree"><div class="org-loading">Menghubungkan ke database organisasi…</div></div></section>
-      </section>
-      <footer>© <span id="year"></span> MUI Provinsi Kepulauan Riau · SIM MUI KEPRI</footer>
-    </main>
-  </div>
-  <div class="modal-backdrop hidden" id="loginModal"><form class="modal" id="loginForm"><button type="button" class="modal-close" data-close>×</button><div class="login-brand"><img src="./assets/mui-kepri-logo.webp" alt="Logo MUI Kepri"><div><div class="eyebrow">AREA ADMINISTRATOR</div><h2>Masuk ke SIM MUI</h2></div></div><p>Gunakan akun operator yang telah terdaftar.</p><button type="button" class="text-btn connection-test" id="testConnectionBtn">Periksa koneksi server</button><label>Email / Username<input name="username" autocomplete="username" required></label><label>Password<input name="password" type="password" autocomplete="current-password" required></label><div class="form-error" id="loginError"></div><button class="btn btn-primary full" type="submit">Masuk</button></form></div>
-  <div class="toast" id="toast"></div>
-  <iframe id="gasBridge" title="API bridge" class="bridge-frame"></iframe>
-  <script src="./app.js"></script>
-</body></html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="refresh" content="0;url=https://script.google.com/macros/s/AKfycbzIJN-CJ9NG7uVZAc6ZEAEV2j7GNnnTeI_ltHc6U-qbPHvffJaWcX9fNfGsUny5g2lT/exec">
+<meta name="theme-color" content="#08753B"><title>SIM MUI KEPRI</title>
+<style>body{font:16px system-ui;background:#f3f8f4;color:#163b29;display:grid;min-height:100vh;place-items:center;margin:0}.card{background:#fff;padding:32px;border:1px solid #dce9df;border-radius:18px;max-width:520px;text-align:center}.btn{display:inline-block;background:#08753b;color:#fff;padding:12px 18px;border-radius:9px;text-decoration:none;font-weight:700}</style>
+<script>location.replace("https://script.google.com/macros/s/AKfycbzIJN-CJ9NG7uVZAc6ZEAEV2j7GNnnTeI_ltHc6U-qbPHvffJaWcX9fNfGsUny5g2lT/exec");</script></head>
+<body><main class="card"><h1>SIM MUI KEPRI</h1><p>Mengalihkan ke aplikasi utama…</p><a class="btn" href="https://script.google.com/macros/s/AKfycbzIJN-CJ9NG7uVZAc6ZEAEV2j7GNnnTeI_ltHc6U-qbPHvffJaWcX9fNfGsUny5g2lT/exec">Buka aplikasi SIM MUI KEPRI</a></main></body></html>

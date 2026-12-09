@@ -1,9 +1,15 @@
 # SIM MUI KEPRI V1.8 — Direct Apps Script
 
-This release removes the iframe Bridge/READY/PING protocol. The application is served by Apps Script HTML Service and calls `apiDispatch()` directly through `google.script.run`.
+Runtime V1.8 memakai Google Apps Script HTML Service dan `google.script.run` secara langsung. Tidak ada iframe Bridge, nonce, PING, READY, atau postMessage.
 
-Source files in this release: `Code.gs`, `Index.html`, `Styles.html`, and `App.html`.
+## File project Apps Script
+- `Code.gs`
+- `Index.html`
+- `Styles.html`
+- `App.html`
 
-Deploy the Apps Script project as a new version, keep the existing `MUI_DB_ID` Script Property, and open the existing `/exec` Web App URL. `Bridge.html` is no longer required.
+Buat file HTML bernama persis `Index`, `Styles`, dan `App` di editor Apps Script, lalu salin isi file HTML terkait. `Bridge.html` tidak lagi diperlukan.
 
-GitHub Pages cannot execute `google.script.run` directly. The Apps Script Web App is the runtime; this repository stores the source and release bundle.
+Pertahankan Script Property `MUI_DB_ID` agar tetap menunjuk ke Spreadsheet lama. Jangan jalankan `setupInitialAdmin()` jika akun admin sudah ada. Setelah semua file disimpan, deploy sebagai New version dan buka URL `/exec` yang sama.
+
+**Catatan hosting:** GitHub Pages tidak dapat menjalankan `google.script.run` secara langsung. GitHub menyimpan source code; halaman root mengarahkan pengguna ke Apps Script Web App untuk menjalankan aplikasi.
