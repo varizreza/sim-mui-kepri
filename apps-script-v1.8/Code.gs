@@ -263,17 +263,19 @@ function reviewCorrection_(payload, user) {
   const correction = findByValue_(correctionSheet, 'KoreksiID', id);
   if (!correction) throw new Error('Usulan koreksi tidak ditemukan.');
   if (!/^(menunggu|pending|diajukan)$/i.test(String(correction.data.Status || ''))) throw new Error('Usulan ini sudah pernah diproses.');
+  const now=new Date();
   if (decision === 'setujui') {
-    const memberSheet = ss.getSheetByName('Anggota');
-    const member = findByValue_(memberSheet, 'AnggotaID', correction.data.AnggotaID);
-    if (!member) throw new Error('Data anggota tidak ditemukan; koreksi tidak diterapkan.');
-    setCell_(memberSheet, member.row, 'NamaLengkap', tidyName_(correction.data.NamaUsulan));
-    setCell_(memberSheet, member.row, 'UpdatedAt', new Date());
+    const memberSheet=ss.getSheetByName('Anggota');
+    const member=findByValue_(memberSheet,'AnggotaID',correction.data.AnggotaID);
+    if(!member)throw new Error('Data anggota tidak ditemukan; koreksi tidak diterapkan.');
+    batchSetFields_(memberSheet,[{row:member.row,fields:{NamaLengkap:tidyName_(correction.data.NamaUsulan),UpdatedAt:now}}]);
   }
-  setCell_(correctionSheet, correction.row, 'Status', decision === 'setujui' ? 'Disetujui' : 'Ditolak');
-  setCell_(correctionSheet, correction.row, 'CatatanAdmin', String(payload.catatanAdmin || '').trim());
-  setCell_(correctionSheet, correction.row, 'DiperiksaOleh', user.username);
-  setCell_(correctionSheet, correction.row, 'DiperiksaPada', new Date());
+  batchSetFields_(correctionSheet,[{row:correction.row,fields:{
+    Status:decision==='setujui'?'Disetujui':'Ditolak',
+    CatatanAdmin:String(payload.catatanAdmin||'').trim(),
+    DiperiksaOleh:user.username,
+    DiperiksaPada:now
+  }}]);
   audit_(user.id, decision === 'setujui' ? 'APPROVE_CORRECTION' : 'REJECT_CORRECTION', id, 'Keputusan: ' + decision);
   return { ok: true };
 }
@@ -663,10 +665,9 @@ function ensureSheet_(ss, name) {
   return sheet;
 }
 function readRecords_(sheet) {
-  if (!sheet) return [];
-  const lastRow=sheet.getLastRow(),lastColumn=sheet.getLastColumn();
-  if(lastRow<2||lastColumn<1)return [];
-  const values=sheet.getRange(1,1,lastRow,lastColumn).getValues();
+  if(!sheet)return [];
+  const dataRange=sheet.getDataRange(),values=dataRange.getValues();
+  if(values.length<2||!values[0]||!values[0].length)return [];
   const headers=values[0].map(String),normalized=headers.map(normalizeHeader_);
   const aliasIndexes={};
   Object.keys(MUI_ALIASES).forEach(key=>{
@@ -785,8 +786,8 @@ function hashPassword_(password, salt) { const bytes = Utilities.computeDigest(U
 function safeEqual_(a,b) { if (a.length !== b.length) return false; let diff=0; for(let i=0;i<a.length;i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i); return diff===0; }
 function audit_(userId, action, target, detail) {
   try {
-    const ss = getDatabase_(), sheet = ensureSheet_(ss, 'Audit_Log');
-    appendRecord_(sheet, { LogID: Utilities.getUuid(), UserID: String(userId || ''), Aksi: String(action || ''), Target: String(target || ''), Detail: String(detail || ''), Timestamp: new Date() });
+    const ss=getDatabase_(),sheet=ss.getSheetByName('Audit_Log')||ensureSheet_(ss,'Audit_Log');
+    appendRecord_(sheet,{LogID:Utilities.getUuid(),UserID:String(userId||''),Aksi:String(action||''),Target:String(target||''),Detail:String(detail||''),Timestamp:new Date()});
   } catch (err) { console.warn('Audit log gagal ditulis: ' + err.message); }
 }
 function escapeHtml_(value) { return String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
