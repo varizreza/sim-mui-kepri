@@ -1,25 +1,43 @@
 /* SIM MUI KEPRI - frontend bridge client */
-const API_URL = "https://script.google.com/macros/s/AKfycbzIJN-CJ9NG7uVZAc6ZEAEV2j7GNnnTeI_ltHc6U-qbPHvffJaWcX9fNfGsUny5g2lT/exec";
+const API_URL = "https://script.google.com/macros/s/AKfycbzIJN-CJ9NG7uVZAc6ZEAEV2j7GNnnTeI_ltHc6U-qbPHvffJaWcX9fNfGsUny5g2lT/exec"; // Isi dengan URL Web App Apps Script berakhiran /exec
 const $ = (s) => document.querySelector(s);
 let sessionToken = sessionStorage.getItem("mui_session") || "";
-let bridgeReady = false, requestSeq = 0, currentPage = "dashboard";
-const pending = new Map();
+let bridgeReady = false, bridgeError = "", requestSeq = 0, currentPage = "dashboard";
+const pending = new Map(), bridgeWaiters = [];
 const bridge = $("#gasBridge");
 const dashboardMarkup = $("#appContent").innerHTML;
-if (API_URL.startsWith("https://")) bridge.src = API_URL + (API_URL.includes("?") ? "&" : "?") + "bridge=1";
-bridge.addEventListener("load", () => { bridgeReady = true; });
+const apiConfigured = /^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/(exec|dev)(\?.*)?$/.test(API_URL);
+function settleBridge(error) {
+  if (error) bridgeError = error; else bridgeReady = true;
+  while (bridgeWaiters.length) { const w = bridgeWaiters.shift(); clearTimeout(w.timer); error ? w.reject(new Error(error)) : w.resolve(); }
+}
+function waitForBridge() {
+  if (!apiConfigured) return Promise.reject(new Error("URL Apps Script belum diatur. Isi API_URL di frontend/app.js dengan URL Web App yang berakhiran /exec."));
+  if (bridgeReady) return Promise.resolve();
+  if (bridgeError) return Promise.reject(new Error(bridgeError));
+  return new Promise((resolve,reject)=>{
+    const waiter={resolve,reject,timer:setTimeout(()=>{const i=bridgeWaiters.indexOf(waiter);if(i>=0)bridgeWaiters.splice(i,1);reject(new Error("Bridge Apps Script tidak merespons. Periksa URL /exec, akses deployment, dan file Bridge.html."));},15000)};
+    bridgeWaiters.push(waiter);
+  });
+}
+if (apiConfigured) bridge.src = API_URL + (API_URL.includes("?") ? "&" : "?") + "bridge=1&v=13";
+bridge.addEventListener("error",()=>settleBridge("Iframe penghubung Apps Script gagal dimuat. Periksa URL deployment."));
 window.addEventListener("message", (event) => {
   if (event.source !== bridge.contentWindow || !event.data || event.data.channel !== "SIM_MUI") return;
+  if (event.data.type === "READY") { settleBridge(); return; }
+  if (event.data.type === "BRIDGE_ERROR") { settleBridge(event.data.error || "Bridge Apps Script tidak siap."); return; }
   const p = pending.get(event.data.id); if (!p) return;
-  pending.delete(event.data.id);
+  clearTimeout(p.timer); pending.delete(event.data.id);
   event.data.error ? p.reject(new Error(event.data.error)) : p.resolve(event.data.result);
 });
-function api(action, payload={}) {
+async function api(action, payload={}) {
+  await waitForBridge();
   return new Promise((resolve,reject) => {
-    if (!bridgeReady) return reject(new Error("API belum siap. Periksa URL deployment Apps Script."));
-    const id = ++requestSeq; pending.set(id,{resolve,reject});
-    bridge.contentWindow.postMessage({channel:"SIM_MUI",id,action,payload,token:sessionToken},"*");
-    setTimeout(()=>{if(pending.has(id)){pending.delete(id);reject(new Error("Waktu koneksi habis."));}},15000);
+    const id = ++requestSeq;
+    const timer=setTimeout(()=>{if(pending.has(id)){pending.delete(id);reject(new Error("Waktu koneksi ke Apps Script habis. Ini bukan indikasi password salah; periksa deployment /exec dan izin akses Web App."));}},30000);
+    pending.set(id,{resolve,reject,timer});
+    try { bridge.contentWindow.postMessage({channel:"SIM_MUI",id,action,payload,token:sessionToken},"*"); }
+    catch(err){clearTimeout(timer);pending.delete(id);reject(err);}
   });
 }
 function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),3000);}
@@ -36,14 +54,57 @@ function formatNamePreview(value){
   return parts.join(", ");
 }
 async function loadDashboard(){
-  try { const d=await api("publicDashboard"); setStats(d.stats); $("#recentRows").innerHTML=(d.recent||[]).map(x=>`<tr><td><b>${esc(x.nama)}</b></td><td>${esc(x.jabatan)}</td><td>${esc(x.komisi)}</td><td>${esc(x.wilayah)}</td></tr>`).join("")||'<tr><td colspan="4" class="empty">Belum ada data yang dapat ditampilkan.</td></tr>'; }
-  catch(e){setStats({});$("#recentRows").innerHTML=`<tr><td colspan="4" class="empty">${esc(e.message)}<br>Atur URL Apps Script pada app.js.</td></tr>`;}
+  const tree = $("#orgTree"), featured = $("#featuredProfiles");
+  if (!tree || !featured) return;
+  tree.innerHTML='<div class="org-loading">Menghubungkan ke database organisasi…</div>';
+  featured.innerHTML='<div class="org-loading">Memuat profil unggulan…</div>';
+  try {
+    const data = await api("publicOrganization");
+    renderFeaturedProfiles(data.featured || []);
+    renderOrganizationTree(data.nodes || []);
+    const period = $("#orgPeriod"); if (period) period.textContent = data.periode || "Periode aktif";
+  } catch(e) {
+    featured.innerHTML='<div class="empty-state">Profil unggulan belum dapat dimuat.</div>';
+    tree.innerHTML=`<div class="connection-error"><b>Koneksi database belum tersedia</b><p>${esc(e.message)}</p><small>Pastikan URL /exec telah dipasang pada app.js, deployment Apps Script aktif, dan database sudah disiapkan.</small></div>`;
+  }
 }
+function safeImageUrl(value){try{const u=new URL(String(value||""));return ["https:","http:"].includes(u.protocol)?u.href:"";}catch(_){return "";}}
+function initials(name){return String(name||"?").trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase();}
+function profileCard(p, featured=false){
+  const photo=safeImageUrl(p.fotoUrl), title=p.highlightLabel||p.jabatan||"Pengurus";
+  return `<article class="profile-card ${featured?"featured-profile":"tree-profile"}"><div class="profile-avatar">${photo?`<img src="${esc(photo)}" alt="Foto ${esc(p.nama)}" loading="lazy" referrerpolicy="no-referrer">`:esc(initials(p.nama))}</div><div class="profile-copy"><span class="profile-title">${esc(title)}</span><strong>${esc(p.nama)}</strong>${p.komisi?`<small>${esc(p.komisi)}</small>`:""}</div></article>`;
+}
+function renderFeaturedProfiles(items){
+  const el=$("#featuredProfiles");
+  if(!items.length){el.innerHTML='<div class="empty-state">Belum ada profil unggulan yang dipilih. Admin dapat memilih Ketua Umum, Sekretaris Umum, dan pengurus lainnya melalui menu <b>Atur Struktur</b>.</div>';return;}
+  el.innerHTML=items.map(p=>profileCard(p,true)).join("");
+}
+function renderOrganizationTree(nodes){
+  const el=$("#orgTree");
+  if(!nodes.length){el.innerHTML='<div class="empty-state">Data struktur organisasi belum tersedia. Tambahkan data penempatan pengurus pada sheet <b>Penempatan</b>, lalu atur hubungan atasan-bawahan melalui menu admin.</div>';return;}
+  const byId=new Map(nodes.map(n=>[String(n.id),n])), children=new Map(), roots=[];
+  nodes.forEach(n=>{const parent=String(n.parentPlacementId||"");if(parent && byId.has(parent) && parent!==String(n.id)){if(!children.has(parent))children.set(parent,[]);children.get(parent).push(n);}else roots.push(n);});
+  const sort=(a,b)=>(Number(a.urutan)||0)-(Number(b.urutan)||0)||String(a.nama).localeCompare(String(b.nama),"id");
+  children.forEach(list=>list.sort(sort));roots.sort(sort);
+  const visited=new Set();
+  function nodeHtml(n,depth=0,path=new Set()){
+    const id=String(n.id); if(path.has(id)||visited.has(id))return "";
+    visited.add(id); const nextPath=new Set(path);nextPath.add(id);
+    const kids=children.get(id)||[];
+    return `<li class="org-node depth-${Math.min(depth,6)}">${profileCard(n,false)}${kids.length?`<ul>${kids.map(x=>nodeHtml(x,depth+1,nextPath)).join("")}</ul>`:""}</li>`;
+  }
+  let html=roots.map(n=>nodeHtml(n)).join("");
+  const unvisited=nodes.filter(n=>!visited.has(String(n.id)));
+  if(unvisited.length) html+=`<li class="org-node orphan-node">${unvisited.map(n=>nodeHtml(n)).join("")}</li>`;
+  el.innerHTML=`<div class="org-chart"><ul class="org-tree">${html}</ul></div>`;
+}
+
 function openLogin(){$("#loginModal").classList.remove("hidden");}
 function closeLogin(){$("#loginModal").classList.add("hidden");}
 $("#loginBtn").addEventListener("click",openLogin);$ ("[data-close]").addEventListener("click",closeLogin);
 $("#loginModal").addEventListener("click",e=>{if(e.target.id==="loginModal")closeLogin();});
-$("#loginForm").addEventListener("submit",async e=>{e.preventDefault();$("#loginError").textContent="";const f=new FormData(e.currentTarget);try{const r=await api("login",{username:f.get("username"),password:f.get("password")});sessionToken=r.token;sessionStorage.setItem("mui_session",sessionToken);applyAdmin(r.user);closeLogin();toast("Berhasil masuk.");if(currentPage==="persetujuan")await renderAdminCorrections();}catch(err){$("#loginError").textContent=err.message;}});
+$("#loginForm").addEventListener("submit",async e=>{e.preventDefault();$("#loginError").textContent="";const f=new FormData(e.currentTarget);try{const r=await api("login",{username:f.get("username"),password:f.get("password")});sessionToken=r.token;sessionStorage.setItem("mui_session",sessionToken);applyAdmin(r.user);closeLogin();toast("Berhasil masuk.");if(currentPage==="persetujuan")await renderAdminCorrections();else if(currentPage==="struktur")await renderOrgSettings();}catch(err){$("#loginError").textContent=err.message;}});
+$("#testConnectionBtn").addEventListener("click",async()=>{const b=$("#testConnectionBtn");b.disabled=true;$("#loginError").textContent="Memeriksa koneksi Apps Script dan database…";try{const r=await api("health");$("#loginError").textContent=`Koneksi berhasil · Database aktif · ${r.version}`;}catch(err){$("#loginError").textContent=err.message;}finally{b.disabled=false;}});
 function applyAdmin(user){document.body.classList.add("is-admin");$("#roleChip").textContent=user.role||"Admin";$("#loginBtn").classList.add("hidden");$("#logoutBtn").classList.remove("hidden");}
 $("#logoutBtn").addEventListener("click",async()=>{try{await api("logout");}catch(_){}sessionToken="";sessionStorage.removeItem("mui_session");document.body.classList.remove("is-admin");$("#roleChip").textContent="Publik";$("#loginBtn").classList.remove("hidden");$("#logoutBtn").classList.add("hidden");toast("Anda telah keluar.");if(currentPage==="persetujuan"){currentPage="dashboard";$("[data-page=dashboard]").click();}});
 
@@ -85,13 +146,41 @@ $("#appContent").addEventListener("click",async e=>{
   catch(err){toast(err.message);b.disabled=false;}
 });
 
+async function renderOrgSettings(){
+  $("#pageTitle").textContent="Atur Struktur Organisasi";
+  $("#appContent").innerHTML=`<section class="page-intro"><div class="eyebrow">PENGATURAN ADMIN</div><h2>Susunan organisasi dan profil unggulan</h2><p>Tentukan posisi atasan-bawahan, urutan tampilan, serta siapa saja yang ditampilkan sebagai profil utama di halaman publik.</p></section><section class="panel table-panel"><div class="panel-head"><div><h3>Pengaturan setiap posisi</h3><p>Profil unggulan akan tampil di bagian atas dashboard publik.</p></div><button class="btn btn-outline" id="refreshOrgConfig">Muat ulang</button></div><div id="orgConfigArea"><div class="org-loading">Memuat data penempatan…</div></div></section><div class="form-actions"><button class="btn btn-primary" id="saveOrgConfig" disabled>Simpan pengaturan struktur</button></div><p class="privacy-note">Data yang ditampilkan ke publik dibatasi pada nama, jabatan, komisi, dan foto. Data kontak serta identitas pribadi tidak disertakan.</p>`;
+  const area=$("#orgConfigArea"), save=$("#saveOrgConfig");
+  async function load(){
+    save.disabled=true; area.innerHTML='<div class="org-loading">Memuat data penempatan…</div>';
+    try{
+      const items=await api("adminOrganizationConfig");
+      if(!items.length){area.innerHTML='<div class="empty-state">Belum ada penempatan pengurus. Isi sheet <b>Penempatan</b> terlebih dahulu. Setiap baris akan mendapat ID posisi otomatis setelah menjalankan setupDatabase().</div>';return;}
+      const options=items.map(x=>`<option value="${esc(x.id)}">${esc(x.nama)} — ${esc(x.jabatan)}</option>`).join("");
+      area.innerHTML=`<div class="table-wrap"><table class="org-config-table"><thead><tr><th>Nama / Jabatan</th><th>Atasan langsung</th><th>Urutan</th><th>Profil unggulan</th><th>Label tampilan</th></tr></thead><tbody>${items.map(x=>`<tr data-org-config-row="${esc(x.id)}"><td><b>${esc(x.nama)}</b><small>${esc(x.jabatan)}${x.komisi?" · "+esc(x.komisi):""}</small></td><td><select name="parent"><option value="">Tidak memiliki atasan / posisi puncak</option>${items.filter(y=>y.id!==x.id).map(y=>`<option value="${esc(y.id)}" ${y.id===x.parentPlacementId?"selected":""}>${esc(y.nama)} — ${esc(y.jabatan)}</option>`).join("")}</select></td><td><input name="urutan" type="number" min="0" max="9999" value="${Number(x.urutan)||0}"></td><td><label class="highlight-check"><input name="highlight" type="checkbox" ${x.highlight?"checked":""}><span>Tampilkan</span></label></td><td><input name="highlightLabel" maxlength="80" value="${esc(x.highlightLabel||"")}" placeholder="Contoh: Ketua Umum"></td></tr>`).join("")}</tbody></table></div>`;
+      save.disabled=false;
+    }catch(err){area.innerHTML=`<div class="connection-error"><b>Pengaturan tidak dapat dimuat</b><p>${esc(err.message)}</p></div>`;}
+  }
+  $("#refreshOrgConfig").addEventListener("click",load);
+  save.addEventListener("click",async()=>{
+    const rows=Array.from(area.querySelectorAll("[data-org-config-row]"));
+    const items=rows.map(row=>({id:row.dataset.orgConfigRow,parentPlacementId:row.querySelector('[name="parent"]').value,urutan:row.querySelector('[name="urutan"]').value,highlight:row.querySelector('[name="highlight"]').checked,highlightLabel:row.querySelector('[name="highlightLabel"]').value}));
+    save.disabled=true;
+    try{const result=await api("saveOrganizationConfig",{items});toast(`${result.updated} posisi berhasil diperbarui.`);await load();}
+    catch(err){toast(err.message);save.disabled=false;}
+  });
+  await load();
+}
+
 async function navigate(page){
   currentPage=page;setActiveNav(page);$("#sidebar").classList.remove("open");
-  if(page==="dashboard"){$("#pageTitle").textContent="Dashboard";$("#appContent").innerHTML=dashboardMarkup;await loadDashboard();}
+  if(page==="dashboard"){$("#pageTitle").textContent="Struktur Organisasi";$("#appContent").innerHTML=dashboardMarkup;await loadDashboard();}
   else if(page==="koreksi")await renderCorrectionForm();
   else if(page==="persetujuan"){
     if(!sessionToken){toast("Masuk sebagai admin untuk membuka antrean koreksi.");openLogin();return;}
     await renderAdminCorrections();
+  } else if(page==="struktur"){
+    if(!sessionToken){toast("Masuk sebagai admin untuk mengatur struktur organisasi.");openLogin();return;}
+    await renderOrgSettings();
   } else {$("#pageTitle").textContent=document.querySelector(`[data-page="${page}"] span`).textContent;$("#appContent").innerHTML=`<section class="page-intro"><div class="eyebrow">MODUL SIM MUI KEPRI</div><h2>${esc($("#pageTitle").textContent)}</h2><p>Modul ini akan diaktifkan pada tahap pengembangan berikutnya.</p></section>`;}
 }
 $("#navigation").addEventListener("click",e=>{const b=e.target.closest("[data-page]");if(!b)return;navigate(b.dataset.page);});
