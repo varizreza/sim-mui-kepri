@@ -22,7 +22,7 @@ GitHub Pages menerbitkan isi branch `main` dari root repository. Setiap commit k
 
 Service Worker hanya mencache shell dan aset same-origin. Permintaan iframe Apps Script tidak diintersep atau dicache.
 
-## Deploy Apps Script V1.8
+## Deploy Apps Script V1.9
 
 Salin file pada folder `apps-script-v1.8` ke project Apps Script yang terhubung dengan database lama:
 
