@@ -79,4 +79,23 @@
 @media(max-width:850px){.member-admin-grid,.commission-admin-grid{grid-template-columns:1fr}.commission-admin-row{align-items:flex-start;flex-direction:column}.commission-admin-actions{justify-content:flex-start}.commission-public-panel{padding:18px}}
 @media(max-width:520px){.commission-leadership{grid-template-columns:1fr}.commission-card-head{align-items:flex-start}.commission-count{font-size:9px}.member-admin-actions{flex-direction:column}.member-admin-actions .btn{padding:6px 7px;font-size:9px}.member-admin-grid .panel,.commission-admin-grid .panel{padding:16px}}
 
+
+/* V1.9.8 — Direktori anggota dalam tabel per komisi */
+.member-directory-groups{display:grid;grid-template-columns:1fr;gap:14px}
+.member-group-card{border:1px solid #DDEBE1;border-radius:13px;background:#fff;overflow:hidden}
+.member-group-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 17px;border-bottom:1px solid #E8F0EA;background:#FBFEFC}
+.member-group-head h4{margin:4px 0 0;color:#153D29;font-size:15px}
+.member-group-count{flex:0 0 auto;padding:6px 10px;border-radius:20px;background:#EAF7EE;color:#17633A;font-size:10px;font-weight:800}
+.member-directory-table{min-width:680px}
+.member-directory-table th{white-space:nowrap}
+.member-directory-table td{vertical-align:middle}
+.member-directory-table .member-row-number{width:48px;color:#829488;text-align:center}
+.member-table-name{color:#153D29;font-size:12px}
+.member-table-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.member-table-actions .btn{white-space:nowrap}
+.member-status{display:inline-flex;align-items:center;border-radius:20px;padding:5px 9px;font-size:10px;font-weight:750;white-space:nowrap}
+.member-status.is-active{background:#EAF7EE;color:#17633A}
+.member-status.is-inactive{background:#F0F2F0;color:#68736B}
+@media(max-width:650px){.member-group-head{padding:13px}.member-group-head h4{font-size:14px}.member-directory-table{min-width:630px}.member-table-actions .btn{padding:6px 8px;font-size:10px}}
+
 </style>
