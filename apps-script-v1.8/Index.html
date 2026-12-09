@@ -340,7 +340,10 @@ function api(action, payload = {}) {
     }
     const runner = google.script.run
       .withSuccessHandler(resolve)
-      .withFailureHandler(error => reject(new Error(error && error.message ? error.message : String(error || "Permintaan Apps Script gagal."))));
+      .withFailureHandler(error => {
+        const message=error&&error.message?error.message:String(error||"Kesalahan tidak diketahui.");
+        reject(new Error("Permintaan "+action+" gagal: "+message));
+      });
     runner.apiDispatch(action, payload, sessionToken);
   });
 }
@@ -388,6 +391,33 @@ function bindPointerReorder(container,itemSelector,handleSelector,idField,onSave
 function pointerItem(item){return item;}
 function setStats(d={}){$("#totalAnggota").textContent=d.totalAnggota??"0";$("#totalPengurus").textContent=d.totalPengurus??"0";$("#totalKomisi").textContent=d.totalKomisi??"0";$("#totalWilayah").textContent=d.totalWilayah??"0";$("#periodLabel").textContent=d.periode||"Belum diatur";}
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function namedField(form,name){
+  if(!form)return null;
+  const list=form.elements;
+  if(list&&typeof list.namedItem==="function"){
+    const field=list.namedItem(name);
+    if(field)return field;
+  }
+  return form.querySelector('[name="'+String(name).replace(/"/g,'\\"')+'"]');
+}
+function readField(form,name,fallback=""){
+  const field=namedField(form,name);
+  return field&&"value" in field?field.value:fallback;
+}
+function writeField(form,name,value){
+  const field=namedField(form,name);
+  if(!field)throw new Error('Kolom formulir "'+name+'" tidak ditemukan. Muat ulang halaman lalu coba kembali.');
+  field.value=value==null?"":value;
+  return field;
+}
+function rowFieldValue(row,name,fallback=""){
+  const field=row&&row.querySelector('[name="'+name+'"]');
+  return field&&"value" in field?field.value:fallback;
+}
+function rowFieldChecked(row,name){
+  const field=row&&row.querySelector('[name="'+name+'"]');
+  return !!(field&&field.checked);
+}
 function formatNamePreview(value){
   let s=String(value||"").normalize("NFC").replace(/\s+/g," ").trim();
   if(!s)return "";
@@ -506,8 +536,10 @@ async function renderCorrectionForm(prefill={}){
   const sel=$("#correctionMember");
   try{const members=await api("publicMembers");sel.innerHTML='<option value="">Pilih nama anggota/pengurus</option>'+(members||[]).map(m=>`<option value="${esc(m.id)}" ${String(m.id)===String(prefill.anggotaId||"")?"selected":""}>${esc(m.nama)}</option>`).join("");if(!members.length)sel.innerHTML='<option value="">Belum ada data anggota</option>';if(prefill.anggotaId && !members.some(m=>String(m.id)===String(prefill.anggotaId)))throw new Error("Data anggota yang dipilih tidak lagi tersedia. Silakan pilih nama dari daftar.");}
   catch(err){sel.innerHTML='<option value="">Daftar nama tidak dapat dimuat</option>';$("#correctionError").textContent=err.message;}
-  $("#namePreview").textContent=formatNamePreview($("#proposedName").value)||"—";
-  $("#proposedName").addEventListener("input",e=>{$("#namePreview").textContent=formatNamePreview(e.target.value)||"—";});
+  const proposedName=$("#proposedName"),namePreview=$("#namePreview");
+  if(!proposedName||!namePreview)throw new Error("Kolom nama usulan koreksi tidak ditemukan.");
+  namePreview.textContent=formatNamePreview(proposedName.value)||"—";
+  proposedName.addEventListener("input",e=>{namePreview.textContent=formatNamePreview(e.target.value)||"—";});
   $("#correctionForm").addEventListener("submit",async e=>{
     e.preventDefault();
     const submittedForm=e.currentTarget;
@@ -577,6 +609,7 @@ async function renderMembersPage(){
 
   const target=$("#memberDirectory"),search=$("#memberSearch"),count=$("#memberCount");
   let rows=[],groups=[],rowsById=new Map();
+  if(!target||!search||!count)throw new Error("Elemen direktori anggota belum tersedia.");
 
   function createGroup(key,title,kind,order,status){
     return {key:key,title:title,kind:kind||"",order:Number(order)||0,status:status||"Aktif",members:[]};
@@ -728,7 +761,8 @@ async function renderMembersPage(){
 
   if(!isAdmin)return;
   const form=$("#memberForm"),cancel=$("#cancelMemberEdit");
-  function resetForm(){form.reset();form.elements.id.value="";$("#memberFormTitle").textContent="Tambah anggota";$("#saveMemberBtn").textContent="Simpan anggota";cancel.classList.add("hidden");}
+  if(!form||!cancel)throw new Error("Form data anggota tidak lengkap. Muat ulang halaman.");
+  function resetForm(){form.reset();writeField(form,"id","");$("#memberFormTitle").textContent="Tambah anggota";$("#saveMemberBtn").textContent="Simpan anggota";cancel.classList.add("hidden");}
   cancel.addEventListener("click",resetForm);
   form.addEventListener("submit",async e=>{
     e.preventDefault();const button=$("#saveMemberBtn");button.disabled=true;const payload=Object.fromEntries(new FormData(form).entries());
@@ -754,9 +788,9 @@ async function renderMembersPage(){
     const edit=e.target.closest("[data-member-edit]");
     if(edit){
       const member=rows.find(x=>String(x.id)===String(edit.dataset.memberEdit));if(!member)return;
-      form.elements.id.value=member.id;form.elements.nama.value=member.nama||"";form.elements.jabatan.value=member.jabatanUtama||"";form.elements.fotoUrl.value=member.fotoUrl||"";
+      writeField(form,"id",member.id);writeField(form,"nama",member.nama||"");writeField(form,"jabatan",member.jabatanUtama||"");writeField(form,"fotoUrl",member.fotoUrl||"");
       $("#memberFormTitle").textContent="Edit data anggota";$("#saveMemberBtn").textContent="Simpan perubahan";cancel.classList.remove("hidden");
-      form.scrollIntoView({behavior:"smooth",block:"center"});form.elements.nama.focus();return;
+      form.scrollIntoView({behavior:"smooth",block:"center"});const nameField=namedField(form,"nama");if(nameField&&nameField.focus)nameField.focus();return;
     }
     const del=e.target.closest("[data-member-delete]");
     if(del){
@@ -790,7 +824,9 @@ async function renderCommissionsPage(){
     '<section class="panel table-panel"><div class="panel-head"><div><h3>Ringkasan komisi aktif</h3><p id="commissionAssignmentCount">Memuat data…</p></div></div><div id="commissionAssignmentSummary" class="commission-admin-list"><div class="org-loading">Memuat komisi…</div></div></section>';
   const assignment=$("#commissionAssignmentForm"),select=$("#commissionSelect");
   const chair=$("#commissionChair"),secretary=$("#commissionSecretary"),memberSelect=$("#commissionMembers");
-  const summary=$("#commissionAssignmentSummary");let items=[],members=[];
+  const summary=$("#commissionAssignmentSummary");
+  if(!assignment||!select||!chair||!secretary||!memberSelect||!summary)throw new Error("Form susunan komisi tidak lengkap. Muat ulang halaman.");
+  let items=[],members=[];
   function refreshMemberOptions(preferredIds){
     const selectedIds=new Set((preferredIds||[]).map(String));
     const blockedIds=new Set([String(chair.value||""),String(secretary.value||"")].filter(Boolean));
@@ -857,9 +893,10 @@ async function renderCommissionCatalogPage(){
     '<section class="panel table-panel commission-catalog-panel"><div class="panel-head"><div><h3>Komisi terdaftar</h3><p id="catalogCount">Memuat data…</p></div><button class="btn btn-outline" type="button" id="refreshCatalog">Muat ulang</button></div>'+
     '<div id="commissionCatalogList" class="commission-catalog-list"><div class="org-loading">Memuat komisi…</div></div><p class="field-help">Seret ikon ⠿ untuk mengubah urutan tampilan komisi.</p></section></div>';
   const form=$("#commissionCatalogForm"),list=$("#commissionCatalogList"),cancel=$("#cancelCatalogEdit");
+  if(!form||!list||!cancel)throw new Error("Form daftar komisi tidak lengkap. Muat ulang halaman.");
   let items=[];
   function resetForm(){
-    form.reset();form.elements.id.value="";form.elements.urutan.value="0";
+    form.reset();writeField(form,"id","");writeField(form,"urutan","0");
     $("#catalogFormTitle").textContent="Tambah komisi";$("#saveCatalogBtn").textContent="Simpan komisi";cancel.classList.add("hidden");
   }
   function draw(){
@@ -891,7 +928,7 @@ async function renderCommissionCatalogPage(){
     const edit=e.target.closest("[data-catalog-edit]");
     if(edit){
       const c=items.find(x=>String(x.id)===String(edit.dataset.catalogEdit));if(!c)return;
-      form.elements.id.value=c.id;form.elements.nama.value=c.nama||"";form.elements.keterangan.value=c.keterangan||"";form.elements.urutan.value=Number(c.urutan)||0;
+      writeField(form,"id",c.id);writeField(form,"nama",c.nama||"");writeField(form,"keterangan",c.keterangan||"");writeField(form,"urutan",Number(c.urutan)||0);
       $("#catalogFormTitle").textContent="Edit komisi";$("#saveCatalogBtn").textContent="Simpan perubahan";cancel.classList.remove("hidden");
       form.scrollIntoView({behavior:"smooth",block:"center"});form.elements.nama.focus();return;
     }
@@ -944,6 +981,7 @@ async function renderOrgSettings(){
   $("#pageTitle").textContent="Atur Struktur Organisasi";
   $("#appContent").innerHTML=`<section class="page-intro"><div class="eyebrow">PENGATURAN ADMIN</div><h2>Susunan organisasi dan profil unggulan</h2><p>Tentukan posisi atasan-bawahan, urutan tampilan, serta siapa saja yang ditampilkan sebagai profil utama di halaman publik.</p></section><section class="panel table-panel"><div class="panel-head"><div><h3>Pengaturan setiap posisi</h3><p>Profil unggulan akan tampil di bagian atas dashboard publik.</p></div><button class="btn btn-outline" id="refreshOrgConfig">Muat ulang</button></div><div id="orgConfigArea"><div class="org-loading">Memuat data penempatan…</div></div></section><div class="form-actions"><button class="btn btn-primary" id="saveOrgConfig" disabled>Simpan pengaturan struktur</button></div><p class="privacy-note">Data yang ditampilkan ke publik dibatasi pada nama, jabatan, komisi, dan foto. Data kontak serta identitas pribadi tidak disertakan.</p>`;
   const area=$("#orgConfigArea"), save=$("#saveOrgConfig");
+  if(!area||!save)throw new Error("Panel pengaturan struktur tidak tersedia. Muat ulang halaman.");
   async function load(){
     save.disabled=true; area.innerHTML='<div class="org-loading">Memuat data penempatan…</div>';
     try{
@@ -969,14 +1007,14 @@ async function renderOrgSettings(){
   });
   area.addEventListener("drop",e=>{
     if(!draggedOrgRow)return;e.preventDefault();
-    Array.from(area.querySelectorAll("[data-org-config-row]")).forEach((row,index)=>{row.querySelector('[name="urutan"]').value=index;});
+    Array.from(area.querySelectorAll("[data-org-config-row]")).forEach((row,index)=>{const field=row.querySelector('[name="urutan"]');if(field)field.value=index;});
     draggedOrgRow.classList.remove("is-dragging");draggedOrgRow=null;
   });
   area.addEventListener("dragend",()=>{if(draggedOrgRow)draggedOrgRow.classList.remove("is-dragging");draggedOrgRow=null;});
   bindPointerReorder(area,"[data-org-config-row]",".drag-handle","orgConfigRow",async()=>{
     const rows=Array.from(area.querySelectorAll("[data-org-config-row]"));
-    rows.forEach((row,index)=>{row.querySelector('[name="urutan"]').value=index;});
-    const items=rows.map(row=>({id:row.dataset.orgConfigRow,parentPlacementId:row.querySelector('[name="parent"]').value,urutan:row.querySelector('[name="urutan"]').value,highlight:row.querySelector('[name="highlight"]').checked,highlightLabel:row.querySelector('[name="highlightLabel"]').value}));
+    rows.forEach((row,index)=>{const field=row.querySelector('[name="urutan"]');if(field)field.value=index;});
+    const items=rows.map(row=>({id:row.dataset.orgConfigRow,parentPlacementId:rowFieldValue(row,"parent"),urutan:rowFieldValue(row,"urutan",0),highlight:rowFieldChecked(row,"highlight"),highlightLabel:rowFieldValue(row,"highlightLabel")}));
     save.disabled=true;
     try{const result=await api("saveOrganizationConfig",{items});toast(result.updated+" posisi berhasil diperbarui.");await load();}
     catch(err){toast("Urutan tidak tersimpan: "+err.message);await load();}
@@ -984,7 +1022,7 @@ async function renderOrgSettings(){
   area.__pointerSortCancel=load;
   save.addEventListener("click",async()=>{
     const rows=Array.from(area.querySelectorAll("[data-org-config-row]"));
-    const items=rows.map(row=>({id:row.dataset.orgConfigRow,parentPlacementId:row.querySelector('[name="parent"]').value,urutan:row.querySelector('[name="urutan"]').value,highlight:row.querySelector('[name="highlight"]').checked,highlightLabel:row.querySelector('[name="highlightLabel"]').value}));
+    const items=rows.map(row=>({id:row.dataset.orgConfigRow,parentPlacementId:rowFieldValue(row,"parent"),urutan:rowFieldValue(row,"urutan",0),highlight:rowFieldChecked(row,"highlight"),highlightLabel:rowFieldValue(row,"highlightLabel")}));
     save.disabled=true;
     try{const result=await api("saveOrganizationConfig",{items});toast(`${result.updated} posisi berhasil diperbarui.`);await load();}
     catch(err){toast(err.message);save.disabled=false;}
