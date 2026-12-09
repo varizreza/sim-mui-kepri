@@ -1,6 +1,7 @@
 <script>
 /* SIM MUI KEPRI V1.8 — Direct Apps Script RPC. No iframe, no PING/READY. */
 const $ = (s) => document.querySelector(s);
+window.__MUI_APP_BOOT__ = "started";
 let sessionToken = sessionStorage.getItem("mui_session") || "";
 let currentPage = "dashboard";
 const dashboardMarkup = $("#appContent").innerHTML;
@@ -39,6 +40,8 @@ async function loadDashboard(){
   featured.innerHTML='<div class="org-loading">Memuat profil unggulan…</div>';
   try {
     const data = await api("publicOrganization");
+    window.__MUI_DATABASE_ERROR__ = "";
+    if (window.__MUI_CLEAR_ERROR__) window.__MUI_CLEAR_ERROR__();
     const nodes = data.nodes || [];
     renderFeaturedProfiles(data.featured || []);
     renderOrganizationTree(nodes);
@@ -47,6 +50,8 @@ async function loadDashboard(){
     const period = $("#orgPeriod"); if (period) period.textContent = data.periode || "Periode aktif";
     const heroPeriod = $("#heroPeriod"); if (heroPeriod) heroPeriod.textContent = data.periode || "Periode aktif";
   } catch(e) {
+    window.__MUI_DATABASE_ERROR__ = e && e.message ? e.message : String(e);
+    if (window.__MUI_REPORT_ERROR__) window.__MUI_REPORT_ERROR__("Data/database gagal dimuat: " + window.__MUI_DATABASE_ERROR__);
     featured.innerHTML='<div class="empty-state">Profil unggulan belum dapat dimuat.</div>';
     tree.innerHTML=`<div class="connection-error"><div class="connection-icon">!</div><div><b>Koneksi database belum tersedia</b><p>${esc(e.message)}</p><small>Koneksi menggunakan google.script.run secara langsung. Periksa pesan server di atas jika pemanggilan gagal.</small><div class="connection-actions"><button class="btn btn-primary btn-small" data-retry-bridge>Uji koneksi lagi</button><button class="btn btn-outline btn-small" data-open-login>Periksa login admin</button></div></div></div>`;
     renderDashboardSummary([], []);
@@ -362,6 +367,7 @@ $("#navigation").addEventListener("click",e=>{const b=e.target.closest("[data-pa
 $("#menuBtn").addEventListener("click",()=>$("#sidebar").classList.toggle("open"));
 document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b){const n=document.querySelector(`[data-page="${b.dataset.go}"]`);if(n)n.click();}});
 $("#year").textContent=new Date().getFullYear();
+window.__MUI_APP_BOOT__ = "handlers-ready";
 (async()=>{await loadDashboard();if(sessionToken){try{const u=await api("me");applyAdmin(u.user);}catch(_){sessionToken="";sessionStorage.removeItem("mui_session");}}})();
 
 </script>
