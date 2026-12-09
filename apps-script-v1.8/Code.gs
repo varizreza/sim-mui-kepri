@@ -80,6 +80,7 @@ function apiDispatch(action, payload, token) {
     switch (action) {
       case 'health': return health_();
       case 'publicOrganization': return publicOrganization_();
+      case 'publicDirectoryData': return publicOrganization_(true);
       case 'publicMembers': return publicMembers_();
       case 'submitCorrection': return submitCorrection_(payload);
       case 'login': return login_(payload);
@@ -90,6 +91,7 @@ function apiDispatch(action, payload, token) {
       case 'adminOrganizationConfig': requireAdmin_(token); return adminOrganizationConfig_();
       case 'saveOrganizationConfig': return saveOrganizationConfig_(payload, requireAdmin_(token));
       case 'adminMembers': requireAdmin_(token); return adminMembers_();
+      case 'adminDirectoryData': requireAdmin_(token); return buildAdminDirectoryData_();
       case 'saveMember': return saveMember_(payload, requireAdmin_(token));
       case 'bulkCreateMembers': return bulkCreateMembers_(payload, requireAdmin_(token));
       case 'deleteMember': return deleteMember_(payload, requireAdmin_(token));
@@ -173,7 +175,7 @@ function publicMembers_() {
   return readRecords_(sheet).filter(r => isActive_(r.data.Status)).map(r => ({ id: String(r.data.AnggotaID || r.row), nama: String(r.data.NamaLengkap || '') })).filter(x => x.nama).sort((a,b) => a.nama.localeCompare(b.nama, 'id'));
 }
 
-function publicOrganization_() {
+function publicOrganization_(includeMembers) {
   const ss = getDatabase_();
   const memberRows = readRecords_(ss.getSheetByName('Anggota'));
   const members = indexById_(memberRows, 'AnggotaID');
@@ -210,7 +212,9 @@ function publicOrganization_() {
   }).filter(c=>c.nama).sort((a,b)=>a.urutan-b.urutan||a.nama.localeCompare(b.nama,'id'));
   const settings=readRecords_(ss.getSheetByName('Settings'));
   const periodRow=settings.find(r=>String(r.data.Key || '').toLowerCase()==='periode');
-  return {nodes:nodes,featured:featured,commissions:commissions,periode:periodRow?String(periodRow.data.Value || ''):'Periode aktif'};
+  const result={nodes:nodes,featured:featured,commissions:commissions,periode:periodRow?String(periodRow.data.Value || ''):'Periode aktif'};
+  if(includeMembers)result.members=memberRows.filter(r=>isActive_(r.data.Status)).map(r=>({id:String(r.data.AnggotaID||r.row),nama:String(r.data.NamaLengkap||'')})).filter(x=>x.nama).sort((a,b)=>a.nama.localeCompare(b.nama,'id'));
+  return result;
 }
 
 function submitCorrection_(payload) {
@@ -318,27 +322,54 @@ function saveOrganizationConfig_(payload, user) {
 }
 
 // ---------- CRUD anggota dan pengelolaan komisi ----------
-function adminMembers_() {
-  const ss=getDatabase_(), members=readRecords_(ss.getSheetByName('Anggota'));
-  const positions=indexById_(readRecords_(ss.getSheetByName('Jabatan')),'JabatanID');
-  const committees=indexById_(readRecords_(ss.getSheetByName('Komisi')),'KomisiID');
+function buildAdminDirectoryData_() {
+  const ss=getDatabase_();
+  const memberRows=readRecords_(ss.getSheetByName('Anggota'));
+  const activeMembers=memberRows.filter(r=>isActive_(r.data.Status));
+  const memberMap=indexById_(activeMembers,'AnggotaID');
+  const positionMap=indexById_(readRecords_(ss.getSheetByName('Jabatan')),'JabatanID');
+  const commissionRows=readRecords_(ss.getSheetByName('Komisi'));
   const placements=readRecords_(ss.getSheetByName('Penempatan')).filter(r=>isActive_(r.data.Status));
-  return members.map(r=>{
-    const id=String(r.data.AnggotaID||r.row), memberPlacements=placements.filter(p=>String(p.data.AnggotaID||'')===id);
+  const placementsByMember={},placementsByCommission={};
+  placements.forEach(p=>{
+    const memberId=String(p.data.AnggotaID||'');
+    const commissionId=String(p.data.KomisiID||'');
+    if(memberId){if(!placementsByMember[memberId])placementsByMember[memberId]=[];placementsByMember[memberId].push(p);}
+    if(commissionId){if(!placementsByCommission[commissionId])placementsByCommission[commissionId]=[];placementsByCommission[commissionId].push(p);}
+  });
+  const members=memberRows.map(r=>{
+    const id=String(r.data.AnggotaID||r.row),memberPlacements=placementsByMember[id]||[];
     const titles=memberPlacements.map(p=>{
-      const title=positions[String(p.data.JabatanID||'')]||{}, committee=committees[String(p.data.KomisiID||'')]||{};
+      const title=positionMap[String(p.data.JabatanID||'')]||{},commission=commissionRows.find(c=>String(c.data.KomisiID||'')===String(p.data.KomisiID||''))||{};
       const role=String(title.NamaJabatan||p.data.NamaJabatan||p.data.Jabatan||'');
-      return role?role+(committee.NamaKomisi?' · '+committee.NamaKomisi:''):'';
+      return role?role+(commission.data.NamaKomisi?' · '+commission.data.NamaKomisi:''):'';
     }).filter(Boolean);
     const main=memberPlacements.find(p=>!String(p.data.KomisiID||'').trim());
-    const mainPosition=main?(positions[String(main.data.JabatanID||'')]||{}):{};
+    const mainPosition=main?(positionMap[String(main.data.JabatanID||'')]||{}):{};
     return {id:id,nama:String(r.data.NamaLengkap||''),fotoUrl:String(r.data.FotoURL||''),
       status:String(r.data.Status||'Aktif'),jabatan:titles.join(' • '),
       jabatanUtama:String(mainPosition.NamaJabatan||(main&&(main.data.NamaJabatan||main.data.Jabatan))||''),
       urutanUtama:main?Number(main.data.Urutan||0):9999,
       createdAt:toIso_(r.data.CreatedAt),updatedAt:toIso_(r.data.UpdatedAt)};
   }).filter(x=>x.nama).sort((a,b)=>a.nama.localeCompare(b.nama,'id'));
+  const items=commissionRows.map(r=>{
+    const id=String(r.data.KomisiID||r.row);
+    const assigned=(placementsByCommission[id]||[]).map(p=>{
+      const person=memberMap[String(p.data.AnggotaID||'')]||{},pos=positionMap[String(p.data.JabatanID||'')]||{};
+      return {id:String(p.data.AnggotaID||''),nama:String(person.NamaLengkap||''),jabatan:String(pos.NamaJabatan||''),urutan:Number(p.data.Urutan||0)};
+    }).filter(x=>x.id&&x.nama).sort((a,b)=>a.urutan-b.urutan);
+    const chairman=assigned.find(x=>/ketua/i.test(x.jabatan)&&!/sekretaris/i.test(x.jabatan));
+    const secretary=assigned.find(x=>/sekretaris/i.test(x.jabatan));
+    return {id:id,nama:String(r.data.NamaKomisi||''),keterangan:String(r.data.Keterangan||''),urutan:Number(r.data.Urutan||0),
+      status:String(r.data.Status||'Aktif'),ketuaId:chairman?chairman.id:'',sekretarisId:secretary?secretary.id:'',
+      memberIds:assigned.filter(x=>x.id!==(chairman&&chairman.id)&&x.id!==(secretary&&secretary.id)).map(x=>x.id),memberOrderIds:assigned.map(x=>x.id)};
+  }).filter(x=>x.nama).sort((a,b)=>a.urutan-b.urutan||a.nama.localeCompare(b.nama,'id'));
+  return {members:members,commissions:{items:items,members:activeMembers.map(r=>({id:String(r.data.AnggotaID||r.row),nama:String(r.data.NamaLengkap||'')}))
+    .filter(x=>x.nama).sort((a,b)=>a.nama.localeCompare(b.nama,'id'))}};
 }
+function adminMembers_() { return buildAdminDirectoryData_().members; }
+function adminCommissions_() { return buildAdminDirectoryData_().commissions; }
+
 function getOrCreatePosition_(ss,name,level) {
   const title=String(name||'').trim().slice(0,120);if(!title)return '';
   const sheet=ensureSheet_(ss,'Jabatan');
