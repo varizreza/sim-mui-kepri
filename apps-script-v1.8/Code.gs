@@ -748,26 +748,28 @@ function batchSetFields_(sheet, updates) {
 }
 
 function appendRecordsBatch_(sheet, records) {
-  if (!records || !records.length) return 0;
-  const lastColumn = Math.max(sheet.getLastColumn(), 1);
-  const headers = sheet.getRange(1, 1, 1, lastColumn).getValues()[0].map(String);
-  const normalized = headers.map(normalizeHeader_);
-  const rows = records.map(record => {
-    const row = Array(lastColumn).fill('');
-    Object.keys(record).forEach(key => {
-      const aliases = MUI_ALIASES[key] || [key];
-      let columnIndex = -1;
-      for (let i = 0; i < aliases.length; i++) {
-        columnIndex = normalized.indexOf(normalizeHeader_(aliases[i]));
-        if (columnIndex >= 0) break;
-      }
-      if (columnIndex < 0) throw new Error('Kolom ' + key + ' tidak ditemukan pada sheet ' + sheet.getName() + '.');
-      row[columnIndex] = record[key];
-    });
+  if(!records||!records.length)return 0;
+  const lastColumn=Math.max(sheet.getLastColumn(),1);
+  const headers=sheet.getRange(1,1,1,lastColumn).getValues()[0].map(String);
+  const normalized=headers.map(normalizeHeader_),columns={},keys=new Set();
+  records.forEach(record=>Object.keys(record).forEach(key=>keys.add(key)));
+  const missing=[];
+  keys.forEach(key=>{
+    const aliases=MUI_ALIASES[key]||[key];
+    let column=0;
+    for(let i=0;i<aliases.length;i++){const found=normalized.indexOf(normalizeHeader_(aliases[i]));if(found>=0){column=found+1;break;}}
+    if(!column){missing.push(key);column=lastColumn+missing.length;}
+    columns[key]=column;
+  });
+  if(missing.length)sheet.getRange(1,lastColumn+1,1,missing.length).setValues([missing]);
+  const width=lastColumn+missing.length;
+  const rows=records.map(record=>{
+    const row=Array(width).fill('');
+    Object.keys(record).forEach(key=>{row[columns[key]-1]=record[key];});
     return row;
   });
-  const startRow = sheet.getLastRow() + 1;
-  sheet.getRange(startRow, 1, rows.length, lastColumn).setValues(rows);
+  const startRow=sheet.getLastRow()+1;
+  sheet.getRange(startRow,1,rows.length,width).setValues(rows);
   return rows.length;
 }
 function findByValue_(sheet, key, value) {
