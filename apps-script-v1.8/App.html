@@ -120,6 +120,7 @@ function formatNamePreview(value){
   return parts.join(", ");
 }
 
+
 const MUI_EYD_RULES = [
   ["aktifitas","aktivitas"],["analisa","analisis"],["ijin","izin"],["praktek","praktik"],
   ["resiko","risiko"],["sekedar","sekadar"],["silahkan","silakan"],["sistim","sistem"],
@@ -133,8 +134,7 @@ const MUI_EYD_RULES = [
   ["ustadzah","ustazah"],["ustadz","ustaz"],["musholla","musala"],["ramadhan","Ramadan"]
 ];
 function replaceEydWord_(source, from, to) {
-  const escaped = from.replace(/[.*+?^${}()|[\]\\]/g, "\\async function loadDashboard(){");
-  const rx = new RegExp("\\b" + escaped + "\\b", "gi");
+  const rx = new RegExp("\\b" + from + "\\b", "gi");
   return source.replace(rx, match => {
     if (match === match.toUpperCase()) return to.toUpperCase();
     if (match.charAt(0) === match.charAt(0).toUpperCase()) return to.charAt(0).toUpperCase() + to.slice(1);
@@ -143,19 +143,19 @@ function replaceEydWord_(source, from, to) {
 }
 function inspectEydText_(input) {
   const original = String(input == null ? "" : input);
-  let text = original.normalize("NFC").replace(/\\r\\n?/g, "\\n");
+  let text = original.normalize("NFC").replace(/\r\n?/g, "\n");
   const notes = [];
   function apply(next, note) {
     if (next !== text) { text = next; notes.push(note); }
   }
-  apply(text.replace(/[ \\t]{2,}/g, " "), "Spasi ganda dirapikan.");
-  apply(text.replace(/[ \\t]+([,;:!?])/g, "$1"), "Spasi sebelum tanda baca dirapikan.");
-  apply(text.replace(/([,;!?])(?=\\S)/g, "$1 "), "Spasi setelah tanda baca ditambahkan.");
+  apply(text.replace(/[ \t]{2,}/g, " "), "Spasi ganda dirapikan.");
+  apply(text.replace(/[ \t]+([,;:!?])/g, "$1"), "Spasi sebelum tanda baca dirapikan.");
+  apply(text.replace(/([,;!?])(?=\S)/g, "$1 "), "Spasi setelah tanda baca ditambahkan.");
   MUI_EYD_RULES.forEach(pair => {
     const next = replaceEydWord_(text, pair[0], pair[1]);
     if (next !== text) { text = next; notes.push(pair[0] + " → " + pair[1]); }
   });
-  apply(text.replace(/(^|[.!?]\\s+)([a-z])/g, (all, prefix, letter) => prefix + letter.toUpperCase()),
+  apply(text.replace(/(^|[.!?]\s+)([a-z])/g, (all, prefix, letter) => prefix + letter.toUpperCase()),
     "Huruf awal kalimat disesuaikan menjadi kapital.");
   return { original: original, text: text, notes: notes, changed: text !== original };
 }
