@@ -609,37 +609,47 @@ function getDatabase_() {
   throw new Error('Database belum dikonfigurasi. Atur Script Property MUI_DB_ID ke ID Spreadsheet, kemudian jalankan setupDatabase().');
 }
 function ensureSheet_(ss, name) {
-  let sheet = ss.getSheetByName(name);
-  if (!sheet) sheet = ss.insertSheet(name);
-  const required = MUI_SHEETS[name] || [];
-  if (sheet.getLastRow() === 0 || sheet.getLastColumn() === 0) {
-    sheet.getRange(1,1,1,required.length).setValues([required]);
+  let sheet=ss.getSheetByName(name);
+  if(!sheet)sheet=ss.insertSheet(name);
+  const required=MUI_SHEETS[name]||[];
+  if(sheet.getLastRow()===0||sheet.getLastColumn()===0){
+    if(required.length)sheet.getRange(1,1,1,required.length).setValues([required]);
     sheet.setFrozenRows(1);
     return sheet;
   }
-  let headers = sheet.getRange(1,1,1,Math.max(sheet.getLastColumn(),1)).getValues()[0].map(String);
-  required.forEach(header => {
-    const aliases = MUI_ALIASES[header] || [header];
-    if (!findHeaderIndex_(headers, aliases)) {
-      sheet.getRange(1, headers.length + 1).setValue(header);
-      headers.push(header);
-    }
+  const headers=sheet.getRange(1,1,1,Math.max(sheet.getLastColumn(),1)).getValues()[0].map(String);
+  const normalized=new Set(headers.map(normalizeHeader_));
+  const missing=required.filter(header=>{
+    const aliases=MUI_ALIASES[header]||[header];
+    return !aliases.some(alias=>normalized.has(normalizeHeader_(alias)));
   });
-  sheet.setFrozenRows(1);
+  if(missing.length)sheet.getRange(1,headers.length+1,1,missing.length).setValues([missing]);
   return sheet;
 }
 function readRecords_(sheet) {
-  if (!sheet || sheet.getLastRow() < 2) return [];
-  const values = sheet.getDataRange().getValues();
-  const headers = values[0].map(String);
-  const keys = Object.keys(MUI_ALIASES);
-  const out = [];
-  for (let r=1; r<values.length; r++) {
-    if (values[r].every(v => v === '' || v === null)) continue;
-    const data = {};
-    headers.forEach((h,i) => { if (h) data[h] = values[r][i]; });
-    keys.forEach(key => { const i = findHeaderIndex_(headers, MUI_ALIASES[key]); if (i) data[key] = values[r][i-1]; });
-    out.push({ row: r+1, data: data });
+  if (!sheet) return [];
+  const lastRow=sheet.getLastRow(),lastColumn=sheet.getLastColumn();
+  if(lastRow<2||lastColumn<1)return [];
+  const values=sheet.getRange(1,1,lastRow,lastColumn).getValues();
+  const headers=values[0].map(String),normalized=headers.map(normalizeHeader_);
+  const aliasIndexes={};
+  Object.keys(MUI_ALIASES).forEach(key=>{
+    const aliases=MUI_ALIASES[key];
+    for(let i=0;i<aliases.length;i++){
+      const found=normalized.indexOf(normalizeHeader_(aliases[i]));
+      if(found>=0){aliasIndexes[key]=found;break;}
+    }
+  });
+  const out=[];
+  for(let r=1;r<values.length;r++){
+    const rowValues=values[r];
+    let nonEmpty=false;
+    for(let c=0;c<rowValues.length;c++){if(rowValues[c]!==''&&rowValues[c]!==null){nonEmpty=true;break;}}
+    if(!nonEmpty)continue;
+    const data={};
+    for(let c=0;c<headers.length;c++){if(headers[c])data[headers[c]]=rowValues[c];}
+    Object.keys(aliasIndexes).forEach(key=>{data[key]=rowValues[aliasIndexes[key]];});
+    out.push({row:r+1,data:data});
   }
   return out;
 }
@@ -662,9 +672,41 @@ function setCell_(sheet, row, key, value) {
   sheet.getRange(row,col).setValue(value);
 }
 function appendRecord_(sheet, record) {
-  const row = sheet.getLastRow()+1;
-  Object.keys(record).forEach(key => setCell_(sheet, row, key, record[key]));
+  return appendRecordsBatch_(sheet,[record]);
 }
+/** Update multiple columns/rows with one read and one write to the data range. */
+function batchSetFields_(sheet, updates) {
+  if(!sheet||!updates||!updates.length)return 0;
+  const lastColumn=Math.max(sheet.getLastColumn(),1),lastRow=sheet.getLastRow();
+  if(lastRow<2)throw new Error('Sheet '+sheet.getName()+' belum memiliki baris data.');
+  const headers=sheet.getRange(1,1,1,lastColumn).getValues()[0].map(String);
+  const normalized=headers.map(normalizeHeader_),columns={};
+  const requestedKeys=new Set();
+  updates.forEach(u=>Object.keys(u.fields||{}).forEach(k=>requestedKeys.add(k)));
+  const missing=[];
+  requestedKeys.forEach(key=>{
+    const aliases=MUI_ALIASES[key]||[key];
+    let col=0;
+    for(let i=0;i<aliases.length;i++){const p=normalized.indexOf(normalizeHeader_(aliases[i]));if(p>=0){col=p+1;break;}}
+    if(!col){missing.push(key);col=lastColumn+missing.length;}
+    columns[key]=col;
+  });
+  if(missing.length)sheet.getRange(1,lastColumn+1,1,missing.length).setValues([missing]);
+  const valid=updates.filter(u=>Number(u.row)>=2&&Number(u.row)<=lastRow);
+  if(!valid.length)return 0;
+  const minRow=Math.min.apply(null,valid.map(u=>Number(u.row)));
+  const maxRow=Math.max.apply(null,valid.map(u=>Number(u.row)));
+  const width=lastColumn+missing.length;
+  const range=sheet.getRange(minRow,1,maxRow-minRow+1,width);
+  const values=range.getValues();
+  valid.forEach(u=>{
+    const target=values[Number(u.row)-minRow];
+    Object.keys(u.fields||{}).forEach(key=>{target[columns[key]-1]=u.fields[key];});
+  });
+  range.setValues(values);
+  return valid.length;
+}
+
 function appendRecordsBatch_(sheet, records) {
   if (!records || !records.length) return 0;
   const lastColumn = Math.max(sheet.getLastColumn(), 1);
