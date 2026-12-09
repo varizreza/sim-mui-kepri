@@ -1,7 +1,52 @@
 <!doctype html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="refresh" content="0;url=https://script.google.com/macros/s/AKfycbzIJN-CJ9NG7uVZAc6ZEAEV2j7GNnnTeI_ltHc6U-qbPHvffJaWcX9fNfGsUny5g2lT/exec">
-<meta name="theme-color" content="#08753B"><title>SIM MUI KEPRI</title>
-<style>body{font:16px system-ui;background:#f3f8f4;color:#163b29;display:grid;min-height:100vh;place-items:center;margin:0}.card{background:#fff;padding:32px;border:1px solid #dce9df;border-radius:18px;max-width:520px;text-align:center}.btn{display:inline-block;background:#08753b;color:#fff;padding:12px 18px;border-radius:9px;text-decoration:none;font-weight:700}</style>
-<script>location.replace("https://script.google.com/macros/s/AKfycbzIJN-CJ9NG7uVZAc6ZEAEV2j7GNnnTeI_ltHc6U-qbPHvffJaWcX9fNfGsUny5g2lT/exec");</script></head>
-<body><main class="card"><h1>SIM MUI KEPRI</h1><p>Mengalihkan ke aplikasi utama…</p><a class="btn" href="https://script.google.com/macros/s/AKfycbzIJN-CJ9NG7uVZAc6ZEAEV2j7GNnnTeI_ltHc6U-qbPHvffJaWcX9fNfGsUny5g2lT/exec">Buka aplikasi SIM MUI KEPRI</a></main></body></html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#08753B">
+  <meta name="description" content="SIM MUI KEPRI — Sistem Informasi Manajemen MUI Provinsi Kepulauan Riau">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icons/mui-192.png">
+  <link rel="apple-touch-icon" href="./assets/icons/mui-192.png">
+  <title>SIM MUI KEPRI</title>
+  <style>
+    :root{color-scheme:light;--green:#08753b;--green-dark:#075b32;--pale:#f3f8f4}
+    *{box-sizing:border-box}
+    html,body{width:100%;height:100%;margin:0;overflow:hidden;background:var(--pale);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+    #appFrame{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff}
+    #loading{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:24px;background:var(--pale);transition:opacity .2s ease}
+    #loading.hidden{opacity:0;pointer-events:none}
+    .loading-card{width:min(420px,100%);padding:30px 24px;text-align:center;background:#fff;border:1px solid #dce9df;border-radius:20px;box-shadow:0 14px 45px #075b3210}
+    .logo{width:82px;height:82px;object-fit:contain;margin:0 auto 12px}
+    h1{font-size:20px;color:var(--green-dark);margin:0}
+    p{font-size:13px;line-height:1.6;color:#718579;margin:8px 0 0}
+    .spinner{width:27px;height:27px;border:3px solid #d7eadc;border-top-color:var(--green);border-radius:50%;margin:20px auto 0;animation:spin .8s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    #fallback{display:none;margin-top:17px}
+    #fallback.show{display:block}
+    .btn{border:0;border-radius:9px;background:var(--green);color:white;padding:11px 15px;font-size:13px;font-weight:700;cursor:pointer;margin:5px}
+    .btn.secondary{background:#eaf5ed;color:var(--green-dark)}
+    #installBtn{position:fixed;z-index:4;right:12px;top:12px;display:none;border:1px solid #cde1d3;border-radius:999px;background:#fff;color:var(--green-dark);padding:9px 13px;font-weight:700;box-shadow:0 3px 12px #075b3215}
+    #installBtn.show{display:block}
+    @media(max-width:600px){.loading-card{padding:25px 18px}.logo{width:72px;height:72px}h1{font-size:18px}#installBtn{top:auto;bottom:12px}}
+  </style>
+</head>
+<body>
+  <iframe id="appFrame" title="Aplikasi SIM MUI KEPRI" allow="clipboard-read; clipboard-write; geolocation" allowfullscreen></iframe>
+  <section id="loading" aria-live="polite">
+    <div class="loading-card">
+      <img class="logo" src="./assets/mui-kepri-logo.webp" alt="Logo MUI Kepulauan Riau">
+      <h1>SIM MUI KEPRI</h1>
+      <p id="loadingText">Membuka aplikasi organisasi…</p>
+      <div class="spinner" id="spinner"></div>
+      <div id="fallback">
+        <p>Aplikasi belum selesai dimuat. Pastikan Web App Apps Script sudah menggunakan versi V1.8 dan akses deployment diatur ke Anyone.</p>
+        <button class="btn" id="retryBtn" type="button">Coba lagi</button>
+        <button class="btn secondary" id="openBtn" type="button">Buka di tab baru</button>
+      </div>
+    </div>
+  </section>
+  <button id="installBtn" type="button">Pasang aplikasi</button>
+  <script src="./app.js" defer></script>
+</body>
+</html>

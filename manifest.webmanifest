@@ -1,10 +1,12 @@
 {
+  "id": "./",
   "name": "SIM MUI KEPRI — Sistem Informasi Majelis Ulama Indonesia Provinsi Kepulauan Riau",
   "short_name": "SIM MUI KEPRI",
-  "description": "Sistem Informasi Manajemen MUI Provinsi Kepulauan Riau",
+  "description": "PWA Sistem Informasi Manajemen MUI Provinsi Kepulauan Riau",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "orientation": "any",
   "background_color": "#F3F8F4",
   "theme_color": "#08753B",
   "icons": [
