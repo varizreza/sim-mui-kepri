@@ -449,7 +449,25 @@
       catch(err){sel.innerHTML='<option value="">Daftar nama tidak dapat dimuat</option>';$("#correctionError").textContent=err.message;}
       $("#namePreview").textContent=formatNamePreview($("#proposedName").value)||"—";
       $("#proposedName").addEventListener("input",e=>{$("#namePreview").textContent=formatNamePreview(e.target.value)||"—";});
-      $("#correctionForm").addEventListener("submit",async e=>{e.preventDefault();const submit=e.currentTarget.querySelector('[type="submit"]');submit.disabled=true;$("#correctionError").textContent="";const f=new FormData(e.currentTarget);const payload=Object.fromEntries(f.entries());payload.namaUsulan=formatNamePreview(payload.namaUsulan);try{const r=await api("submitCorrection",payload);toast(r.message||"Usulan terkirim.");e.currentTarget.reset();$("#namePreview").textContent="—";}catch(err){$("#correctionError").textContent=err.message;}finally{submit.disabled=false;}});
+      $("#correctionForm").addEventListener("submit",async e=>{
+        e.preventDefault();
+        const submittedForm=e.currentTarget;
+        const submit=submittedForm.querySelector('[type="submit"]');
+        submit.disabled=true;
+        $("#correctionError").textContent="";
+        const payload=Object.fromEntries(new FormData(submittedForm).entries());
+        payload.namaUsulan=formatNamePreview(payload.namaUsulan);
+        try{
+          const r=await api("submitCorrection",payload);
+          toast(r.message||"Usulan terkirim.");
+          submittedForm.reset();
+          $("#namePreview").textContent="—";
+        } catch(err){
+          $("#correctionError").textContent=err.message;
+        } finally {
+          submit.disabled=false;
+        }
+      });
     }
     async function renderAdminCorrections(){
       $("#pageTitle").textContent="Persetujuan Koreksi";
@@ -522,11 +540,24 @@
         try{const result=await api("saveMember",payload);toast(result.message||"Data anggota tersimpan.");resetForm();await loadRows();}
         catch(err){toast(err.message);}finally{button.disabled=false;}
       });
-      $("#bulkMemberForm").addEventListener("submit",async e=>{
-        e.preventDefault();const button=$("#bulkMemberBtn"),data=Object.fromEntries(new FormData(e.currentTarget).entries());
+      const bulkForm=$("#bulkMemberForm");
+      bulkForm.addEventListener("submit",async e=>{
+        e.preventDefault();
+        const submittedForm=e.currentTarget;
+        const button=$("#bulkMemberBtn");
+        const data=Object.fromEntries(new FormData(submittedForm).entries());
         button.disabled=true;button.textContent="Memproses…";
-        try{const result=await api("bulkCreateMembers",data);toast(result.message||"Penambahan massal selesai.");e.currentTarget.reset();await loadRows();}
-        catch(err){toast(err.message);}finally{button.disabled=false;button.textContent="Tambah semua nama";}
+        try{
+          const result=await api("bulkCreateMembers",data);
+          toast(result.message||"Penambahan massal selesai.");
+          submittedForm.reset();
+          await loadRows();
+        } catch(err){
+          toast(err.message);
+        } finally {
+          button.disabled=false;
+          button.textContent="Tambah semua nama";
+        }
       });
       target.addEventListener("click",async e=>{
         const edit=e.target.closest("[data-member-edit]");
