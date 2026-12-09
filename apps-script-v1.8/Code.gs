@@ -197,7 +197,7 @@ function publicOrganization_(includeMembers) {
       id:String(p.PenempatanID || r.row), anggotaId:String(p.AnggotaID || ''), nama:name,
       fotoUrl:String(member.FotoURL || ''),
       jabatan:String(position.NamaJabatan || p.NamaJabatan || p.Jabatan || 'Pengurus'),
-      komisi:committee ? String(committee.data.NamaKomisi || '') : '',
+      komisi:committee ? String(committee.NamaKomisi || '') : '',
       parentPlacementId:String(p.ParentPlacementID || ''), urutan:Number(p.Urutan || 0),
       highlight:truthy_(p.IsHighlight), highlightLabel:String(p.HighlightLabel || '')
     };
