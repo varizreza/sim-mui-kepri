@@ -213,7 +213,7 @@ async function renderMembersPage(){
   $("#pageTitle").textContent="Data Anggota";
   const isAdmin=document.body.classList.contains("is-admin");
   $("#appContent").innerHTML=
-    '<section class="members-hero"><div><div class="eyebrow light">DIREKTORI ORGANISASI</div><h2>Data Anggota MUI Kepri</h2><p>Kelola data anggota dan lengkapi jabatan kapan saja.</p></div><div class="members-hero-mark">MUI</div></section>'+
+    '<section class="members-hero"><div><div class="eyebrow light">DIREKTORI ORGANISASI</div><h2>Data Anggota MUI Kepri</h2><p>Direktori disusun berdasarkan kepengurusan utama dan komisi.</p></div><div class="members-hero-mark">MUI</div></section>'+
     (isAdmin ? '<section class="member-admin-grid"><section class="panel member-editor-panel"><div class="panel-head"><div><h3 id="memberFormTitle">Tambah anggota</h3><p>Nama dan jabatan dapat dilengkapi terpisah.</p></div></div>'+
       '<form id="memberForm" class="stack-form"><input type="hidden" name="id"><label>Nama lengkap <input name="nama" maxlength="200" required placeholder="Nama lengkap dan gelar"></label>'+
       '<label>Jabatan kepengurusan utama <input name="jabatan" maxlength="120" placeholder="Opsional — contoh: Ketua Umum"></label>'+
@@ -223,25 +223,124 @@ async function renderMembersPage(){
       '<form id="bulkMemberForm" class="stack-form"><label>Daftar nama anggota <textarea name="names" rows="8" required placeholder="Ahmad Hidayat, S.H.&#10;Hj. Nur Aisyah&#10;Dr. Muhammad Fikri, M.Si."></textarea></label>'+
       '<label>Jabatan untuk semua nama (opsional) <input name="jabatan" maxlength="120" placeholder="Kosongkan bila jabatan akan diatur nanti"></label>'+
       '<div class="form-actions"><button class="btn btn-primary" type="submit" id="bulkMemberBtn">Tambah semua nama</button></div></form></section></section>' : '')+
-    '<section class="panel members-panel"><div class="panel-head members-panel-head"><div><h3>Direktori nama anggota</h3><p id="memberCount">Memuat daftar nama…</p></div><div class="member-search"><span>⌕</span><input id="memberSearch" type="search" placeholder="Cari nama anggota…" autocomplete="off"></div></div>'+
-    '<div id="memberDirectory" class="member-directory"><div class="org-loading">Memuat data anggota…</div></div></section>'+
-    '<p class="privacy-note">'+(isAdmin?'Data anggota yang dihapus akan dinonaktifkan agar riwayat penempatan tidak hilang.':'Direktori publik hanya menampilkan nama anggota. Koreksi nama dari publik tetap menunggu persetujuan admin.')+'</p>';
-  const target=$("#memberDirectory"),search=$("#memberSearch"),count=$("#memberCount");let rows=[];
-  async function loadRows(){rows=await api(isAdmin?"adminMembers":"publicMembers");if(!isAdmin)rows=(rows||[]).filter(x=>String(x.status||"Aktif").toLowerCase()!=="nonaktif");draw();}
+    '<section class="panel members-panel"><div class="panel-head members-panel-head"><div><h3>Direktori nama anggota</h3><p id="memberCount">Memuat direktori…</p></div><div class="member-search"><span>⌕</span><input id="memberSearch" type="search" placeholder="Cari nama, jabatan, atau komisi…" autocomplete="off"></div></div>'+
+    '<div id="memberDirectory" class="member-directory member-directory-groups"><div class="org-loading">Memuat data anggota…</div></div></section>'+
+    '<p class="privacy-note">'+(isAdmin?'Tombol Hapus menonaktifkan anggota dan mempertahankan riwayat penempatan komisinya. Anggota nonaktif dapat diaktifkan kembali.':'Direktori publik hanya menampilkan anggota aktif. Koreksi nama dari publik tetap menunggu persetujuan admin.')+'</p>';
+
+  const target=$("#memberDirectory"),search=$("#memberSearch"),count=$("#memberCount");
+  let rows=[],groups=[];
+
+  function createGroup(key,title,kind,order,status){
+    return {key:key,title:title,kind:kind||"",order:Number(order)||0,status:status||"Aktif",members:[]};
+  }
+  function addGroupMember(group,member,role){
+    if(!member)return;
+    const id=String(member.id||"");
+    if(!id)return;
+    let found=group.members.find(x=>String(x.member.id)===id);
+    if(!found){found={member:member,roles:[]};group.members.push(found);}
+    const title=String(role||"").trim();
+    if(title&&!found.roles.includes(title))found.roles.push(title);
+  }
+  function makeAdminGroups(commissionData){
+    const result=[],assigned=new Set();
+    const main=createGroup("main","Kepengurusan Utama","utama",0);
+    rows.filter(m=>String(m.status||"Aktif").toLowerCase()!=="nonaktif"&&String(m.jabatanUtama||"").trim()).forEach(m=>{
+      addGroupMember(main,m,m.jabatanUtama||"Pengurus");assigned.add(String(m.id));
+    });
+    if(main.members.length)result.push(main);
+
+    const committees=(commissionData.items||[]).slice().sort((a,b)=>(Number(a.urutan)||0)-(Number(b.urutan)||0)||String(a.nama||"").localeCompare(String(b.nama||""),"id"));
+    committees.forEach(c=>{
+      const inactive=String(c.status||"Aktif").toLowerCase()==="nonaktif";
+      const group=createGroup("commission-"+c.id,String(c.nama||"Komisi tanpa nama")+(inactive?" · Nonaktif":""),"komisi",c.urutan,c.status);
+      const byId=id=>rows.find(m=>String(m.id)===String(id)&&String(m.status||"Aktif").toLowerCase()!=="nonaktif");
+      const chairman=byId(c.ketuaId),secretary=byId(c.sekretarisId);
+      if(chairman){addGroupMember(group,chairman,"Ketua");assigned.add(String(chairman.id));}
+      if(secretary){addGroupMember(group,secretary,"Sekretaris");assigned.add(String(secretary.id));}
+      (c.memberIds||[]).forEach(id=>{const m=byId(id);if(m){addGroupMember(group,m,"Anggota");assigned.add(String(m.id));}});
+      if(group.members.length||!inactive)result.push(group);
+    });
+
+    const unassigned=createGroup("unassigned","Belum Ditempatkan","lainnya",9998);
+    rows.filter(m=>String(m.status||"Aktif").toLowerCase()!=="nonaktif"&&!assigned.has(String(m.id))).forEach(m=>addGroupMember(unassigned,m,m.jabatan||"Belum ada jabatan/komisi"));
+    if(unassigned.members.length)result.push(unassigned);
+
+    const inactiveGroup=createGroup("inactive","Anggota Nonaktif","nonaktif",9999);
+    rows.filter(m=>String(m.status||"Aktif").toLowerCase()==="nonaktif").forEach(m=>addGroupMember(inactiveGroup,m,m.jabatan||"Riwayat penempatan tersimpan"));
+    if(inactiveGroup.members.length)result.push(inactiveGroup);
+    return result;
+  }
+  function makePublicGroups(organization){
+    const result=[],assigned=new Set(),byId=id=>rows.find(m=>String(m.id)===String(id));
+    const main=createGroup("main","Kepengurusan Utama","utama",0);
+    (organization.nodes||[]).forEach(p=>{
+      const member=byId(p.anggotaId);
+      if(member){addGroupMember(main,member,p.jabatan||"Pengurus");assigned.add(String(member.id));}
+    });
+    if(main.members.length)result.push(main);
+
+    (organization.commissions||[]).forEach((c,index)=>{
+      const group=createGroup("commission-"+c.id,String(c.nama||"Komisi"),"komisi",c.urutan||index);
+      if(c.ketua){const m=byId(c.ketua.anggotaId);if(m){addGroupMember(group,m,"Ketua");assigned.add(String(m.id));}}
+      if(c.sekretaris){const m=byId(c.sekretaris.anggotaId);if(m){addGroupMember(group,m,"Sekretaris");assigned.add(String(m.id));}}
+      (c.anggota||[]).forEach(p=>{const m=byId(p.anggotaId);if(m){addGroupMember(group,m,p.jabatan||"Anggota");assigned.add(String(m.id));}});
+      result.push(group);
+    });
+
+    const unassigned=createGroup("unassigned","Belum Dikelompokkan","lainnya",9998);
+    rows.filter(m=>!assigned.has(String(m.id))).forEach(m=>addGroupMember(unassigned,m,"Anggota"));
+    if(unassigned.members.length)result.push(unassigned);
+    return result;
+  }
   function draw(){
-    const q=String(search.value||"").trim().toLocaleLowerCase("id-ID"),filtered=rows.filter(x=>String(x.nama||"").toLocaleLowerCase("id-ID").includes(q));
-    target.innerHTML=filtered.map(x=>{
-      const active=String(x.status||"Aktif").toLowerCase()!=="nonaktif",role=String(x.jabatan||"").trim();
-      const sub=isAdmin?(role||"Jabatan belum ditetapkan"):"Anggota MUI Provinsi Kepulauan Riau";
-      const actions=isAdmin?'<div class="member-admin-actions"><button class="btn btn-outline btn-small" type="button" data-member-edit="'+esc(x.id)+'">Edit</button>'+
-        (active?'<button class="btn btn-danger btn-small" type="button" data-member-deactivate="'+esc(x.id)+'">Nonaktifkan</button>':'<button class="btn btn-primary btn-small" type="button" data-member-activate="'+esc(x.id)+'">Aktifkan</button>')+'</div>':
-        '<button class="name-edit-btn directory-edit" type="button" data-edit-name data-member-id="'+esc(x.id)+'" data-current-name="'+esc(x.nama)+'"><span aria-hidden="true">✎</span><span>Edit nama</span></button>';
-      return '<article class="member-directory-row '+(active?'':'member-inactive')+'"><div class="member-initial">'+esc(initials(x.nama))+'</div><div class="member-directory-name"><strong>'+esc(x.nama)+'</strong><small>'+esc(sub)+(isAdmin&&!active?' · NONAKTIF':'')+'</small></div>'+actions+'</article>';
-    }).join("")||'<div class="empty-state">Tidak ada nama yang cocok dengan pencarian.</div>';
-    count.textContent='Menampilkan '+filtered.length+' dari '+rows.length+' anggota';
+    const q=String(search.value||"").trim().toLocaleLowerCase("id-ID");
+    const visibleIds=new Set();
+    let html="";
+    groups.forEach(group=>{
+      const visible=group.members.filter(item=>{
+        const m=item.member,haystack=[m.nama,m.jabatan,item.roles.join(" "),group.title].join(" ").toLocaleLowerCase("id-ID");
+        return !q||haystack.includes(q);
+      });
+      if(!visible.length)return;
+      visible.forEach(item=>visibleIds.add(String(item.member.id)));
+      const cols=isAdmin?'<th>Status</th><th>Aksi</th>':'<th>Aksi</th>';
+      const rowsHtml=visible.map((item,index)=>{
+        const m=item.member,active=String(m.status||"Aktif").toLowerCase()!=="nonaktif";
+        const role=item.roles.join(" · ")||"Jabatan belum ditetapkan";
+        let actions;
+        if(isAdmin){
+          actions='<div class="member-table-actions"><button class="btn btn-outline btn-small" type="button" data-member-edit="'+esc(m.id)+'">Edit</button>'+
+            (active?'<button class="btn btn-danger btn-small" type="button" data-member-delete="'+esc(m.id)+'">Hapus</button>':'<button class="btn btn-primary btn-small" type="button" data-member-activate="'+esc(m.id)+'">Aktifkan</button>')+'</div>';
+        }else{
+          actions='<button class="name-edit-btn directory-edit" type="button" data-edit-name data-member-id="'+esc(m.id)+'" data-current-name="'+esc(m.nama)+'"><span aria-hidden="true">✎</span><span>Edit nama</span></button>';
+        }
+        return '<tr><td class="member-row-number">'+(index+1)+'</td><td><strong class="member-table-name">'+esc(m.nama)+'</strong></td><td>'+esc(role)+'</td>'+
+          (isAdmin?'<td><span class="member-status '+(active?'is-active':'is-inactive')+'">'+(active?'Aktif':'Nonaktif')+'</span></td>':'')+
+          '<td>'+actions+'</td></tr>';
+      }).join("");
+      const colspan=isAdmin?5:4;
+      html+='<section class="member-group-card"><div class="member-group-head"><div><span class="section-kicker">'+(group.kind==="komisi"?"KOMISI MUI KEPRI":group.kind==="utama"?"STRUKTUR ORGANISASI":"DIREKTORI ANGGOTA")+'</span><h4>'+esc(group.title)+'</h4></div><span class="member-group-count">'+visible.length+' anggota</span></div>'+
+        '<div class="table-wrap"><table class="member-directory-table"><thead><tr><th>No.</th><th>Nama Anggota</th><th>Jabatan</th>'+cols+'</tr></thead><tbody>'+
+        (rowsHtml||'<tr><td colspan="'+colspan+'" class="empty">Belum ada anggota pada kelompok ini.</td></tr>')+'</tbody></table></div></section>';
+    });
+    target.innerHTML=html||'<div class="empty-state">Tidak ada anggota yang cocok dengan pencarian.</div>';
+    count.textContent=q?"Menampilkan "+visibleIds.size+" anggota yang cocok":"Total "+rows.length+" anggota · "+groups.length+" kelompok";
+  }
+
+  async function loadRows(){
+    if(isAdmin){
+      const result=await Promise.all([api("adminMembers"),api("adminCommissions")]);
+      rows=result[0]||[];groups=makeAdminGroups(result[1]||{items:[]});
+    }else{
+      const result=await Promise.all([api("publicMembers"),api("publicOrganization")]);
+      rows=result[0]||[];groups=makePublicGroups(result[1]||{});
+    }
+    draw();
   }
   search.addEventListener("input",draw);
   try{await loadRows();}catch(err){target.innerHTML='<div class="connection-error"><b>Direktori belum dapat dimuat</b><p>'+esc(err.message)+'</p></div>';}
+
   if(!isAdmin)return;
   const form=$("#memberForm"),cancel=$("#cancelMemberEdit");
   function resetForm(){form.reset();form.elements.id.value="";$("#memberFormTitle").textContent="Tambah anggota";$("#saveMemberBtn").textContent="Simpan anggota";cancel.classList.add("hidden");}
@@ -263,30 +362,36 @@ async function renderMembersPage(){
       toast(result.message||"Penambahan massal selesai.");
       submittedForm.reset();
       await loadRows();
-    } catch(err){
-      toast(err.message);
-    } finally {
-      button.disabled=false;
-      button.textContent="Tambah semua nama";
-    }
+    }catch(err){toast(err.message);}
+    finally{button.disabled=false;button.textContent="Tambah semua nama";}
   });
   target.addEventListener("click",async e=>{
     const edit=e.target.closest("[data-member-edit]");
-    if(edit){const member=rows.find(x=>String(x.id)===String(edit.dataset.memberEdit));if(!member)return;
+    if(edit){
+      const member=rows.find(x=>String(x.id)===String(edit.dataset.memberEdit));if(!member)return;
       form.elements.id.value=member.id;form.elements.nama.value=member.nama||"";form.elements.jabatan.value=member.jabatanUtama||"";form.elements.fotoUrl.value=member.fotoUrl||"";
       $("#memberFormTitle").textContent="Edit data anggota";$("#saveMemberBtn").textContent="Simpan perubahan";cancel.classList.remove("hidden");
-      form.scrollIntoView({behavior:"smooth",block:"center"});form.elements.nama.focus();return;}
-    const off=e.target.closest("[data-member-deactivate]");
-    if(off){if(!window.confirm("Nonaktifkan anggota ini? Data dan riwayatnya tetap disimpan."))return;off.disabled=true;
-      try{await api("deleteMember",{id:off.dataset.memberDeactivate});toast("Anggota berhasil dinonaktifkan.");await loadRows();}
-      catch(err){toast(err.message);off.disabled=false;}return;}
-    const on=e.target.closest("[data-member-activate]");
-    if(on){const member=rows.find(x=>String(x.id)===String(on.dataset.memberActivate));if(!member)return;
+      form.scrollIntoView({behavior:"smooth",block:"center"});form.elements.nama.focus();return;
+    }
+    const del=e.target.closest("[data-member-delete]");
+    if(del){
+      const member=rows.find(x=>String(x.id)===String(del.dataset.memberDelete));
+      if(!member)return;
+      if(!window.confirm('Hapus "'+member.nama+'"? Anggota akan dinonaktifkan, sedangkan data dan riwayat komisinya tetap tersimpan.'))return;
+      del.disabled=true;
+      try{await api("deleteMember",{id:member.id});toast("Anggota berhasil dihapus (dinonaktifkan).");await loadRows();}
+      catch(err){toast(err.message);del.disabled=false;}
+      return;
+    }
+    const activate=e.target.closest("[data-member-activate]");
+    if(activate){
+      const member=rows.find(x=>String(x.id)===String(activate.dataset.memberActivate));if(!member)return;
+      activate.disabled=true;
       try{await api("saveMember",{id:member.id,nama:member.nama,status:"Aktif"});toast("Anggota diaktifkan kembali.");await loadRows();}
-      catch(err){toast(err.message);}}
+      catch(err){toast(err.message);activate.disabled=false;}
+    }
   });
 }
-
 async function renderCommissionsPage(){
   $("#pageTitle").textContent="Data Komisi";
   $("#appContent").innerHTML=
