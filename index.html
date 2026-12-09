@@ -12,51 +12,30 @@
   <style>
     :root{color-scheme:light;--green:#08753b;--green-dark:#075b32;--pale:#f3f8f4}
     *{box-sizing:border-box}
-    html,body{width:100%;height:100%;margin:0;overflow:hidden;background:var(--pale);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+    html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#fff;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
     #appFrame{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff}
-    #loading{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:24px;background:var(--pale);transition:opacity .2s ease}
-    #loading.hidden{opacity:0;pointer-events:none}
-    .loading-card{width:min(420px,100%);padding:30px 24px;text-align:center;background:#fff;border:1px solid #dce9df;border-radius:20px;box-shadow:0 14px 45px #075b3210}
-    .logo{width:82px;height:82px;object-fit:contain;margin:0 auto 12px}
-    h1{font-size:20px;color:var(--green-dark);margin:0}
-    p{font-size:13px;line-height:1.6;color:#718579;margin:8px 0 0}
-    .spinner{width:27px;height:27px;border:3px solid #d7eadc;border-top-color:var(--green);border-radius:50%;margin:20px auto 0;animation:spin .8s linear infinite}
-    @keyframes spin{to{transform:rotate(360deg)}}
-    #fallback{display:none;margin-top:17px}
-    #fallback.show{display:block}
-    .btn{border:0;border-radius:9px;background:var(--green);color:white;padding:11px 15px;font-size:13px;font-weight:700;cursor:pointer;margin:5px}
-    .btn.secondary{background:#eaf5ed;color:var(--green-dark)}
-    #loadNotice{position:fixed;z-index:6;left:50%;bottom:14px;transform:translateX(-50%);display:none;width:min(560px,calc(100% - 24px));padding:13px 15px;background:#fff;border:1px solid #dce9df;border-radius:14px;box-shadow:0 8px 28px #075b3220;color:#315342;font-size:12px;line-height:1.5}
-    #loadNotice.show{display:flex;align-items:center;justify-content:space-between;gap:12px}
-    .notice-actions{display:flex;flex:0 0 auto;gap:5px;flex-wrap:wrap}
-    .notice-actions .btn{margin:0;padding:8px 10px}
-    #installBtn{position:fixed;z-index:4;right:12px;top:12px;display:none;border:1px solid #cde1d3;border-radius:999px;background:#fff;color:var(--green-dark);padding:9px 13px;font-weight:700;box-shadow:0 3px 12px #075b3215}
+    #loadNotice{position:fixed;z-index:10;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;justify-content:space-between;gap:12px;width:min(580px,calc(100% - 24px));padding:11px 13px;background:#fff;border:1px solid #dce9df;border-radius:14px;box-shadow:0 8px 28px #075b3220;color:#315342;font-size:12px;line-height:1.5;pointer-events:auto}
+    #loadNotice[hidden]{display:none}
+    .notice-actions{display:flex;flex:0 0 auto;gap:6px;flex-wrap:wrap}
+    .btn{border:0;border-radius:9px;background:var(--green);color:#fff;padding:9px 12px;font-size:12px;font-weight:750;cursor:pointer;text-decoration:none;white-space:nowrap}
+    .btn.secondary{background:#eaf5ed;color:var(--green-dark);border:1px solid #cde1d3}
+    #installBtn{position:fixed;z-index:9;right:12px;top:12px;display:none;border:1px solid #cde1d3;border-radius:999px;background:#fff;color:var(--green-dark);padding:9px 13px;font-weight:700;box-shadow:0 3px 12px #075b3215;cursor:pointer}
     #installBtn.show{display:block}
-    @media(max-width:600px){.loading-card{padding:25px 18px}.logo{width:72px;height:72px}h1{font-size:18px}#installBtn{top:auto;bottom:12px}#loadNotice.show{align-items:stretch;flex-direction:column}#loadNotice{bottom:58px}.notice-actions{width:100%}.notice-actions .btn{flex:1}}
+    @media(max-width:600px){#loadNotice{align-items:stretch;flex-direction:column;bottom:10px}.notice-actions{width:100%}.notice-actions .btn{flex:1}#installBtn{top:auto;bottom:100px}}
   </style>
 </head>
 <body>
-  <iframe id="appFrame" title="Aplikasi SIM MUI KEPRI" allow="clipboard-read; clipboard-write; geolocation" allowfullscreen></iframe>
-  <section id="loading" aria-live="polite">
-    <div class="loading-card">
-      <img class="logo" src="./assets/mui-kepri-logo.webp" alt="Logo MUI Kepulauan Riau">
-      <h1>SIM MUI KEPRI</h1>
-      <p id="loadingText">Membuka aplikasi organisasi…</p>
-      <div class="spinner" id="spinner"></div>
-      <div id="fallback">
-        <p>Aplikasi belum selesai dimuat. Pastikan Web App Apps Script sudah menggunakan versi V1.9 dan akses deployment diatur ke Anyone.</p>
-        <button class="btn" id="retryBtn" type="button">Coba lagi</button>
-        <button class="btn secondary" id="openBtn" type="button">Buka di tab baru</button>
-      </div>
-    </div>
-  </section>
-  <div id="loadNotice" role="alert" aria-live="polite">
-    <span id="loadNoticeText">Aplikasi sedang lambat dimuat. Anda masih dapat mencoba area aplikasi.</span>
+  <iframe id="appFrame" title="Aplikasi SIM MUI KEPRI" src="https://script.google.com/macros/s/AKfycbzIJN-CJ9NG7uVZAc6ZEAEV2j7GNnnTeI_ltHc6U-qbPHvffJaWcX9fNfGsUny5g2lT/exec?pwa=1&amp;v=1.9.2" allow="clipboard-read; clipboard-write; geolocation" allowfullscreen></iframe>
+
+  <div id="loadNotice" role="status" aria-live="polite">
+    <span id="loadNoticeText">Membuka aplikasi SIM MUI KEPRI…</span>
     <div class="notice-actions">
-      <button class="btn" id="retryNoticeBtn" type="button">Muat ulang</button>
-      <button class="btn secondary" id="openNoticeBtn" type="button">Buka tab baru</button>
+      <button class="btn" id="retryBtn" type="button">Muat ulang</button>
+      <a class="btn secondary" id="openBtn" href="https://script.google.com/macros/s/AKfycbzIJN-CJ9NG7uVZAc6ZEAEV2j7GNnnTeI_ltHc6U-qbPHvffJaWcX9fNfGsUny5g2lT/exec" target="_blank" rel="noopener noreferrer">Buka tab baru</a>
+      <button class="btn secondary" id="hideNoticeBtn" type="button" aria-label="Tutup pemberitahuan">Tutup</button>
     </div>
   </div>
+
   <button id="installBtn" type="button">Pasang aplikasi</button>
   <script src="./app.js" defer></script>
 </body>
