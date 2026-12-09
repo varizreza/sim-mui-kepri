@@ -2,60 +2,42 @@
 (function () {
   const APP_URL = "https://script.google.com/macros/s/AKfycbzIJN-CJ9NG7uVZAc6ZEAEV2j7GNnnTeI_ltHc6U-qbPHvffJaWcX9fNfGsUny5g2lT/exec";
   const frame = document.getElementById("appFrame");
-  const loading = document.getElementById("loading");
-  const loadingText = document.getElementById("loadingText");
-  const spinner = document.getElementById("spinner");
-  const fallback = document.getElementById("fallback");
+  const notice = document.getElementById("loadNotice");
+  const noticeText = document.getElementById("loadNoticeText");
   const retryBtn = document.getElementById("retryBtn");
-  const openBtn = document.getElementById("openBtn");
+  const hideNoticeBtn = document.getElementById("hideNoticeBtn");
   const installBtn = document.getElementById("installBtn");
-  const loadNotice = document.getElementById("loadNotice");
-  const retryNoticeBtn = document.getElementById("retryNoticeBtn");
-  const openNoticeBtn = document.getElementById("openNoticeBtn");
   let loadTimer = 0;
   let deferredInstallPrompt = null;
 
-  function showLoading(message) {
-    loading.classList.remove("hidden");
-    loadingText.textContent = message || "Membuka aplikasi organisasi…";
-    spinner.style.display = "block";
-    fallback.classList.remove("show");
-    window.clearTimeout(loadTimer);
-    loadTimer = window.setTimeout(function () {
-      spinner.style.display = "none";
-      loadingText.textContent = "Aplikasi belum selesai dimuat";
-      fallback.classList.add("show");
+  if (!frame) return;
 
-      // Jangan biarkan layar pemuatan menutupi aplikasi selamanya.
-      // Setelah batas waktu, lepaskan overlay dan tampilkan notifikasi non-blocking.
-      loading.classList.add("hidden");
-      if (loadNotice) loadNotice.classList.add("show");
-    }, 20000);
+  function showNotice(message) {
+    if (noticeText) noticeText.textContent = message;
+    if (notice) notice.hidden = false;
+  }
+
+  function hideNotice() {
+    if (notice) notice.hidden = true;
   }
 
   function loadApp() {
-    showLoading("Menghubungkan ke aplikasi SIM MUI KEPRI…");
+    showNotice("Membuka ulang SIM MUI KEPRI…");
+    window.clearTimeout(loadTimer);
     const separator = APP_URL.indexOf("?") >= 0 ? "&" : "?";
-    frame.src = APP_URL + separator + "pwa=1&v=1.9.1&t=" + Date.now();
+    frame.src = APP_URL + separator + "pwa=1&v=1.9.2&t=" + Date.now();
+    loadTimer = window.setTimeout(function () {
+      showNotice("Aplikasi belum memberi respons. Coba buka langsung di tab baru. Area aplikasi tetap dapat diklik.");
+    }, 25000);
   }
 
   frame.addEventListener("load", function () {
     window.clearTimeout(loadTimer);
-    loadingText.textContent = "Aplikasi siap";
-    spinner.style.display = "none";
-    fallback.classList.remove("show");
-    if (loadNotice) loadNotice.classList.remove("show");
-    window.setTimeout(function () { loading.classList.add("hidden"); }, 250);
+    showNotice("Halaman Apps Script sudah merespons. Bila data belum muncul, buka aplikasi di tab baru untuk melihat pesan error aslinya.");
   });
 
-  retryBtn.addEventListener("click", loadApp);
-  if (retryNoticeBtn) retryNoticeBtn.addEventListener("click", loadApp);
-  if (openNoticeBtn) openNoticeBtn.addEventListener("click", function () {
-    window.open(APP_URL, "_blank", "noopener,noreferrer");
-  });
-  openBtn.addEventListener("click", function () {
-    window.open(APP_URL, "_blank", "noopener,noreferrer");
-  });
+  if (retryBtn) retryBtn.addEventListener("click", loadApp);
+  if (hideNoticeBtn) hideNoticeBtn.addEventListener("click", hideNotice);
 
   window.addEventListener("beforeinstallprompt", function (event) {
     event.preventDefault();
@@ -82,6 +64,4 @@
       });
     });
   }
-
-  loadApp();
 })();
