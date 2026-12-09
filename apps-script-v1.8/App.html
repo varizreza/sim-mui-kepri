@@ -452,6 +452,7 @@ async function renderMembersPage(){
 
   if(!isAdmin)return;
   const form=$("#memberForm"),cancel=$("#cancelMemberEdit");
+  if(!form||!cancel)throw new Error("Form data anggota tidak lengkap. Muat ulang halaman.");
   function resetForm(){form.reset();writeField(form,"id","");$("#memberFormTitle").textContent="Tambah anggota";$("#saveMemberBtn").textContent="Simpan anggota";cancel.classList.add("hidden");}
   cancel.addEventListener("click",resetForm);
   form.addEventListener("submit",async e=>{
@@ -480,7 +481,7 @@ async function renderMembersPage(){
       const member=rows.find(x=>String(x.id)===String(edit.dataset.memberEdit));if(!member)return;
       writeField(form,"id",member.id);writeField(form,"nama",member.nama||"");writeField(form,"jabatan",member.jabatanUtama||"");writeField(form,"fotoUrl",member.fotoUrl||"");
       $("#memberFormTitle").textContent="Edit data anggota";$("#saveMemberBtn").textContent="Simpan perubahan";cancel.classList.remove("hidden");
-      form.scrollIntoView({behavior:"smooth",block:"center"});form.elements.nama.focus();return;
+      form.scrollIntoView({behavior:"smooth",block:"center"});const nameField=namedField(form,"nama");if(nameField&&nameField.focus)nameField.focus();return;
     }
     const del=e.target.closest("[data-member-delete]");
     if(del){
@@ -514,7 +515,9 @@ async function renderCommissionsPage(){
     '<section class="panel table-panel"><div class="panel-head"><div><h3>Ringkasan komisi aktif</h3><p id="commissionAssignmentCount">Memuat data…</p></div></div><div id="commissionAssignmentSummary" class="commission-admin-list"><div class="org-loading">Memuat komisi…</div></div></section>';
   const assignment=$("#commissionAssignmentForm"),select=$("#commissionSelect");
   const chair=$("#commissionChair"),secretary=$("#commissionSecretary"),memberSelect=$("#commissionMembers");
-  const summary=$("#commissionAssignmentSummary");let items=[],members=[];
+  const summary=$("#commissionAssignmentSummary");
+  if(!assignment||!select||!chair||!secretary||!memberSelect||!summary)throw new Error("Form susunan komisi tidak lengkap. Muat ulang halaman.");
+  let items=[],members=[];
   function refreshMemberOptions(preferredIds){
     const selectedIds=new Set((preferredIds||[]).map(String));
     const blockedIds=new Set([String(chair.value||""),String(secretary.value||"")].filter(Boolean));
@@ -581,6 +584,7 @@ async function renderCommissionCatalogPage(){
     '<section class="panel table-panel commission-catalog-panel"><div class="panel-head"><div><h3>Komisi terdaftar</h3><p id="catalogCount">Memuat data…</p></div><button class="btn btn-outline" type="button" id="refreshCatalog">Muat ulang</button></div>'+
     '<div id="commissionCatalogList" class="commission-catalog-list"><div class="org-loading">Memuat komisi…</div></div><p class="field-help">Seret ikon ⠿ untuk mengubah urutan tampilan komisi.</p></section></div>';
   const form=$("#commissionCatalogForm"),list=$("#commissionCatalogList"),cancel=$("#cancelCatalogEdit");
+  if(!form||!list||!cancel)throw new Error("Form daftar komisi tidak lengkap. Muat ulang halaman.");
   let items=[];
   function resetForm(){
     form.reset();writeField(form,"id","");writeField(form,"urutan","0");
@@ -668,6 +672,7 @@ async function renderOrgSettings(){
   $("#pageTitle").textContent="Atur Struktur Organisasi";
   $("#appContent").innerHTML=`<section class="page-intro"><div class="eyebrow">PENGATURAN ADMIN</div><h2>Susunan organisasi dan profil unggulan</h2><p>Tentukan posisi atasan-bawahan, urutan tampilan, serta siapa saja yang ditampilkan sebagai profil utama di halaman publik.</p></section><section class="panel table-panel"><div class="panel-head"><div><h3>Pengaturan setiap posisi</h3><p>Profil unggulan akan tampil di bagian atas dashboard publik.</p></div><button class="btn btn-outline" id="refreshOrgConfig">Muat ulang</button></div><div id="orgConfigArea"><div class="org-loading">Memuat data penempatan…</div></div></section><div class="form-actions"><button class="btn btn-primary" id="saveOrgConfig" disabled>Simpan pengaturan struktur</button></div><p class="privacy-note">Data yang ditampilkan ke publik dibatasi pada nama, jabatan, komisi, dan foto. Data kontak serta identitas pribadi tidak disertakan.</p>`;
   const area=$("#orgConfigArea"), save=$("#saveOrgConfig");
+  if(!area||!save)throw new Error("Panel pengaturan struktur tidak tersedia. Muat ulang halaman.");
   async function load(){
     save.disabled=true; area.innerHTML='<div class="org-loading">Memuat data penempatan…</div>';
     try{
