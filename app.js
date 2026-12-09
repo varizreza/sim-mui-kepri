@@ -9,6 +9,9 @@
   const retryBtn = document.getElementById("retryBtn");
   const openBtn = document.getElementById("openBtn");
   const installBtn = document.getElementById("installBtn");
+  const loadNotice = document.getElementById("loadNotice");
+  const retryNoticeBtn = document.getElementById("retryNoticeBtn");
+  const openNoticeBtn = document.getElementById("openNoticeBtn");
   let loadTimer = 0;
   let deferredInstallPrompt = null;
 
@@ -22,13 +25,18 @@
       spinner.style.display = "none";
       loadingText.textContent = "Aplikasi belum selesai dimuat";
       fallback.classList.add("show");
+
+      // Jangan biarkan layar pemuatan menutupi aplikasi selamanya.
+      // Setelah batas waktu, lepaskan overlay dan tampilkan notifikasi non-blocking.
+      loading.classList.add("hidden");
+      if (loadNotice) loadNotice.classList.add("show");
     }, 20000);
   }
 
   function loadApp() {
     showLoading("Menghubungkan ke aplikasi SIM MUI KEPRI…");
     const separator = APP_URL.indexOf("?") >= 0 ? "&" : "?";
-    frame.src = APP_URL + separator + "pwa=1&v=1.9&t=" + Date.now();
+    frame.src = APP_URL + separator + "pwa=1&v=1.9.1&t=" + Date.now();
   }
 
   frame.addEventListener("load", function () {
@@ -36,10 +44,15 @@
     loadingText.textContent = "Aplikasi siap";
     spinner.style.display = "none";
     fallback.classList.remove("show");
+    if (loadNotice) loadNotice.classList.remove("show");
     window.setTimeout(function () { loading.classList.add("hidden"); }, 250);
   });
 
   retryBtn.addEventListener("click", loadApp);
+  if (retryNoticeBtn) retryNoticeBtn.addEventListener("click", loadApp);
+  if (openNoticeBtn) openNoticeBtn.addEventListener("click", function () {
+    window.open(APP_URL, "_blank", "noopener,noreferrer");
+  });
   openBtn.addEventListener("click", function () {
     window.open(APP_URL, "_blank", "noopener,noreferrer");
   });
