@@ -398,20 +398,24 @@ function saveMember_(payload,user) {
   const duplicate=records.find(r=>String(r.data.NamaLengkap||'').trim().toLocaleLowerCase('id')===name.toLocaleLowerCase('id')&&
     String(r.data.AnggotaID||r.row)!==id&&isActive_(r.data.Status));
   if(duplicate)throw new Error('Nama tersebut sudah tercatat sebagai anggota aktif.');
-  let memberId;
+  let memberId,record=null;
   if(id){
-    const member=findByValue_(sheet,'AnggotaID',id);if(!member)throw new Error('Data anggota yang akan diubah tidak ditemukan.');
-    memberId=String(member.data.AnggotaID||member.row);setCell_(sheet,member.row,'NamaLengkap',name);setCell_(sheet,member.row,'UpdatedAt',new Date());
-    if(Object.prototype.hasOwnProperty.call(payload,'status'))setCell_(sheet,member.row,'Status',String(payload.status||'Aktif'));
-    if(Object.prototype.hasOwnProperty.call(payload,'fotoUrl'))setCell_(sheet,member.row,'FotoURL',fotoUrl);
+    record=records.find(r=>String(r.data.AnggotaID||r.row)===id);
+    if(!record)throw new Error('Data anggota yang akan diubah tidak ditemukan.');
+    memberId=String(record.data.AnggotaID||record.row);
+    const fields={NamaLengkap:name,UpdatedAt:new Date()};
+    if(Object.prototype.hasOwnProperty.call(payload,'status'))fields.Status=String(payload.status||'Aktif');
+    if(Object.prototype.hasOwnProperty.call(payload,'fotoUrl'))fields.FotoURL=fotoUrl;
+    batchSetFields_(sheet,[{row:record.row,fields:fields}]);
   }else{
     memberId=Utilities.getUuid();
     appendRecord_(sheet,{AnggotaID:memberId,NamaLengkap:name,FotoURL:fotoUrl,Status:'Aktif',Email:'',NoHP:'',CreatedAt:new Date(),UpdatedAt:new Date()});
   }
   if(roleName){
     const positionId=getOrCreatePosition_(ss,roleName,'Pengurus'),placementSheet=ensureSheet_(ss,'Penempatan');
-    const current=readRecords_(placementSheet).find(p=>String(p.data.AnggotaID||'')===memberId&&!String(p.data.KomisiID||'').trim()&&isActive_(p.data.Status));
-    if(current){setCell_(placementSheet,current.row,'JabatanID',positionId);setCell_(placementSheet,current.row,'UpdatedAt',new Date());}
+    const placementRows=readRecords_(placementSheet);
+    const current=placementRows.find(p=>String(p.data.AnggotaID||'')===memberId&&!String(p.data.KomisiID||'').trim()&&isActive_(p.data.Status));
+    if(current)batchSetFields_(placementSheet,[{row:current.row,fields:{JabatanID:positionId,UpdatedAt:new Date()}}]);
     else appendMemberPlacement_(ss,memberId,positionId,'',0);
   }
   audit_(user.id,id?'UPDATE_MEMBER':'CREATE_MEMBER',memberId,'Data anggota disimpan.');
@@ -460,33 +464,13 @@ function deleteMember_(payload,user) {
   const id=String(payload.id||'').trim();if(!id)throw new Error('ID anggota tidak valid.');
   const ss=getDatabase_(),sheet=ss.getSheetByName('Anggota'),member=findByValue_(sheet,'AnggotaID',id);
   if(!member)throw new Error('Data anggota tidak ditemukan.');
-  setCell_(sheet,member.row,'Status','Nonaktif');
-  setCell_(sheet,member.row,'UpdatedAt',new Date());
+  batchSetFields_(sheet,[{row:member.row,fields:{Status:'Nonaktif',UpdatedAt:new Date()}}]);
   // Penempatan tetap disimpan aktif agar riwayat struktur pulih otomatis
   // ketika anggota diaktifkan kembali. Public API menyaring anggota nonaktif.
   audit_(user.id,'DEACTIVATE_MEMBER',id,'Anggota dinonaktifkan; data penempatan dipertahankan.');
   return {ok:true};
 }
-function adminCommissions_() {
-  const ss=getDatabase_(),members=readRecords_(ss.getSheetByName('Anggota')).filter(r=>isActive_(r.data.Status));
-  const memberMap=indexById_(members,'AnggotaID'),positions=indexById_(readRecords_(ss.getSheetByName('Jabatan')),'JabatanID');
-  const placements=readRecords_(ss.getSheetByName('Penempatan')).filter(r=>isActive_(r.data.Status));
-  const items=readRecords_(ss.getSheetByName('Komisi')).map(r=>{
-    const id=String(r.data.KomisiID||r.row);
-    const assigned=placements.filter(p=>String(p.data.KomisiID||'')===id).map(p=>{
-      const person=memberMap[String(p.data.AnggotaID||'')]||{},pos=positions[String(p.data.JabatanID||'')]||{};
-      return {id:String(p.data.AnggotaID||''),nama:String(person.NamaLengkap||''),jabatan:String(pos.NamaJabatan||''),urutan:Number(p.data.Urutan||0)};
-    }).filter(x=>x.id&&x.nama);
-    assigned.sort((a,b)=>Number(a.urutan||0)-Number(b.urutan||0));
-    const chairman=assigned.find(x=>/ketua/i.test(x.jabatan)&&!/sekretaris/i.test(x.jabatan));
-    const secretary=assigned.find(x=>/sekretaris/i.test(x.jabatan));
-    return {id:id,nama:String(r.data.NamaKomisi||''),keterangan:String(r.data.Keterangan||''),urutan:Number(r.data.Urutan||0),
-      status:String(r.data.Status||'Aktif'),ketuaId:chairman?chairman.id:'',sekretarisId:secretary?secretary.id:'',
-      memberIds:assigned.filter(x=>x.id!==(chairman&&chairman.id)&&x.id!==(secretary&&secretary.id)).map(x=>x.id),memberOrderIds:assigned.map(x=>x.id)};
-  }).filter(x=>x.nama).sort((a,b)=>a.urutan-b.urutan||a.nama.localeCompare(b.nama,'id'));
-  return {items:items,members:members.map(r=>({id:String(r.data.AnggotaID||r.row),nama:String(r.data.NamaLengkap||'')}))
-    .filter(x=>x.nama).sort((a,b)=>a.nama.localeCompare(b.nama,'id'))};
-}
+function adminCommissions_() { return buildAdminDirectoryData_().commissions; }
 function saveCommission_(payload,user) {
   const id=String(payload.id||'').trim(),name=String(payload.nama||'').trim().slice(0,160),description=String(payload.keterangan||'').trim().slice(0,3000);
   if(!name)throw new Error('Nama komisi wajib diisi.');
@@ -496,10 +480,11 @@ function saveCommission_(payload,user) {
   if(duplicate)throw new Error('Nama komisi tersebut sudah tersedia.');
   let commissionId;
   if(id){
-    const row=findByValue_(sheet,'KomisiID',id);if(!row)throw new Error('Komisi yang akan diubah tidak ditemukan.');
-    commissionId=String(row.data.KomisiID||row.row);setCell_(sheet,row.row,'NamaKomisi',name);setCell_(sheet,row.row,'Keterangan',description);
-    setCell_(sheet,row.row,'Urutan',Math.max(0,Math.min(9999,Number(payload.urutan)||0)));
-    if(Object.prototype.hasOwnProperty.call(payload,'status'))setCell_(sheet,row.row,'Status',String(payload.status||'Aktif'));
+    const row=records.find(r=>String(r.data.KomisiID||r.row)===id);if(!row)throw new Error('Komisi yang akan diubah tidak ditemukan.');
+    commissionId=String(row.data.KomisiID||row.row);
+    const fields={NamaKomisi:name,Keterangan:description,Urutan:Math.max(0,Math.min(9999,Number(payload.urutan)||0))};
+    if(Object.prototype.hasOwnProperty.call(payload,'status'))fields.Status=String(payload.status||'Aktif');
+    batchSetFields_(sheet,[{row:row.row,fields:fields}]);
   }else{
     commissionId=Utilities.getUuid();
     appendRecord_(sheet,{KomisiID:commissionId,NamaKomisi:name,Keterangan:description,Urutan:Math.max(0,Math.min(9999,Number(payload.urutan)||0)),Status:'Aktif'});
@@ -576,7 +561,7 @@ function deleteCommission_(payload,user) {
   const id=String(payload.id||'').trim();if(!id)throw new Error('ID komisi tidak valid.');
   const ss=getDatabase_(),sheet=ss.getSheetByName('Komisi'),record=findByValue_(sheet,'KomisiID',id);
   if(!record)throw new Error('Komisi tidak ditemukan.');
-  setCell_(sheet,record.row,'Status','Nonaktif');
+  batchSetFields_(sheet,[{row:record.row,fields:{Status:'Nonaktif'}}]);
   // Jangan menonaktifkan Penempatan. Saat komisi diaktifkan kembali,
   // daftar ketua, sekretaris, dan anggotanya tetap utuh.
   audit_(user.id,'DEACTIVATE_COMMISSION',id,'Komisi dinonaktifkan; susunan personel dipertahankan.');
@@ -602,7 +587,7 @@ function saveMemberGroupOrder_(payload,user) {
   const byMember={};
   placements.forEach(r=>{const id=String(r.data.AnggotaID||'');if(id&&!byMember[id])byMember[id]=r;});
   memberIds.forEach(id=>{if(!byMember[id])throw new Error('Penempatan anggota '+id+' tidak ditemukan pada kelompok ini.');});
-  memberIds.forEach((id,index)=>setCell_(placementSheet,byMember[id].row,'Urutan',index));
+  batchSetFields_(placementSheet,memberIds.map((id,index)=>({row:byMember[id].row,fields:{Urutan:index}})));
   audit_(user.id,'REORDER_MEMBER_GROUP',groupKey,memberIds.length+' anggota diurutkan ulang.');
   return {ok:true,updated:memberIds.length};
 }
@@ -616,7 +601,7 @@ function saveCommissionOrder_(payload,user) {
   const records=readRecords_(sheet),byId={};
   records.forEach(r=>{byId[String(r.data.KomisiID||r.row)]=r;});
   ids.forEach(id=>{if(!byId[id])throw new Error('Komisi tidak ditemukan: '+id);});
-  ids.forEach((id,index)=>setCell_(sheet,byId[id].row,'Urutan',index));
+  batchSetFields_(sheet,ids.map((id,index)=>({row:byId[id].row,fields:{Urutan:index}})));
   audit_(user.id,'REORDER_COMMISSIONS','Komisi',ids.length+' komisi diurutkan ulang.');
   return {ok:true,updated:ids.length};
 }
