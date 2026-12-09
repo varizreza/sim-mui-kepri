@@ -28,9 +28,19 @@
         <div class="top-actions"><span class="role-chip" id="roleChip">Publik</span><button class="btn btn-outline" id="loginBtn">Masuk Admin</button><button class="btn btn-outline hidden" id="logoutBtn">Keluar</button></div>
       </header>
       <section class="content" id="appContent">
-        <div class="welcome org-welcome"><div><div class="eyebrow light">MAJELIS ULAMA INDONESIA · PROVINSI KEPULAUAN RIAU</div><h2>Struktur Organisasi</h2><p>Susunan pimpinan dan pengurus MUI Provinsi Kepulauan Riau pada periode aktif.</p></div><div class="welcome-seal"><img src="./assets/mui-kepri-logo.webp" alt="Lambang MUI Provinsi Kepulauan Riau"></div></div>
-        <section class="panel featured-panel"><div class="panel-head"><div><h3>Profil Pimpinan Unggulan</h3><p>Profil utama yang dipilih oleh administrator</p></div><span class="period-chip" id="orgPeriod">Periode aktif</span></div><div class="featured-grid" id="featuredProfiles"><div class="org-loading">Memuat profil unggulan…</div></div></section>
-        <section class="panel organization-panel"><div class="panel-head"><div><h3>Bagan Struktur Kepengurusan</h3><p>Hubungan pimpinan, bidang, dan komisi berdasarkan tingkatan</p></div></div><div id="orgTree"><div class="org-loading">Menghubungkan ke database organisasi…</div></div></section>
+        <section class="welcome org-welcome">
+          <div class="welcome-copy"><div class="welcome-kicker"><span class="kicker-dot"></span> MAJELIS ULAMA INDONESIA · PROVINSI KEPULAUAN RIAU</div><h2>Struktur Kepengurusan</h2><p>Kenali pimpinan, bidang, dan jajaran pengurus MUI Provinsi Kepulauan Riau.</p><div class="welcome-period"><span>PERIODE KEPENGURUSAN</span><b id="heroPeriod">Periode aktif</b></div></div>
+          <div class="welcome-seal"><img src="./assets/mui-kepri-logo.webp" alt="Lambang MUI Provinsi Kepulauan Riau"></div>
+          <div class="welcome-orbit orbit-one"></div><div class="welcome-orbit orbit-two"></div>
+        </section>
+        <section class="org-summary" id="orgSummary" aria-label="Ringkasan struktur organisasi">
+          <article class="summary-tile"><span class="summary-symbol">♙</span><div><strong>—</strong><small>Pengurus terdata</small></div></article>
+          <article class="summary-tile"><span class="summary-symbol">✦</span><div><strong>—</strong><small>Profil unggulan</small></div></article>
+          <article class="summary-tile"><span class="summary-symbol">▤</span><div><strong>—</strong><small>Bidang / komisi</small></div></article>
+          <article class="summary-tile"><span class="summary-symbol">◈</span><div><strong>—</strong><small>Posisi pimpinan</small></div></article>
+        </section>
+        <section class="panel featured-panel"><div class="section-heading"><div><span class="section-kicker">TOKOH PIMPINAN</span><h3>Profil Pimpinan Unggulan</h3><p>Profil utama yang ditetapkan oleh administrator</p></div><span class="period-chip" id="orgPeriod">Periode aktif</span></div><div class="featured-grid" id="featuredProfiles"><div class="org-loading">Memuat profil unggulan…</div></div></section>
+        <section class="panel organization-panel"><div class="section-heading"><div><span class="section-kicker">HIERARKI KEPENGURUSAN</span><h3>Bagan Struktur Organisasi</h3><p>Susunan pimpinan, bidang, dan komisi berdasarkan tingkatan</p></div><button class="btn btn-outline btn-small" data-open-members>Lihat direktori anggota <span aria-hidden="true">→</span></button></div><div id="orgTree"><div class="org-loading">Menghubungkan ke database organisasi…</div></div></section>
       </section>
       <footer>© <span id="year"></span> MUI Provinsi Kepulauan Riau · SIM MUI KEPRI</footer>
     </main>
