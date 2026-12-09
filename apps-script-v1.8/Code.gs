@@ -7,7 +7,7 @@
  * appended; no existing data is cleared or replaced by setupDatabase().
  */
 
-const MUI_VERSION = '1.10.0';
+const MUI_VERSION = '1.10.1';
 const MUI_SESSION_TTL = 21600;
 const MUI_SHEETS = {
   Anggota: ['AnggotaID', 'NamaLengkap', 'FotoURL', 'Status', 'Email', 'NoHP', 'CreatedAt', 'UpdatedAt'],
@@ -97,6 +97,7 @@ function apiDispatch(action, payload, token) {
       case 'deleteMember': return deleteMember_(payload, requireAdmin_(token));
       case 'adminCommissions': requireAdmin_(token); return adminCommissions_();
       case 'adminCommissionCatalog': requireAdmin_(token); return adminCommissionCatalog_();
+      case 'applyEydCorrections': return applyEydCorrections_(payload, requireAdmin_(token));
       case 'saveCommission': return saveCommission_(payload, requireAdmin_(token));
       case 'saveCommissionAssignments': return saveCommissionAssignments_(payload, requireAdmin_(token));
       case 'deleteCommission': return deleteCommission_(payload, requireAdmin_(token));
@@ -484,6 +485,31 @@ function adminCommissionCatalog_() {
   })).filter(x=>x.nama).sort((a,b)=>a.urutan-b.urutan||a.nama.localeCompare(b.nama,'id'));
   return {items:items};
 }
+
+/** Apply reviewed EYD suggestions to commission descriptions in one batch. */
+function applyEydCorrections_(payload,user) {
+  const items=Array.isArray(payload.items)?payload.items:[];
+  if(!items.length)throw new Error('Pilih sedikitnya satu uraian komisi.');
+  if(items.length>300)throw new Error('Maksimal 300 uraian dapat diperbarui dalam satu proses.');
+  const ids=items.map(x=>String(x&&x.id||'').trim());
+  if(ids.some(x=>!x))throw new Error('Ada ID komisi yang tidak valid.');
+  if(new Set(ids).size!==ids.length)throw new Error('Daftar berisi komisi yang sama lebih dari satu kali.');
+  const sheet=getDatabase_().getSheetByName('Komisi');
+  if(!sheet)throw new Error('Sheet Komisi belum tersedia.');
+  const records=readRecords_(sheet),byId={};
+  records.forEach(r=>{byId[String(r.data.KomisiID||r.row)]=r;});
+  const updates=items.map((item,index)=>{
+    const record=byId[ids[index]];
+    if(!record)throw new Error('Komisi tidak ditemukan: '+ids[index]);
+    const description=String(item.keterangan==null?'':item.keterangan);
+    if(description.length>3000)throw new Error('Uraian komisi maksimal 3.000 karakter.');
+    return {row:record.row,fields:{Keterangan:description}};
+  });
+  batchSetFields_(sheet,updates);
+  audit_(user.id,'APPLY_EYD_CORRECTIONS','Komisi',updates.length+' uraian tugas/fungsi diperbarui setelah ditinjau admin.');
+  return {ok:true,updated:updates.length};
+}
+
 function saveCommission_(payload,user) {
   const id=String(payload.id||'').trim(),name=String(payload.nama||'').trim().slice(0,160),description=String(payload.keterangan||'').trim().slice(0,3000);
   if(!name)throw new Error('Nama komisi wajib diisi.');
@@ -555,6 +581,20 @@ function saveCommissionAssignments_(payload,user) {
     });
     const placementSheet=ensureSheet_(ss,'Penempatan');
     const oldPlacements=readRecords_(placementSheet);
+    const activeCommissionNames={};
+    commissionRows.forEach(r=>{
+      if(isActive_(r.data.Status))activeCommissionNames[String(r.data.KomisiID||r.row)]=String(r.data.NamaKomisi||'Komisi');
+    });
+    const assignedElsewhere={};
+    oldPlacements.forEach(p=>{
+      const otherCommissionId=String(p.data.KomisiID||''),memberId=String(p.data.AnggotaID||'');
+      if(!isActive_(p.data.Status)||!memberId||!otherCommissionId||otherCommissionId===commissionId||!activeCommissionNames[otherCommissionId])return;
+      assignedElsewhere[memberId]=activeCommissionNames[otherCommissionId];
+    });
+    const requestedIds=[chairmanId,secretaryId].concat(memberIds);
+    requestedIds.forEach(id=>{
+      if(assignedElsewhere[id])throw new Error('Anggota '+id+' sudah tergabung dalam komisi "'+assignedElsewhere[id]+'". Lepaskan dari komisi tersebut terlebih dahulu sebelum memilihnya di komisi ini.');
+    });
     const now=new Date();
     const deactivate=oldPlacements.filter(p=>String(p.data.KomisiID||'')===commissionId&&isActive_(p.data.Status))
       .map(p=>({row:p.row,fields:{Status:'Nonaktif',UpdatedAt:now}}));
