@@ -625,7 +625,7 @@ async function renderMembersPage(){
         }
         const sortable=isAdmin&&!q&&active&&(group.kind==="utama"||group.kind==="komisi");
         const handle=sortable?'<button type="button" class="drag-handle" title="Seret untuk mengubah urutan" aria-label="Seret untuk mengubah urutan">⠿</button>':'';
-        return '<tr data-member-row="'+esc(m.id)+'" data-group-key="'+esc(group.key)+'" draggable="'+(sortable?'true':'false')+'"><td class="member-row-number">'+(index+1)+'</td><td class="drag-cell">'+handle+'</td><td><strong class="member-table-name">'+esc(m.nama)+'</strong></td><td>'+esc(role)+'</td>'+
+        return '<tr data-member-row="'+esc(m.id)+'" data-group-key="'+esc(group.key)+'" draggable="'+(sortable?'true':'false')+'"><td class="member-row-number">'+(index+1)+'</td>'+(isAdmin?'<td class="drag-cell">'+handle+'</td>':'')+'<td><strong class="member-table-name">'+esc(m.nama)+'</strong></td><td>'+esc(role)+'</td>'+
           (isAdmin?'<td><span class="member-status '+(active?'is-active':'is-inactive')+'">'+(active?'Aktif':'Nonaktif')+'</span></td>':'')+
           '<td>'+actions+'</td></tr>';
       }).join("");
