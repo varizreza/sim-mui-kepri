@@ -26,9 +26,13 @@
     #fallback.show{display:block}
     .btn{border:0;border-radius:9px;background:var(--green);color:white;padding:11px 15px;font-size:13px;font-weight:700;cursor:pointer;margin:5px}
     .btn.secondary{background:#eaf5ed;color:var(--green-dark)}
+    #loadNotice{position:fixed;z-index:6;left:50%;bottom:14px;transform:translateX(-50%);display:none;width:min(560px,calc(100% - 24px));padding:13px 15px;background:#fff;border:1px solid #dce9df;border-radius:14px;box-shadow:0 8px 28px #075b3220;color:#315342;font-size:12px;line-height:1.5}
+    #loadNotice.show{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .notice-actions{display:flex;flex:0 0 auto;gap:5px;flex-wrap:wrap}
+    .notice-actions .btn{margin:0;padding:8px 10px}
     #installBtn{position:fixed;z-index:4;right:12px;top:12px;display:none;border:1px solid #cde1d3;border-radius:999px;background:#fff;color:var(--green-dark);padding:9px 13px;font-weight:700;box-shadow:0 3px 12px #075b3215}
     #installBtn.show{display:block}
-    @media(max-width:600px){.loading-card{padding:25px 18px}.logo{width:72px;height:72px}h1{font-size:18px}#installBtn{top:auto;bottom:12px}}
+    @media(max-width:600px){.loading-card{padding:25px 18px}.logo{width:72px;height:72px}h1{font-size:18px}#installBtn{top:auto;bottom:12px}#loadNotice.show{align-items:stretch;flex-direction:column}#loadNotice{bottom:58px}.notice-actions{width:100%}.notice-actions .btn{flex:1}}
   </style>
 </head>
 <body>
@@ -46,6 +50,13 @@
       </div>
     </div>
   </section>
+  <div id="loadNotice" role="alert" aria-live="polite">
+    <span id="loadNoticeText">Aplikasi sedang lambat dimuat. Anda masih dapat mencoba area aplikasi.</span>
+    <div class="notice-actions">
+      <button class="btn" id="retryNoticeBtn" type="button">Muat ulang</button>
+      <button class="btn secondary" id="openNoticeBtn" type="button">Buka tab baru</button>
+    </div>
+  </div>
   <button id="installBtn" type="button">Pasang aplikasi</button>
   <script src="./app.js" defer></script>
 </body>
