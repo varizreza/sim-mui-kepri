@@ -10,7 +10,7 @@
 const MUI_VERSION = '1.11.0';
 const MUI_SESSION_TTL = 21600;
 const MUI_SHEETS = {
-  Anggota: ['AnggotaID', 'NamaLengkap', 'FotoURL', 'Status', 'Email', 'NoHP', 'CreatedAt', 'UpdatedAt'],
+  Anggota: ['AnggotaID', 'NamaLengkap', 'FotoURL', 'Biografi', 'Status', 'Email', 'NoHP', 'CreatedAt', 'UpdatedAt'],
   Jabatan: ['JabatanID', 'NamaJabatan', 'Level', 'Urutan', 'Status'],
   Komisi: ['KomisiID', 'NamaKomisi', 'Keterangan', 'Urutan', 'Status'],
   Penempatan: ['PenempatanID', 'AnggotaID', 'JabatanID', 'KomisiID', 'ParentPlacementID', 'Urutan', 'IsHighlight', 'HighlightLabel', 'Periode', 'Status', 'CreatedAt', 'UpdatedAt'],
@@ -261,6 +261,7 @@ function publicOrganization_(includeMembers) {
     return {
       id:String(p.PenempatanID || r.row), anggotaId:String(p.AnggotaID || ''), nama:name,
       fotoUrl:String(member.FotoURL || ''),
+      biografi:truthy_(p.IsHighlight)?String(member.Biografi||'').trim():'',
       jabatan:String(position.NamaJabatan || p.NamaJabatan || p.Jabatan || 'Pengurus'),
       komisi:committee ? String(committee.NamaKomisi || '') : '',
       pendidikan:truthy_(p.IsHighlight)?(educationByMember[String(p.AnggotaID||'')]||[]):[],
@@ -419,7 +420,7 @@ function buildAdminDirectoryData_() {
     }).filter(Boolean);
     const main=memberPlacements.find(p=>!String(p.data.KomisiID||'').trim());
     const mainPosition=main?(positionMap[String(main.data.JabatanID||'')]||{}):{};
-    return {id:id,nama:String(r.data.NamaLengkap||''),fotoUrl:String(r.data.FotoURL||''),
+    return {id:id,nama:String(r.data.NamaLengkap||''),fotoUrl:String(r.data.FotoURL||''),biografi:String(r.data.Biografi||''),
       status:String(r.data.Status||'Aktif'),jabatan:titles.join(' • '),
       jabatanUtama:String(mainPosition.NamaJabatan||(main&&(main.data.NamaJabatan||main.data.Jabatan))||''),
       urutanUtama:main?Number(main.data.Urutan||0):9999,
@@ -464,6 +465,7 @@ function appendMemberPlacement_(ss,memberId,positionId,commissionId,order) {
 function saveMember_(payload,user) {
   const name=tidyName_(payload.nama),id=String(payload.id||'').trim();
   const roleName=String(payload.jabatan||'').trim().slice(0,120),fotoUrl=String(payload.fotoUrl||'').trim().slice(0,1000);
+  const biography=String(payload.biografi||'').trim().slice(0,1200);
   if(!name)throw new Error('Nama anggota wajib diisi.');
   const ss=getDatabase_(),sheet=ensureSheet_(ss,'Anggota'),records=readRecords_(sheet);
   const duplicate=records.find(r=>String(r.data.NamaLengkap||'').trim().toLocaleLowerCase('id')===name.toLocaleLowerCase('id')&&
@@ -477,10 +479,11 @@ function saveMember_(payload,user) {
     const fields={NamaLengkap:name,UpdatedAt:new Date()};
     if(Object.prototype.hasOwnProperty.call(payload,'status'))fields.Status=String(payload.status||'Aktif');
     if(Object.prototype.hasOwnProperty.call(payload,'fotoUrl'))fields.FotoURL=fotoUrl;
+    if(Object.prototype.hasOwnProperty.call(payload,'biografi'))fields.Biografi=biography;
     batchSetFields_(sheet,[{row:record.row,fields:fields}]);
   }else{
     memberId=Utilities.getUuid();
-    appendRecord_(sheet,{AnggotaID:memberId,NamaLengkap:name,FotoURL:fotoUrl,Status:'Aktif',Email:'',NoHP:'',CreatedAt:new Date(),UpdatedAt:new Date()});
+    appendRecord_(sheet,{AnggotaID:memberId,NamaLengkap:name,FotoURL:fotoUrl,Biografi:biography,Status:'Aktif',Email:'',NoHP:'',CreatedAt:new Date(),UpdatedAt:new Date()});
   }
   if(roleName){
     const positionId=getOrCreatePosition_(ss,roleName,'Pengurus'),placementSheet=ensureSheet_(ss,'Penempatan');
