@@ -554,6 +554,9 @@ async function renderMembersPage(){
   target.__pointerSortCancel=loadRows;
   try{await loadRows();}catch(err){target.innerHTML='<div class="connection-error"><b>Direktori belum dapat dimuat</b><p>'+esc(err.message)+'</p></div>';}
 
+  // A page request can finish after the user has navigated elsewhere.
+  // Do not bind admin forms to an old, detached directory view.
+  if(currentPage!=="anggota"||!target.isConnected)return;
   if(!isAdmin)return;
   const form=$("#memberForm"),cancel=$("#cancelMemberEdit");
   if(!form||!cancel)throw new Error("Form data anggota tidak lengkap (memberForm: "+(form?"ada":"tidak ada")+", cancelMemberEdit: "+(cancel?"ada":"tidak ada")+", mode admin: "+(isAdmin?"aktif":"publik")+"). Muat ulang halaman.");
