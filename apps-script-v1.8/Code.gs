@@ -747,9 +747,16 @@ function requireSession_(token) {
   if (!user) throw new Error('Sesi admin berakhir. Silakan masuk kembali.');
   return user;
 }
+function normalizeRole_(value) {
+  return String(value == null ? '' : value).toLowerCase().normalize('NFKC').replace(/[^a-z0-9]/g,'');
+}
+function isAdminRole_(value) {
+  const role=normalizeRole_(value);
+  return ['admin','administrator','superadmin','superadministrator'].includes(role);
+}
 function requireAdmin_(token) {
   const user = requireSession_(token);
-  if (!['admin','superadmin','administrator'].includes(String(user.role || '').toLowerCase())) throw new Error('Akses khusus administrator.');
+  if (!isAdminRole_(user.role)) throw new Error('Akses khusus administrator. Peran akun saat ini: "'+String(user.role||'belum diatur')+'".');
   return user;
 }
 
