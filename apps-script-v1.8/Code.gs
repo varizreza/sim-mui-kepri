@@ -171,11 +171,14 @@ function resetSuperadminPasswordFromProperties() {
   const username=String(target.data.Username||'').trim();
   if(!username)throw new Error('Username superadmin pada sheet Users kosong.');
   const salt=Utilities.getUuid().replace(/-/g,'');
-  batchSetFields_(sheet,[{row:target.row,fields:{
+  const passwordFields={
     PasswordHash:hashPassword_(newPassword,salt),
     PasswordSalt:salt,
     LastLogin:''
-  }}]);
+  };
+  // Clear a legacy plaintext column only when that column already exists.
+  if(getColumn_(sheet,'Password'))passwordFields.Password='';
+  batchSetFields_(sheet,[{row:target.row,fields:passwordFields}]);
   const nextEpoch=Number(props.getProperty('MUI_AUTH_EPOCH')||0)+1;
   props.setProperty('MUI_AUTH_EPOCH',String(nextEpoch));
   props.deleteProperty('MUI_SUPERADMIN_NEW_PASSWORD');
