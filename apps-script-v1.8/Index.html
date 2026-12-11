@@ -399,7 +399,13 @@ body.profile-modal-open{overflow:hidden}
 @media(max-width:360px){.featured-grid{grid-template-columns:1fr}.featured-person-photo{aspect-ratio:5/4.5}}
 @media(prefers-reduced-motion:reduce){.profile-detail-modal{animation:none}.featured-person-card,.featured-person-photo>img,.featured-person-open{transition:none}}
 
+
+.profile-bio-section{margin-top:20px}
+.profile-bio-section h3{margin:4px 0 9px;font-size:17px;letter-spacing:-.03em;color:#173B28}
+.profile-bio-section p{margin:0;padding:13px 15px;border-left:3px solid #16834A;border-radius:0 11px 11px 0;background:#F6FAF7;color:#4F6555;font-size:12px;line-height:1.75;white-space:pre-line;overflow-wrap:anywhere}
+
 </style>
+
 
 
 
@@ -576,6 +582,10 @@ body.profile-modal-open{overflow:hidden}
           <div class="profile-detail-item"><span>JABATAN</span><strong id="profileModalPosition">—</strong></div>
           <div class="profile-detail-item"><span>PENEMPATAN</span><strong id="profileModalCommission">—</strong></div>
         </div>
+        <section class="profile-bio-section">
+          <div><span class="section-kicker">TENTANG TOKOH</span><h3>Profil Singkat</h3></div>
+          <p id="profileModalBio">Biografi singkat belum dilengkapi.</p>
+        </section>
         <section class="profile-education-section">
           <div><span class="section-kicker">LATAR BELAKANG</span><h3>Riwayat Pendidikan</h3></div>
           <ul id="profileModalEducation" class="profile-education-list"><li>Belum ada data pendidikan.</li></ul>
@@ -876,6 +886,7 @@ function openFeaturedProfile(person){
   $("#profileModalName").textContent=person.nama||"Nama belum tersedia";
   $("#profileModalRole").textContent=person.highlightLabel||person.jabatan||"Pengurus Utama";
   $("#profileModalPosition").textContent=person.jabatan||"Belum dicantumkan";
+  $("#profileModalBio").textContent=person.biografi||"Biografi singkat belum dilengkapi.";
   $("#profileModalCommission").textContent=person.komisi||"Kepengurusan Utama";
   const education=Array.isArray(person.pendidikan)?person.pendidikan:[];
   $("#profileModalEducation").innerHTML=education.length
@@ -1015,7 +1026,7 @@ async function renderMembersPage(){
     (isAdmin ? '<section class="member-admin-grid"><section class="panel member-editor-panel"><div class="panel-head"><div><h3 id="memberFormTitle">Tambah anggota</h3><p>Nama dan jabatan dapat dilengkapi terpisah.</p></div></div>'+
       '<form id="memberForm" class="stack-form"><input type="hidden" name="id"><label>Nama lengkap <input name="nama" maxlength="200" required placeholder="Nama lengkap dan gelar"></label>'+
       '<label>Jabatan kepengurusan utama <input name="jabatan" maxlength="120" placeholder="Opsional — contoh: Ketua Umum"></label>'+
-      '<label>URL foto (opsional) <input name="fotoUrl" type="url" maxlength="1000" placeholder="https://…"></label>'+
+      '<label>URL foto (opsional) <input name="fotoUrl" type="url" maxlength="1000" placeholder="https://…"></label><label>Biografi singkat (opsional) <textarea name="biografi" rows="4" maxlength="1200" placeholder="Tuliskan ringkasan profil, pengalaman organisasi, atau kontribusi. Informasi ini akan tampil pada popup profil publik."></textarea><small class="field-help">Maksimal 1.200 karakter. Jangan masukkan NIK, alamat rumah, atau nomor HP.</small></label>'+
       '<div class="form-actions"><button type="button" class="btn btn-outline hidden" id="cancelMemberEdit">Batal edit</button><button class="btn btn-primary" type="submit" id="saveMemberBtn">Simpan anggota</button></div></form></section>'+
       '<section class="panel member-bulk-panel"><div class="panel-head"><div><h3>Tambah anggota massal</h3><p>Satu nama untuk setiap baris.</p></div><span class="status-tag pending">Maks. 500 nama</span></div>'+
       '<form id="bulkMemberForm" class="stack-form"><label>Daftar nama anggota <textarea name="names" rows="8" required placeholder="Ahmad Hidayat, S.H.&#10;Hj. Nur Aisyah&#10;Dr. Muhammad Fikri, M.Si."></textarea></label>'+
@@ -1206,7 +1217,7 @@ async function renderMembersPage(){
     const edit=e.target.closest("[data-member-edit]");
     if(edit){
       const member=rows.find(x=>String(x.id)===String(edit.dataset.memberEdit));if(!member)return;
-      writeField(form,"id",member.id);writeField(form,"nama",member.nama||"");writeField(form,"jabatan",member.jabatanUtama||"");writeField(form,"fotoUrl",member.fotoUrl||"");
+      writeField(form,"id",member.id);writeField(form,"nama",member.nama||"");writeField(form,"jabatan",member.jabatanUtama||"");writeField(form,"fotoUrl",member.fotoUrl||"");writeField(form,"biografi",member.biografi||"");
       $("#memberFormTitle").textContent="Edit data anggota";$("#saveMemberBtn").textContent="Simpan perubahan";cancel.classList.remove("hidden");
       form.scrollIntoView({behavior:"smooth",block:"center"});const nameField=namedField(form,"nama");if(nameField&&nameField.focus)nameField.focus();return;
     }
