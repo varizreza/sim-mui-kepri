@@ -305,8 +305,15 @@ $("#loginBtn").addEventListener("click",openLogin);$ ("[data-close]").addEventLi
 $("#loginModal").addEventListener("click",e=>{if(e.target.id==="loginModal")closeLogin();});
 $("#loginForm").addEventListener("submit",async e=>{e.preventDefault();$("#loginError").textContent="";const f=new FormData(e.currentTarget);try{const r=await api("login",{username:f.get("username"),password:f.get("password")});sessionToken=r.token;muiSessionSet("mui_session",sessionToken);applyAdmin(r.user);closeLogin();toast("Berhasil masuk.");if(currentPage==="persetujuan")await renderAdminCorrections();else if(currentPage==="struktur")await renderOrgSettings();else if(currentPage==="anggota")await renderMembersPage();else if(currentPage==="komisi")await renderCommissionsPage();else if(currentPage==="daftar-komisi")await renderCommissionCatalogPage();else if(currentPage==="ejaan")await renderEydPage();}catch(err){$("#loginError").textContent=err.message;}});
 $("#testConnectionBtn").addEventListener("click",async()=>{const b=$("#testConnectionBtn");b.disabled=true;$("#loginError").textContent="Menghubungkan ulang ke Apps Script dan memeriksa database…";try{const r=await checkServerConnection(true);$("#loginError").textContent=`Koneksi berhasil · Database aktif · ${r.version}`;}catch(err){$("#loginError").textContent=err.message;}finally{b.disabled=false;}});
-function applyAdmin(user){document.body.classList.add("is-admin");$("#roleChip").textContent=user.role||"Admin";$("#loginBtn").classList.add("hidden");$("#logoutBtn").classList.remove("hidden");}
-$("#logoutBtn").addEventListener("click",async()=>{try{await api("logout");}catch(_){}sessionToken="";muiSessionRemove("mui_session");document.body.classList.remove("is-admin");$("#roleChip").textContent="Publik";$("#loginBtn").classList.remove("hidden");$("#logoutBtn").classList.add("hidden");toast("Anda telah keluar.");if(["persetujuan","struktur","komisi","daftar-komisi","ejaan"].includes(currentPage)){currentPage="dashboard";$("[data-page=dashboard]").click();}else if(currentPage==="anggota"){await renderMembersPage();}});
+function applyAdmin(user){
+  const role=String(user&&user.role||"admin");
+  const normalized=role.toLowerCase().replace(/[^a-z0-9]/g,"");
+  document.body.classList.add("is-admin");
+  document.body.classList.toggle("is-superadmin",normalized==="superadmin"||normalized==="superadministrator");
+  $("#roleChip").textContent=(normalized==="superadmin"||normalized==="superadministrator")?"Super Admin":(normalized==="administrator"?"Administrator":"Admin");
+  $("#loginBtn").classList.add("hidden");$("#logoutBtn").classList.remove("hidden");
+}
+$("#logoutBtn").addEventListener("click",async()=>{try{await api("logout");}catch(_){}sessionToken="";muiSessionRemove("mui_session");document.body.classList.remove("is-admin","is-superadmin");$("#roleChip").textContent="Publik";$("#loginBtn").classList.remove("hidden");$("#logoutBtn").classList.add("hidden");toast("Anda telah keluar.");if(["persetujuan","struktur","komisi","daftar-komisi","ejaan"].includes(currentPage)){currentPage="dashboard";$("[data-page=dashboard]").click();}else if(currentPage==="anggota"){await renderMembersPage();}});
 
 function setActiveNav(page){document.querySelectorAll(".nav-item").forEach(x=>x.classList.toggle("active",x.dataset.page===page));}
 async function renderCorrectionForm(prefill={}){
@@ -549,7 +556,7 @@ async function renderMembersPage(){
 
   if(!isAdmin)return;
   const form=$("#memberForm"),cancel=$("#cancelMemberEdit");
-  if(!form||!cancel)throw new Error("Form data anggota tidak lengkap. Muat ulang halaman.");
+  if(!form||!cancel)throw new Error("Form data anggota tidak lengkap (memberForm: "+(form?"ada":"tidak ada")+", cancelMemberEdit: "+(cancel?"ada":"tidak ada")+", mode admin: "+(isAdmin?"aktif":"publik")+"). Muat ulang halaman.");
   function resetForm(){form.reset();writeField(form,"id","");$("#memberFormTitle").textContent="Tambah anggota";$("#saveMemberBtn").textContent="Simpan anggota";cancel.classList.add("hidden");}
   cancel.addEventListener("click",resetForm);
   form.addEventListener("submit",async e=>{
@@ -904,6 +911,7 @@ async function renderOrgSettings(){
 }
 
 async function navigate(page, context={}){
+  if(window.__MUI_CLEAR_ERROR__)window.__MUI_CLEAR_ERROR__();
   currentPage=page;setActiveNav(page);$("#sidebar").classList.remove("open");
   if(page==="dashboard"){$("#pageTitle").textContent="Struktur Organisasi";$("#appContent").innerHTML=dashboardMarkup;await loadDashboard();}
   else if(page==="koreksi")await renderCorrectionForm(context);
