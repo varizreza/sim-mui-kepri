@@ -305,7 +305,102 @@ footer{color:#89978D}
   *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
 
+
+/* V1.11.0 — clickable leadership portraits and biodata modal */
+.featured-grid{grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px}
+.featured-person-card{
+  display:flex;flex-direction:column;min-width:0;padding:0;overflow:hidden;text-align:left;
+  border:1px solid #DFEAE1;border-radius:17px;background:#fff;cursor:pointer;
+  box-shadow:0 5px 17px rgba(14,61,32,.055);
+  transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease
+}
+.featured-person-card:hover,.featured-person-card:focus-visible{
+  outline:0;transform:translateY(-5px);border-color:#72B78A;
+  box-shadow:0 0 0 3px rgba(28,139,77,.12),0 17px 35px rgba(8,91,48,.16)
+}
+.featured-person-photo{
+  position:relative;display:grid;place-items:center;aspect-ratio:4/4.4;overflow:hidden;
+  background:linear-gradient(145deg,#E3F3E7,#C7E8D1 55%,#EDF7EF)
+}
+.featured-person-photo>img{width:100%;height:100%;object-fit:cover;object-position:center 25%;transition:transform .45s ease,filter .35s ease}
+.featured-person-card:hover .featured-person-photo>img{transform:scale(1.055);filter:saturate(1.08)}
+.featured-person-glow{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,transparent 47%,rgba(3,42,22,.66) 100%);opacity:.65;transition:opacity .25s ease}
+.featured-person-card:hover .featured-person-glow{opacity:1}
+.featured-person-initials{display:grid;place-items:center;width:112px;height:112px;border-radius:50%;background:#fff;color:#08753B;font-size:34px;font-weight:850;box-shadow:0 0 0 10px #ffffff48}
+.featured-person-open{position:absolute;left:13px;right:13px;bottom:13px;display:flex;align-items:center;justify-content:space-between;color:#fff;font-size:11px;font-weight:750;opacity:0;transform:translateY(6px);transition:opacity .2s ease,transform .2s ease}
+.featured-person-card:hover .featured-person-open,.featured-person-card:focus-visible .featured-person-open{opacity:1;transform:none}
+.featured-person-copy{display:grid;gap:5px;padding:13px 14px 15px}
+.featured-person-kicker{color:#16834A;font-size:9px;font-weight:850;letter-spacing:1px;text-transform:uppercase}
+.featured-person-copy strong{color:#173B28;font-size:13px;line-height:1.4;overflow-wrap:anywhere}
+.featured-person-copy small{color:#7B8B7F;font-size:10px;line-height:1.45}
+.profile-modal-backdrop{
+  position:fixed;z-index:1000;inset:0;display:grid;place-items:center;padding:22px;
+  background:rgba(5,32,19,.62);backdrop-filter:blur(9px);
+  opacity:1;visibility:visible;transition:opacity .2s ease,visibility .2s ease
+}
+.profile-modal-backdrop.hidden{display:none}
+.profile-detail-modal{
+  position:relative;width:min(760px,100%);max-height:min(88vh,900px);overflow:auto;
+  border:1px solid #E2EBE4;border-radius:25px;background:#fff;
+  box-shadow:0 28px 100px rgba(0,25,12,.34);animation:profileModalIn .24s ease both
+}
+@keyframes profileModalIn{from{opacity:0;transform:translateY(13px) scale(.985)}to{opacity:1;transform:none}}
+.profile-detail-close{
+  position:absolute;z-index:3;right:16px;top:16px;width:39px;height:39px;display:grid;place-items:center;
+  border:1px solid #ffffff8c;border-radius:50%;background:#ffffffeb;color:#17452C;
+  font-size:25px;line-height:1;cursor:pointer;box-shadow:0 4px 14px #002a1820
+}
+.profile-detail-close:hover{background:#fff;transform:rotate(90deg)}
+.profile-detail-cover{
+  display:flex;align-items:flex-end;gap:22px;min-height:225px;padding:35px 34px 28px;color:#fff;
+  background:radial-gradient(circle at 83% 18%,#35A96B 0,transparent 25%),linear-gradient(120deg,#064626,#08753B 66%,#119253);
+  position:relative;overflow:hidden
+}
+.profile-detail-cover:after{content:"";position:absolute;width:260px;height:260px;right:-85px;bottom:-185px;border:1px solid #ffffff32;border-radius:50%;box-shadow:0 0 0 26px #ffffff09,0 0 0 56px #ffffff06}
+.profile-detail-portrait{
+  position:relative;z-index:1;flex:0 0 136px;width:136px;height:160px;overflow:hidden;
+  display:grid;place-items:center;border:4px solid #ffffffd9;border-radius:18px;
+  background:linear-gradient(140deg,#E0F4E5,#A9D9B8);color:#075B32;font-size:38px;font-weight:850;
+  box-shadow:0 12px 28px #002d193b
+}
+.profile-detail-portrait img{width:100%;height:100%;object-fit:cover;object-position:center 25%}
+.profile-detail-heading{position:relative;z-index:1;min-width:0;padding-bottom:5px}
+.profile-modal-kicker{font-size:9px;font-weight:850;letter-spacing:1.5px;color:#CBE9D4}
+.profile-detail-heading h2{margin:7px 0 6px;color:#fff;font-size:clamp(20px,3vw,28px);line-height:1.2;letter-spacing:-.045em;overflow-wrap:anywhere}
+.profile-detail-heading p{margin:0;color:#E3F4E8;font-size:12px;font-weight:650}
+.profile-detail-content{padding:25px 30px 24px}
+.profile-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.profile-detail-item{display:grid;gap:6px;padding:14px;border:1px solid #E4ECE5;border-radius:13px;background:#F8FBF8}
+.profile-detail-item span{color:#839188;font-size:9px;font-weight:850;letter-spacing:1px}
+.profile-detail-item strong{color:#1B432C;font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+.profile-education-section{margin-top:22px}
+.profile-education-section h3{margin:4px 0 12px;font-size:17px;letter-spacing:-.03em;color:#173B28}
+.profile-education-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.profile-education-list li{position:relative;display:grid;gap:3px;padding:11px 13px 11px 38px;border:1px solid #E5ECE6;border-radius:11px;background:#fff}
+.profile-education-list li:before{content:"✦";position:absolute;left:13px;top:11px;color:#16834A;font-size:13px}
+.profile-education-list li b{color:#1E4B31;font-size:12px}
+.profile-education-list li span{color:#718176;font-size:11px}
+.profile-education-list .profile-education-empty{padding-left:13px;background:#F8FBF8;color:#7D8B80;font-size:11px}
+.profile-education-list .profile-education-empty:before{display:none}
+.profile-detail-footnote{margin:19px 0 0;padding-top:13px;border-top:1px solid #EDF1ED;color:#87938A;font-size:10px;line-height:1.6}
+body.profile-modal-open{overflow:hidden}
+@media(max-width:650px){
+ .featured-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .featured-person-copy{padding:11px}
+ .featured-person-copy strong{font-size:12px}
+ .profile-modal-backdrop{padding:10px;align-items:end}
+ .profile-detail-modal{max-height:91vh;border-radius:22px}
+ .profile-detail-cover{min-height:190px;padding:24px 18px 20px;gap:14px}
+ .profile-detail-portrait{flex-basis:105px;width:105px;height:130px;border-radius:14px}
+ .profile-detail-heading h2{font-size:19px}
+ .profile-detail-content{padding:18px 16px 19px}
+ .profile-detail-grid{grid-template-columns:1fr}
+}
+@media(max-width:360px){.featured-grid{grid-template-columns:1fr}.featured-person-photo{aspect-ratio:5/4.5}}
+@media(prefers-reduced-motion:reduce){.profile-detail-modal{animation:none}.featured-person-card,.featured-person-photo>img,.featured-person-open{transition:none}}
+
 </style>
+
 
 
   <title>SIM MUI KEPRI</title>
@@ -465,6 +560,31 @@ footer{color:#89978D}
     </form>
   </div>
 
+  <div class="profile-modal-backdrop hidden" id="profileModal" aria-hidden="true">
+    <section class="profile-detail-modal" role="dialog" aria-modal="true" aria-labelledby="profileModalName" tabindex="-1">
+      <button type="button" class="profile-detail-close" id="profileModalClose" aria-label="Tutup biodata">×</button>
+      <div class="profile-detail-cover">
+        <div class="profile-detail-portrait" id="profileModalPortrait"></div>
+        <div class="profile-detail-heading">
+          <span class="profile-modal-kicker">PROFIL PENGURUS MUI KEPRI</span>
+          <h2 id="profileModalName">Nama Pengurus</h2>
+          <p id="profileModalRole">Pengurus Utama</p>
+        </div>
+      </div>
+      <div class="profile-detail-content">
+        <div class="profile-detail-grid">
+          <div class="profile-detail-item"><span>JABATAN</span><strong id="profileModalPosition">—</strong></div>
+          <div class="profile-detail-item"><span>PENEMPATAN</span><strong id="profileModalCommission">—</strong></div>
+        </div>
+        <section class="profile-education-section">
+          <div><span class="section-kicker">LATAR BELAKANG</span><h3>Riwayat Pendidikan</h3></div>
+          <ul id="profileModalEducation" class="profile-education-list"><li>Belum ada data pendidikan.</li></ul>
+        </section>
+        <p class="profile-detail-footnote">Informasi ditampilkan berdasarkan data organisasi yang tersedia di SIM MUI KEPRI.</p>
+      </div>
+    </section>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <div id="muiRuntimeNotice" role="status" aria-live="assertive"></div>
@@ -532,6 +652,8 @@ function muiSessionRemove(key) {
 let sessionToken = muiSessionGet("mui_session");
 window.__MUI_APP_BOOT__ = "storage-ready";
 let currentPage = "dashboard";
+let featuredProfilesCache=[];
+let profileModalReturnFocus=null;
 const dashboardMarkup = $("#appContent").innerHTML;
 
 function api(action, payload = {}) {
@@ -719,8 +841,57 @@ function renderDashboardSummary(nodes, featured, commissions=[]){
 }
 function renderFeaturedProfiles(items){
   const el=$("#featuredProfiles");
-  if(!items.length){el.innerHTML='<div class="empty-state">Belum ada profil unggulan yang dipilih. Admin dapat memilih Ketua Umum, Sekretaris Umum, dan pengurus lainnya melalui menu <b>Atur Struktur</b>.</div>';return;}
-  el.innerHTML=items.map(p=>profileCard(p,true)).join("");
+  if(!el)return;
+  featuredProfilesCache=(items||[]).slice();
+  if(!featuredProfilesCache.length){
+    el.innerHTML='<div class="empty-state">Belum ada profil unggulan yang dipilih. Admin dapat menandai Ketua Umum dan pengurus utama melalui menu <b>Atur Struktur</b>, serta melengkapi foto pada Data Anggota.</div>';
+    return;
+  }
+  el.innerHTML=featuredProfilesCache.map((p,index)=>{
+    const photo=safeImageUrl(p.fotoUrl);
+    const role=p.highlightLabel||p.jabatan||"Pengurus Utama";
+    const portrait=photo
+      ?'<img src="'+esc(photo)+'" alt="Foto '+esc(p.nama)+'" loading="lazy" referrerpolicy="no-referrer">'
+      :'<span class="featured-person-initials">'+esc(initials(p.nama))+'</span>';
+    return '<button type="button" class="featured-person-card" data-profile-open="'+index+'" aria-label="Lihat biodata '+esc(p.nama)+'">'+
+      '<span class="featured-person-photo">'+portrait+'<span class="featured-person-glow"></span><span class="featured-person-open">Lihat biodata <b>↗</b></span></span>'+
+      '<span class="featured-person-copy"><span class="featured-person-kicker">'+esc(role)+'</span><strong>'+esc(p.nama)+'</strong><small>'+esc(p.jabatan||"Pengurus")+'</small></span>'+
+      '</button>';
+  }).join("");
+  el.onclick=e=>{
+    const card=e.target.closest("[data-profile-open]");
+    if(!card)return;
+    const person=featuredProfilesCache[Number(card.dataset.profileOpen)];
+    if(person)openFeaturedProfile(person);
+  };
+}
+function openFeaturedProfile(person){
+  const modal=$("#profileModal");
+  if(!modal||!person)return;
+  profileModalReturnFocus=document.activeElement;
+  const photo=safeImageUrl(person.fotoUrl);
+  $("#profileModalPortrait").innerHTML=photo
+    ?'<img src="'+esc(photo)+'" alt="Foto '+esc(person.nama)+'" referrerpolicy="no-referrer">'
+    :'<span>'+esc(initials(person.nama))+'</span>';
+  $("#profileModalName").textContent=person.nama||"Nama belum tersedia";
+  $("#profileModalRole").textContent=person.highlightLabel||person.jabatan||"Pengurus Utama";
+  $("#profileModalPosition").textContent=person.jabatan||"Belum dicantumkan";
+  $("#profileModalCommission").textContent=person.komisi||"Kepengurusan Utama";
+  const education=Array.isArray(person.pendidikan)?person.pendidikan:[];
+  $("#profileModalEducation").innerHTML=education.length
+    ?education.map(x=>'<li><b>'+esc(x.jenjang||"Pendidikan")+'</b><span>'+esc(x.institusi||"Institusi belum dicantumkan")+(x.tahun?' · '+esc(x.tahun):'')+'</span></li>').join("")
+    :'<li class="profile-education-empty">Riwayat pendidikan belum dilengkapi.</li>';
+  modal.classList.remove("hidden");
+  modal.setAttribute("aria-hidden","false");
+  document.body.classList.add("profile-modal-open");
+  const close=$("#profileModalClose");if(close)close.focus();
+}
+function closeFeaturedProfile(){
+  const modal=$("#profileModal");if(!modal)return;
+  modal.classList.add("hidden");
+  modal.setAttribute("aria-hidden","true");
+  document.body.classList.remove("profile-modal-open");
+  if(profileModalReturnFocus&&typeof profileModalReturnFocus.focus==="function")profileModalReturnFocus.focus();
 }
 function renderOrganizationTree(nodes){
   const el=$("#orgTree");
@@ -756,6 +927,10 @@ function renderPublicCommissions(items){
 
 function openLogin(){$("#loginModal").classList.remove("hidden");}
 function closeLogin(){$("#loginModal").classList.add("hidden");}
+const profileModal=$("#profileModal");
+$("#profileModalClose").addEventListener("click",closeFeaturedProfile);
+profileModal.addEventListener("click",e=>{if(e.target===profileModal)closeFeaturedProfile();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&profileModal&&!profileModal.classList.contains("hidden"))closeFeaturedProfile();});
 $("#loginBtn").addEventListener("click",openLogin);$ ("[data-close]").addEventListener("click",closeLogin);
 $("#loginModal").addEventListener("click",e=>{if(e.target.id==="loginModal")closeLogin();});
 $("#loginForm").addEventListener("submit",async e=>{e.preventDefault();$("#loginError").textContent="";const f=new FormData(e.currentTarget);try{const r=await api("login",{username:f.get("username"),password:f.get("password")});sessionToken=r.token;muiSessionSet("mui_session",sessionToken);applyAdmin(r.user);closeLogin();toast("Berhasil masuk.");if(currentPage==="persetujuan")await renderAdminCorrections();else if(currentPage==="struktur")await renderOrgSettings();else if(currentPage==="anggota")await renderMembersPage();else if(currentPage==="komisi")await renderCommissionsPage();else if(currentPage==="daftar-komisi")await renderCommissionCatalogPage();else if(currentPage==="ejaan")await renderEydPage();}catch(err){$("#loginError").textContent=err.message;}});
