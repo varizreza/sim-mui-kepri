@@ -7,7 +7,7 @@
  * appended; no existing data is cleared or replaced by setupDatabase().
  */
 
-const MUI_VERSION = '1.10.1';
+const MUI_VERSION = '1.11.0';
 const MUI_SESSION_TTL = 21600;
 const MUI_SHEETS = {
   Anggota: ['AnggotaID', 'NamaLengkap', 'FotoURL', 'Status', 'Email', 'NoHP', 'CreatedAt', 'UpdatedAt'],
@@ -134,6 +134,55 @@ function setupInitialAdmin() {
   return 'Admin awal berhasil dibuat. Simpan password secara aman dan hapus Script Properties password bila kebijakan keamanan Anda mengharuskan.';
 }
 
+
+/**
+ * Reset the existing superadmin password using Apps Script Script Properties.
+ * Run manually from the Apps Script Editor as the project owner.
+ *
+ * Required property: MUI_SUPERADMIN_NEW_PASSWORD (minimum 12 characters)
+ * Optional property: MUI_SUPERADMIN_USERNAME (required only when multiple superadmins exist)
+ *
+ * The helper only updates an existing active superadmin. It does not create,
+ * promote, delete, or reactivate users. Successful reset clears the password
+ * property and increments the auth epoch to invalidate all existing sessions.
+ */
+function resetSuperadminPasswordFromProperties() {
+  const props=PropertiesService.getScriptProperties();
+  const newPassword=String(props.getProperty('MUI_SUPERADMIN_NEW_PASSWORD')||'');
+  const requestedUsername=String(props.getProperty('MUI_SUPERADMIN_USERNAME')||'').trim();
+  if(newPassword.length<12)throw new Error('Atur Script Property MUI_SUPERADMIN_NEW_PASSWORD dengan password baru minimal 12 karakter.');
+  const ss=getDatabase_(),sheet=ss.getSheetByName('Users');
+  if(!sheet)throw new Error('Sheet Users tidak ditemukan.');
+  const records=readRecords_(sheet);
+  const activeSuperadmins=records.filter(r=>{
+    const role=String(r.data.Role||'').toLowerCase().replace(/[ _-]/g,'');
+    return role==='superadmin'&&isActive_(r.data.Status);
+  });
+  let target=null;
+  if(requestedUsername){
+    target=activeSuperadmins.find(r=>String(r.data.Username||'').trim().toLowerCase()===requestedUsername.toLowerCase())||null;
+    if(!target)throw new Error('Akun "'+requestedUsername+'" tidak ditemukan sebagai superadmin aktif. Tidak ada data yang diubah.');
+  }else{
+    if(activeSuperadmins.length!==1)throw new Error(activeSuperadmins.length
+      ? 'Ada lebih dari satu superadmin aktif. Isi Script Property MUI_SUPERADMIN_USERNAME dengan username yang akan direset.'
+      : 'Tidak ditemukan akun superadmin aktif pada sheet Users.');
+    target=activeSuperadmins[0];
+  }
+  const username=String(target.data.Username||'').trim();
+  if(!username)throw new Error('Username superadmin pada sheet Users kosong.');
+  const salt=Utilities.getUuid().replace(/-/g,'');
+  batchSetFields_(sheet,[{row:target.row,fields:{
+    PasswordHash:hashPassword_(newPassword,salt),
+    PasswordSalt:salt,
+    LastLogin:''
+  }}]);
+  const nextEpoch=Number(props.getProperty('MUI_AUTH_EPOCH')||0)+1;
+  props.setProperty('MUI_AUTH_EPOCH',String(nextEpoch));
+  props.deleteProperty('MUI_SUPERADMIN_NEW_PASSWORD');
+  audit_('SYSTEM','RESET_SUPERADMIN_PASSWORD',username,'Password superadmin direset melalui Apps Script Editor; semua sesi lama dibatalkan.');
+  return 'Password superadmin "'+username+'" berhasil direset. Semua sesi login lama telah dibatalkan. Silakan login dengan password baru.';
+}
+
 function health_() {
   const ss = getDatabase_();
   if (!ss) throw new Error('Spreadsheet database belum tersedia. Jalankan setupDatabase() pada project Apps Script ini.');
@@ -156,7 +205,8 @@ function login_(payload) {
   if (!valid) throw new Error('Username atau password tidak sesuai.');
   const user = { id: String(record.data.UserID || record.row), username: username, nama: String(record.data.Nama || username), role: String(record.data.Role || 'admin') };
   const token = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '');
-  CacheService.getScriptCache().put('mui-session-' + token, JSON.stringify(user), MUI_SESSION_TTL);
+  const sessionUser=Object.assign({},user,{_authEpoch:Number(PropertiesService.getScriptProperties().getProperty('MUI_AUTH_EPOCH')||0)});
+  CacheService.getScriptCache().put('mui-session-' + token, JSON.stringify(sessionUser), MUI_SESSION_TTL);
   setCell_(sheet, record.row, 'LastLogin', new Date());
   audit_(user.id, 'LOGIN', username, 'Login berhasil.');
   return { token: token, user: user };
@@ -181,6 +231,20 @@ function publicOrganization_(includeMembers) {
   const ss = getDatabase_();
   const memberRows=readRecords_(ss.getSheetByName('Anggota'));
   const members=indexById_(memberRows,'AnggotaID');
+  const educationByMember={};
+  readRecords_(ss.getSheetByName('Pendidikan')).forEach(r=>{
+    const memberId=String(r.data.AnggotaID||'');
+    if(!memberId)return;
+    const item={
+      jenjang:String(r.data.Jenjang||'').trim(),
+      institusi:String(r.data.Institusi||'').trim(),
+      tahun:String(r.data.Tahun||'').trim()
+    };
+    if(!item.jenjang&&!item.institusi&&!item.tahun)return;
+    if(!educationByMember[memberId])educationByMember[memberId]=[];
+    educationByMember[memberId].push(item);
+  });
+  Object.keys(educationByMember).forEach(id=>educationByMember[id].sort((a,b)=>String(b.tahun).localeCompare(String(a.tahun),'id')));
   const positions=indexById_(readRecords_(ss.getSheetByName('Jabatan')),'JabatanID');
   const committeeRows=readRecords_(ss.getSheetByName('Komisi'));
   const committees=indexById_(committeeRows,'KomisiID');
@@ -199,6 +263,7 @@ function publicOrganization_(includeMembers) {
       fotoUrl:String(member.FotoURL || ''),
       jabatan:String(position.NamaJabatan || p.NamaJabatan || p.Jabatan || 'Pengurus'),
       komisi:committee ? String(committee.NamaKomisi || '') : '',
+      pendidikan:truthy_(p.IsHighlight)?(educationByMember[String(p.AnggotaID||'')]||[]):[],
       parentPlacementId:String(p.ParentPlacementID || ''), urutan:Number(p.Urutan || 0),
       highlight:truthy_(p.IsHighlight), highlightLabel:String(p.HighlightLabel || '')
     };
@@ -664,7 +729,12 @@ function getSession_(token) {
   if (!token) return null;
   const raw = CacheService.getScriptCache().get('mui-session-' + token);
   if (!raw) return null;
-  try { return JSON.parse(raw); } catch (_) { return null; }
+  try {
+    const user=JSON.parse(raw);
+    const currentEpoch=Number(PropertiesService.getScriptProperties().getProperty('MUI_AUTH_EPOCH')||0);
+    if(Number(user._authEpoch||0)!==currentEpoch)return null;
+    return user;
+  } catch (_) { return null; }
 }
 function requireSession_(token) {
   const user = getSession_(token);
