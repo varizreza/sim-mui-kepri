@@ -21,6 +21,8 @@ function muiSessionRemove(key) {
 let sessionToken = muiSessionGet("mui_session");
 window.__MUI_APP_BOOT__ = "storage-ready";
 let currentPage = "dashboard";
+let featuredProfilesCache=[];
+let profileModalReturnFocus=null;
 const dashboardMarkup = $("#appContent").innerHTML;
 
 function api(action, payload = {}) {
@@ -208,8 +210,57 @@ function renderDashboardSummary(nodes, featured, commissions=[]){
 }
 function renderFeaturedProfiles(items){
   const el=$("#featuredProfiles");
-  if(!items.length){el.innerHTML='<div class="empty-state">Belum ada profil unggulan yang dipilih. Admin dapat memilih Ketua Umum, Sekretaris Umum, dan pengurus lainnya melalui menu <b>Atur Struktur</b>.</div>';return;}
-  el.innerHTML=items.map(p=>profileCard(p,true)).join("");
+  if(!el)return;
+  featuredProfilesCache=(items||[]).slice();
+  if(!featuredProfilesCache.length){
+    el.innerHTML='<div class="empty-state">Belum ada profil unggulan yang dipilih. Admin dapat menandai Ketua Umum dan pengurus utama melalui menu <b>Atur Struktur</b>, serta melengkapi foto pada Data Anggota.</div>';
+    return;
+  }
+  el.innerHTML=featuredProfilesCache.map((p,index)=>{
+    const photo=safeImageUrl(p.fotoUrl);
+    const role=p.highlightLabel||p.jabatan||"Pengurus Utama";
+    const portrait=photo
+      ?'<img src="'+esc(photo)+'" alt="Foto '+esc(p.nama)+'" loading="lazy" referrerpolicy="no-referrer">'
+      :'<span class="featured-person-initials">'+esc(initials(p.nama))+'</span>';
+    return '<button type="button" class="featured-person-card" data-profile-open="'+index+'" aria-label="Lihat biodata '+esc(p.nama)+'">'+
+      '<span class="featured-person-photo">'+portrait+'<span class="featured-person-glow"></span><span class="featured-person-open">Lihat biodata <b>↗</b></span></span>'+
+      '<span class="featured-person-copy"><span class="featured-person-kicker">'+esc(role)+'</span><strong>'+esc(p.nama)+'</strong><small>'+esc(p.jabatan||"Pengurus")+'</small></span>'+
+      '</button>';
+  }).join("");
+  el.onclick=e=>{
+    const card=e.target.closest("[data-profile-open]");
+    if(!card)return;
+    const person=featuredProfilesCache[Number(card.dataset.profileOpen)];
+    if(person)openFeaturedProfile(person);
+  };
+}
+function openFeaturedProfile(person){
+  const modal=$("#profileModal");
+  if(!modal||!person)return;
+  profileModalReturnFocus=document.activeElement;
+  const photo=safeImageUrl(person.fotoUrl);
+  $("#profileModalPortrait").innerHTML=photo
+    ?'<img src="'+esc(photo)+'" alt="Foto '+esc(person.nama)+'" referrerpolicy="no-referrer">'
+    :'<span>'+esc(initials(person.nama))+'</span>';
+  $("#profileModalName").textContent=person.nama||"Nama belum tersedia";
+  $("#profileModalRole").textContent=person.highlightLabel||person.jabatan||"Pengurus Utama";
+  $("#profileModalPosition").textContent=person.jabatan||"Belum dicantumkan";
+  $("#profileModalCommission").textContent=person.komisi||"Kepengurusan Utama";
+  const education=Array.isArray(person.pendidikan)?person.pendidikan:[];
+  $("#profileModalEducation").innerHTML=education.length
+    ?education.map(x=>'<li><b>'+esc(x.jenjang||"Pendidikan")+'</b><span>'+esc(x.institusi||"Institusi belum dicantumkan")+(x.tahun?' · '+esc(x.tahun):'')+'</span></li>').join("")
+    :'<li class="profile-education-empty">Riwayat pendidikan belum dilengkapi.</li>';
+  modal.classList.remove("hidden");
+  modal.setAttribute("aria-hidden","false");
+  document.body.classList.add("profile-modal-open");
+  const close=$("#profileModalClose");if(close)close.focus();
+}
+function closeFeaturedProfile(){
+  const modal=$("#profileModal");if(!modal)return;
+  modal.classList.add("hidden");
+  modal.setAttribute("aria-hidden","true");
+  document.body.classList.remove("profile-modal-open");
+  if(profileModalReturnFocus&&typeof profileModalReturnFocus.focus==="function")profileModalReturnFocus.focus();
 }
 function renderOrganizationTree(nodes){
   const el=$("#orgTree");
@@ -245,6 +296,10 @@ function renderPublicCommissions(items){
 
 function openLogin(){$("#loginModal").classList.remove("hidden");}
 function closeLogin(){$("#loginModal").classList.add("hidden");}
+const profileModal=$("#profileModal");
+$("#profileModalClose").addEventListener("click",closeFeaturedProfile);
+profileModal.addEventListener("click",e=>{if(e.target===profileModal)closeFeaturedProfile();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&profileModal&&!profileModal.classList.contains("hidden"))closeFeaturedProfile();});
 $("#loginBtn").addEventListener("click",openLogin);$ ("[data-close]").addEventListener("click",closeLogin);
 $("#loginModal").addEventListener("click",e=>{if(e.target.id==="loginModal")closeLogin();});
 $("#loginForm").addEventListener("submit",async e=>{e.preventDefault();$("#loginError").textContent="";const f=new FormData(e.currentTarget);try{const r=await api("login",{username:f.get("username"),password:f.get("password")});sessionToken=r.token;muiSessionSet("mui_session",sessionToken);applyAdmin(r.user);closeLogin();toast("Berhasil masuk.");if(currentPage==="persetujuan")await renderAdminCorrections();else if(currentPage==="struktur")await renderOrgSettings();else if(currentPage==="anggota")await renderMembersPage();else if(currentPage==="komisi")await renderCommissionsPage();else if(currentPage==="daftar-komisi")await renderCommissionCatalogPage();else if(currentPage==="ejaan")await renderEydPage();}catch(err){$("#loginError").textContent=err.message;}});
