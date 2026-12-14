@@ -601,6 +601,11 @@ function documentFolder_(){
  const folders=DriveApp.getFoldersByName('SIM MUI KEPRI - Dokumen Resmi'),folder=folders.hasNext()?folders.next():DriveApp.createFolder('SIM MUI KEPRI - Dokumen Resmi');
  props.setProperty('MUI_DOCUMENTS_FOLDER_ID',folder.getId());return folder;
 }
+/** Run once from Apps Script Editor to authorize Drive access and prepare the document folder. */
+function prepareDocumentStorage(){
+ const folder=documentFolder_();
+ return 'Penyimpanan dokumen siap: '+folder.getName()+' ('+folder.getId()+'). Folder tetap privat; file baru hanya dibuka untuk publik saat statusnya Terbit.';
+}
 function documentRecord_(r){
  const d=r.data||{};return {id:String(d.DokumenID||r.row),nomor:String(d.NomorDokumen||''),judul:String(d.Judul||''),kategori:String(d.Kategori||'Lainnya'),
  tanggalTerbit:toIso_(d.TanggalTerbit),keterangan:String(d.Keterangan||''),namaFile:String(d.NamaFile||''),mimeType:String(d.MimeType||''),url:String(d.FileURL||''),
