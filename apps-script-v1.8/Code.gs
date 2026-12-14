@@ -7,7 +7,7 @@
  * appended; no existing data is cleared or replaced by setupDatabase().
  */
 
-const MUI_VERSION = '1.11.1';
+const MUI_VERSION = '1.12.0';
 const MUI_SESSION_TTL = 21600;
 const MUI_SHEETS = {
   Anggota: ['AnggotaID', 'NamaLengkap', 'FotoURL', 'Biografi', 'Status', 'Email', 'NoHP', 'CreatedAt', 'UpdatedAt'],
@@ -19,7 +19,8 @@ const MUI_SHEETS = {
   Users: ['UserID', 'Username', 'PasswordHash', 'PasswordSalt', 'Role', 'Nama', 'Status', 'CreatedAt', 'LastLogin'],
   Koreksi_Data: ['KoreksiID', 'AnggotaID', 'NamaSaatIni', 'NamaUsulan', 'Alasan', 'NamaPengusul', 'KontakPengusul', 'Status', 'CatatanAdmin', 'DiajukanPada', 'DiperiksaOleh', 'DiperiksaPada'],
   Audit_Log: ['LogID', 'UserID', 'Aksi', 'Target', 'Detail', 'Timestamp'],
-  Settings: ['Key', 'Value']
+  Settings: ['Key', 'Value'],
+  Dokumen: ['DokumenID', 'NomorDokumen', 'Judul', 'Kategori', 'TanggalTerbit', 'Keterangan', 'NamaFile', 'MimeType', 'DriveFileID', 'FileURL', 'StatusPublikasi', 'CreatedAt', 'UpdatedAt', 'PublishedAt']
 };
 
 // Header aliases allow the backend to work with common column names from older sheets.
@@ -82,6 +83,10 @@ function apiDispatch(action, payload, token) {
       case 'publicOrganization': return publicOrganization_();
       case 'publicDirectoryData': return publicOrganization_(true);
       case 'publicMembers': return publicMembers_();
+      case 'publicDocuments': return publicDocuments_();
+      case 'adminDocuments': requireAdmin_(token); return adminDocuments_();
+      case 'saveDocument': return saveDocument_(payload, requireAdmin_(token));
+      case 'setDocumentStatus': return setDocumentStatus_(payload, requireAdmin_(token));
       case 'submitCorrection': return submitCorrection_(payload);
       case 'login': return login_(payload);
       case 'logout': return logout_(token);
@@ -579,6 +584,74 @@ function applyEydCorrections_(payload,user) {
   batchSetFields_(sheet,updates);
   audit_(user.id,'APPLY_EYD_CORRECTIONS','Komisi',updates.length+' uraian tugas/fungsi diperbarui setelah ditinjau admin.');
   return {ok:true,updated:updates.length};
+}
+
+
+/* ---------- Pusat Dokumen Resmi ---------- */
+const MUI_DOCUMENT_MAX_BYTES = 10 * 1024 * 1024;
+const MUI_DOCUMENT_MIME_TYPES = {
+'application/pdf':'.pdf','application/msword':'.doc',
+'application/vnd.openxmlformats-officedocument.wordprocessingml.document':'.docx',
+'application/vnd.ms-excel':'.xls','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':'.xlsx',
+'application/vnd.ms-powerpoint':'.ppt','application/vnd.openxmlformats-officedocument.presentationml.presentation':'.pptx',
+'image/jpeg':'.jpg','image/png':'.png'};
+function documentFolder_(){
+ const props=PropertiesService.getScriptProperties(),configured=String(props.getProperty('MUI_DOCUMENTS_FOLDER_ID')||'').trim();
+ if(configured){try{return DriveApp.getFolderById(configured);}catch(err){throw new Error('Folder Google Drive pada MUI_DOCUMENTS_FOLDER_ID tidak dapat diakses. Periksa ID dan izin Apps Script.');}}
+ const folders=DriveApp.getFoldersByName('SIM MUI KEPRI - Dokumen Resmi'),folder=folders.hasNext()?folders.next():DriveApp.createFolder('SIM MUI KEPRI - Dokumen Resmi');
+ props.setProperty('MUI_DOCUMENTS_FOLDER_ID',folder.getId());return folder;
+}
+function documentRecord_(r){
+ const d=r.data||{};return {id:String(d.DokumenID||r.row),nomor:String(d.NomorDokumen||''),judul:String(d.Judul||''),kategori:String(d.Kategori||'Lainnya'),
+ tanggalTerbit:toIso_(d.TanggalTerbit),keterangan:String(d.Keterangan||''),namaFile:String(d.NamaFile||''),mimeType:String(d.MimeType||''),url:String(d.FileURL||''),
+ status:String(d.StatusPublikasi||'Draft'),createdAt:toIso_(d.CreatedAt),updatedAt:toIso_(d.UpdatedAt),publishedAt:toIso_(d.PublishedAt)};
+}
+function publicDocuments_(){
+ const sheet=getDatabase_().getSheetByName('Dokumen');if(!sheet)return [];
+ return readRecords_(sheet).filter(r=>String(r.data.StatusPublikasi||'').toLowerCase()==='terbit'&&String(r.data.FileURL||'').trim())
+ .map(documentRecord_).sort((a,b)=>String(b.tanggalTerbit||b.publishedAt).localeCompare(String(a.tanggalTerbit||a.publishedAt)));
+}
+function adminDocuments_(){
+ return readRecords_(ensureSheet_(getDatabase_(),'Dokumen')).map(documentRecord_)
+ .sort((a,b)=>String(b.updatedAt||b.createdAt).localeCompare(String(a.updatedAt||a.createdAt)));
+}
+function normalizeDocumentStatus_(v){const s=String(v||'Draft').trim().toLowerCase();return s==='terbit'||s==='publish'||s==='published'?'Terbit':(s==='arsip'||s==='archived'?'Arsip':'Draft');}
+function applyDocumentSharing_(fileId,status){
+ if(!fileId)throw new Error('File dokumen belum tersedia.');const file=DriveApp.getFileById(fileId);
+ if(status==='Terbit')file.setSharing(DriveApp.Access.ANYONE_WITH_LINK,DriveApp.Permission.VIEW);
+ else file.setSharing(DriveApp.Access.PRIVATE,DriveApp.Permission.NONE);return file;
+}
+function saveDocument_(payload,user){
+ payload=payload||{};const id=String(payload.id||'').trim(),title=String(payload.judul||'').trim().slice(0,220);
+ const number=String(payload.nomor||'').trim().slice(0,120),category=String(payload.kategori||'Lainnya').trim().slice(0,80);
+ const description=String(payload.keterangan||'').trim().slice(0,2000),issueDate=String(payload.tanggalTerbit||'').trim(),status=normalizeDocumentStatus_(payload.status);
+ if(!title)throw new Error('Judul dokumen wajib diisi.');if(!category)throw new Error('Kategori dokumen wajib dipilih.');
+ if(issueDate&&!/^\d{4}-\d{2}-\d{2}$/.test(issueDate))throw new Error('Format tanggal terbit tidak valid.');
+ const sheet=ensureSheet_(getDatabase_(),'Dokumen'),records=readRecords_(sheet),existing=id?records.find(r=>String(r.data.DokumenID||r.row)===id):null;
+ if(id&&!existing)throw new Error('Dokumen yang akan diubah tidak ditemukan.');
+ let fileId=existing?String(existing.data.DriveFileID||''):'',fileName=existing?String(existing.data.NamaFile||''):'',mimeType=existing?String(existing.data.MimeType||''):'';
+ if(payload.file&&payload.file.base64){
+  const f=payload.file,name=String(f.name||'dokumen').replace(/[\\/:*?"<>|]/g,'_').slice(0,180);mimeType=String(f.mimeType||'').toLowerCase();
+  if(!Object.prototype.hasOwnProperty.call(MUI_DOCUMENT_MIME_TYPES,mimeType))throw new Error('Format file tidak didukung. Gunakan PDF, Word, Excel, PowerPoint, JPG, atau PNG.');
+  const base64=String(f.base64||'').replace(/^data:[^,]*,/,'');if(base64.length>Math.ceil(MUI_DOCUMENT_MAX_BYTES*4/3)+8)throw new Error('Ukuran file melebihi batas 10 MB.');
+  const bytes=Utilities.base64Decode(base64);if(bytes.length>MUI_DOCUMENT_MAX_BYTES)throw new Error('Ukuran file melebihi batas 10 MB.');
+  const created=documentFolder_().createFile(Utilities.newBlob(bytes,mimeType,name));fileId=created.getId();fileName=name;
+ }
+ if(!fileId)throw new Error('Pilih file dokumen terlebih dahulu.');
+ const driveFile=applyDocumentSharing_(fileId,status),now=new Date(),docId=existing?String(existing.data.DokumenID||existing.row):Utilities.getUuid();
+ const fields={DokumenID:docId,NomorDokumen:number,Judul:title,Kategori:category,TanggalTerbit:issueDate?new Date(issueDate+'T00:00:00'):'',
+ Keterangan:description,NamaFile:fileName,MimeType:mimeType,DriveFileID:fileId,FileURL:driveFile.getUrl(),StatusPublikasi:status,UpdatedAt:now,PublishedAt:status==='Terbit'?now:''};
+ if(!existing)fields.CreatedAt=now;
+ if(existing)batchSetFields_(sheet,[{row:existing.row,fields:fields}]);else appendRecord_(sheet,fields);
+ audit_(user.id,existing?'UPDATE_DOCUMENT':'CREATE_DOCUMENT',docId,'Dokumen '+status.toLowerCase()+': '+title);
+ return {ok:true,id:docId,status:status,message:'Dokumen berhasil disimpan.'};
+}
+function setDocumentStatus_(payload,user){
+ const id=String(payload.id||'').trim(),status=normalizeDocumentStatus_(payload.status);if(!id)throw new Error('ID dokumen tidak valid.');
+ const sheet=ensureSheet_(getDatabase_(),'Dokumen'),row=readRecords_(sheet).find(r=>String(r.data.DokumenID||r.row)===id);
+ if(!row)throw new Error('Dokumen tidak ditemukan.');applyDocumentSharing_(String(row.data.DriveFileID||''),status);
+ batchSetFields_(sheet,[{row:row.row,fields:{StatusPublikasi:status,UpdatedAt:new Date(),PublishedAt:status==='Terbit'?new Date():''}}]);
+ audit_(user.id,'CHANGE_DOCUMENT_STATUS',id,'Status dokumen diubah menjadi '+status+'.');return {ok:true,status:status};
 }
 
 function saveCommission_(payload,user) {
