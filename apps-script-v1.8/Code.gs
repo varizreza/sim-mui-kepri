@@ -619,7 +619,7 @@ function normalizeDocumentStatus_(v){const s=String(v||'Draft').trim().toLowerCa
 function applyDocumentSharing_(fileId,status){
  if(!fileId)throw new Error('File dokumen belum tersedia.');const file=DriveApp.getFileById(fileId);
  if(status==='Terbit')file.setSharing(DriveApp.Access.ANYONE_WITH_LINK,DriveApp.Permission.VIEW);
- else file.setSharing(DriveApp.Access.PRIVATE,DriveApp.Permission.NONE);return file;
+ else file.setSharing(DriveApp.Access.PRIVATE,DriveApp.Permission.VIEW);return file;
 }
 function saveDocument_(payload,user){
  payload=payload||{};const id=String(payload.id||'').trim(),title=String(payload.judul||'').trim().slice(0,220);
