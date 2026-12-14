@@ -1,5 +1,5 @@
 <script>
-/* SIM MUI KEPRI V1.10.1 — EYD review and unique commission assignments. */
+/* SIM MUI KEPRI V1.12.0 — Pusat Dokumen Resmi. */
 const $ = (s) => document.querySelector(s);
 window.__MUI_APP_BOOT__ = "started";
 
@@ -913,6 +913,50 @@ async function renderOrgSettings(){
   await load();
 }
 
+
+async function renderDocumentsPage(){
+ $("#pageTitle").textContent="Pusat Dokumen";const isAdmin=document.body.classList.contains("is-admin");
+ $("#appContent").innerHTML='<section class="page-intro"><div class="eyebrow">ARSIP DAN PUBLIKASI RESMI</div><h2>Pusat Dokumen MUI Kepulauan Riau</h2><p>Temukan surat keputusan, surat edaran, pedoman, serta dokumen resmi organisasi yang telah diterbitkan.</p></section>'+
+ (isAdmin?'<section class="panel document-editor-panel"><div class="panel-head"><div><h3 id="documentFormTitle">Tambah dokumen resmi</h3><p>Draft hanya dapat dilihat administrator. Status Terbit membuat file dapat diakses publik.</p></div><span class="status-tag pending">ADMIN</span></div><form id="documentForm" class="stack-form"><input type="hidden" name="id">'+
+ '<div class="form-row"><label>Nomor dokumen <input name="nomor" maxlength="120" placeholder="Contoh: 01/SK/MUI-KEPRI/XII/2026"></label><label>Tanggal terbit <input name="tanggalTerbit" type="date"></label></div><label>Judul dokumen <input name="judul" maxlength="220" required placeholder="Judul resmi dokumen"></label>'+
+ '<div class="form-row"><label>Kategori <select name="kategori" required><option>SK Kepengurusan</option><option>SK Komisi</option><option>Surat Edaran</option><option>Peraturan</option><option>Pedoman</option><option>AD/ART</option><option>Undangan</option><option>Laporan</option><option>Lainnya</option></select></label><label>Status publikasi <select name="status"><option value="Draft">Draft · Privat</option><option value="Terbit">Terbit · Publik</option><option value="Arsip">Arsip · Tidak ditampilkan</option></select></label></div>'+
+ '<label>Keterangan <textarea name="keterangan" rows="3" maxlength="2000" placeholder="Ringkasan isi dokumen (opsional)"></textarea></label><label>File dokumen <input name="file" id="documentFile" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.jpeg,.png"><small class="field-help">Maksimal 10 MB. PDF disarankan. Saat mengedit metadata saja, file lama tetap digunakan.</small></label><div id="documentExistingFile" class="document-existing-file"></div><div class="form-actions"><button type="button" class="btn btn-outline hidden" id="cancelDocumentEdit">Batal edit</button><button type="submit" class="btn btn-primary" id="saveDocumentBtn">Simpan dokumen</button></div></form></section>':'')+
+ '<section class="panel document-list-panel"><div class="panel-head"><div><h3>'+(isAdmin?'Kelola dokumen':'Dokumen yang diterbitkan')+'</h3><p id="documentCount">Memuat daftar dokumen…</p></div><div class="document-toolbar"><input id="documentSearch" type="search" placeholder="Cari judul, nomor, kategori…"><select id="documentCategory"><option value="">Semua kategori</option><option>SK Kepengurusan</option><option>SK Komisi</option><option>Surat Edaran</option><option>Peraturan</option><option>Pedoman</option><option>AD/ART</option><option>Undangan</option><option>Laporan</option><option>Lainnya</option></select></div></div><div id="documentList" class="document-list"><div class="org-loading">Memuat dokumen…</div></div></section><p class="privacy-note">Dokumen publik hanya menampilkan file berstatus Terbit. File Draft dan Arsip disimpan privat di Google Drive.</p>';
+ const list=$("#documentList"),count=$("#documentCount"),search=$("#documentSearch"),category=$("#documentCategory"),form=$("#documentForm");let items=[];
+ function dateLabel(v){if(!v)return "Tanggal tidak dicantumkan";const d=new Date(v);return isNaN(d.getTime())?"Tanggal tidak dicantumkan":d.toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"});}
+ function draw(){const q=String(search.value||"").trim().toLocaleLowerCase("id"),cat=category.value;
+  const filtered=items.filter(d=>(!cat||d.kategori===cat)&&(!q||[d.judul,d.nomor,d.kategori,d.keterangan].join(" ").toLocaleLowerCase("id").includes(q)));
+  count.textContent=filtered.length+" dari "+items.length+" dokumen";
+  list.innerHTML=filtered.map(d=>{const actions=isAdmin?'<div class="document-actions"><button class="btn btn-outline btn-small" type="button" data-document-edit="'+esc(d.id)+'">Edit</button>'+
+   (d.status==="Terbit"?'<button class="btn btn-outline btn-small" type="button" data-document-status="Draft" data-document-id="'+esc(d.id)+'">Tarik publikasi</button>':'<button class="btn btn-primary btn-small" type="button" data-document-status="Terbit" data-document-id="'+esc(d.id)+'">Publikasikan</button>')+
+   (d.status==="Arsip"?'<button class="btn btn-outline btn-small" type="button" data-document-status="Draft" data-document-id="'+esc(d.id)+'">Pulihkan</button>':'<button class="btn btn-danger btn-small" type="button" data-document-status="Arsip" data-document-id="'+esc(d.id)+'">Arsipkan</button>')+'</div>':'';
+   return '<article class="document-card"><div class="document-file-icon">FILE</div><div class="document-copy"><div class="document-meta"><span>'+esc(d.kategori)+'</span>'+(isAdmin?'<b class="document-state '+(d.status==="Terbit"?"published":d.status==="Arsip"?"archived":"draft")+'">'+esc(d.status)+'</b>':'')+'</div><h4>'+esc(d.judul)+'</h4><p class="document-number">'+(d.nomor?esc(d.nomor)+" · ":"")+esc(dateLabel(d.tanggalTerbit))+'</p>'+(d.keterangan?'<p class="document-description">'+esc(d.keterangan)+'</p>':'')+'<div class="document-card-foot"><span>'+esc(d.namaFile||"File dokumen")+'</span>'+(d.url?'<a class="btn btn-primary btn-small" href="'+esc(d.url)+'" target="_blank" rel="noopener noreferrer">Buka dokumen ↗</a>':'')+'</div>'+actions+'</div></article>';}).join("")||'<div class="empty-state">Belum ada dokumen yang sesuai. Dokumen yang diterbitkan akan muncul di sini.</div>';
+ }
+ async function load(){list.innerHTML='<div class="org-loading">Memuat daftar dokumen…</div>';try{items=await api(isAdmin?"adminDocuments":"publicDocuments");draw();}catch(err){list.innerHTML='<div class="connection-error"><b>Daftar dokumen tidak dapat dimuat</b><p>'+esc(err.message)+'</p></div>';count.textContent="Gagal memuat";}}
+ search.addEventListener("input",draw);category.addEventListener("change",draw);
+ if(form){const cancel=$("#cancelDocumentEdit"),fileInput=$("#documentFile"),existing=$("#documentExistingFile");
+  function field(n){return form.elements.namedItem(n);}
+  function resetForm(){form.reset();field("id").value="";$("#documentFormTitle").textContent="Tambah dokumen resmi";$("#saveDocumentBtn").textContent="Simpan dokumen";cancel.classList.add("hidden");existing.textContent="";}
+  cancel.addEventListener("click",resetForm);
+  form.addEventListener("submit",async e=>{e.preventDefault();const button=$("#saveDocumentBtn");button.disabled=true;
+   try{const file=fileInput.files&&fileInput.files[0];let encodedFile=null;if(file){if(file.size>10*1024*1024)throw new Error("Ukuran file melebihi batas 10 MB.");
+    const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||""));reader.onerror=()=>reject(new Error("File tidak dapat dibaca."));reader.readAsDataURL(file);});
+    encodedFile={name:file.name,mimeType:file.type||"application/octet-stream",base64:dataUrl.split(",")[1]||""};}
+    const payload={id:field("id").value,nomor:field("nomor").value,tanggalTerbit:field("tanggalTerbit").value,judul:field("judul").value,kategori:field("kategori").value,status:field("status").value,keterangan:field("keterangan").value,file:encodedFile};
+    const result=await api("saveDocument",payload);toast(result.message||"Dokumen berhasil disimpan.");resetForm();await load();
+   }catch(err){toast(err.message||"Dokumen gagal disimpan.");}finally{button.disabled=false;}});
+  list.addEventListener("click",async e=>{const edit=e.target.closest("[data-document-edit]");
+   if(edit){const d=items.find(x=>String(x.id)===String(edit.dataset.documentEdit));if(!d)return;field("id").value=d.id;field("nomor").value=d.nomor||"";
+    field("tanggalTerbit").value=d.tanggalTerbit?String(d.tanggalTerbit).slice(0,10):"";field("judul").value=d.judul||"";field("kategori").value=d.kategori||"Lainnya";
+    field("status").value=d.status||"Draft";field("keterangan").value=d.keterangan||"";fileInput.value="";existing.textContent=d.namaFile?"File saat ini: "+d.namaFile:"Belum ada file";
+    $("#documentFormTitle").textContent="Edit dokumen";$("#saveDocumentBtn").textContent="Simpan perubahan";cancel.classList.remove("hidden");form.scrollIntoView({behavior:"smooth",block:"center"});return;}
+   const btn=e.target.closest("[data-document-status]");if(btn){const id=btn.dataset.documentId,next=btn.dataset.documentStatus,d=items.find(x=>String(x.id)===String(id));if(!d)return;
+    if(!window.confirm((next==="Terbit"?"Publikasikan ":"Ubah status menjadi "+next+" untuk ")+"\""+d.judul+"\"?"))return;btn.disabled=true;
+    try{await api("setDocumentStatus",{id:id,status:next});toast("Status dokumen diperbarui menjadi "+next+".");await load();}catch(err){toast(err.message);btn.disabled=false;}}});
+ }
+ await load();
+}
+
 async function navigate(page, context={}){
   if(window.__MUI_CLEAR_ERROR__)window.__MUI_CLEAR_ERROR__();
   currentPage=page;setActiveNav(page);$("#sidebar").classList.remove("open");
@@ -934,6 +978,8 @@ async function navigate(page, context={}){
   } else if(page==="ejaan"){
     if(!sessionToken){toast("Masuk sebagai admin untuk memeriksa ejaan.");openLogin();return;}
     await renderEydPage();
+  } else if(page==="dokumen"){
+    await renderDocumentsPage();
   } else {$("#pageTitle").textContent=document.querySelector(`[data-page="${page}"] span`).textContent;$("#appContent").innerHTML=`<section class="page-intro"><div class="eyebrow">MODUL SIM MUI KEPRI</div><h2>${esc($("#pageTitle").textContent)}</h2><p>Modul ini akan diaktifkan pada tahap pengembangan berikutnya.</p></section>`;}
 }
 $("#navigation").addEventListener("click",e=>{const b=e.target.closest("[data-page]");if(!b)return;navigate(b.dataset.page);});
