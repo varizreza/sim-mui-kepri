@@ -397,3 +397,15 @@ body.profile-modal-open{overflow:hidden}
 .profile-bio-section p{margin:0;padding:13px 15px;border-left:3px solid #16834A;border-radius:0 11px 11px 0;background:#F6FAF7;color:#4F6555;font-size:12px;line-height:1.75;white-space:pre-line;overflow-wrap:anywhere}
 
 </style>
+
+/* V1.12.0 — Pusat Dokumen Resmi */
+.document-editor-panel,.document-list-panel{padding:22px 24px;margin-bottom:18px;border-radius:16px;box-shadow:0 6px 22px #144A2B09}
+.document-toolbar{display:flex;gap:8px;flex-wrap:wrap}.document-toolbar input,.document-toolbar select{min-width:190px;border:1px solid #D7E5DB;border-radius:9px;padding:9px 11px;background:#fff;color:#183328;font:inherit;font-size:12px}
+.document-list{display:grid;gap:12px}.document-card{display:flex;gap:15px;padding:17px;border:1px solid #E1ECE4;border-radius:13px;background:linear-gradient(145deg,#FCFEFC,#fff);transition:border-color .18s,box-shadow .18s}
+.document-card:hover{border-color:#B8DCC4;box-shadow:0 8px 22px #0D5B2E0D}.document-file-icon{display:grid;place-items:center;width:49px;height:57px;flex:0 0 49px;border-radius:10px;background:#EAF7EE;color:#08753B;font-size:11px;font-weight:900}
+.document-copy{min-width:0;flex:1}.document-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:#16864B;font-size:10px;font-weight:800}
+.document-state{padding:4px 8px;border-radius:20px;font-size:9px}.document-state.published{background:#EAF7EE;color:#17633A}.document-state.draft{background:#FFF4DF;color:#8B5A12}.document-state.archived{background:#EEF0EF;color:#68736B}
+.document-copy h4{margin:6px 0 4px;color:#153D29;font-size:15px;line-height:1.4}.document-number{margin:0;color:#718579;font-size:10px}.document-description{margin:7px 0 0;color:#536B5B;font-size:12px;line-height:1.6;white-space:pre-line}
+.document-card-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid #EDF2EE}.document-card-foot>span{min-width:0;color:#829286;font-size:10px;overflow-wrap:anywhere}
+.document-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.document-existing-file{color:#718579;font-size:11px;margin-top:-4px}
+@media(max-width:650px){.document-editor-panel,.document-list-panel{padding:16px}.document-toolbar{width:100%}.document-toolbar input,.document-toolbar select{min-width:0;width:100%}.document-card{padding:13px;gap:10px}.document-file-icon{width:40px;height:48px;flex-basis:40px;font-size:9px}.document-copy h4{font-size:13px}.document-card-foot{align-items:flex-start;flex-direction:column}.document-actions .btn{font-size:9px;padding:6px 8px}}
