@@ -7,6 +7,7 @@
   <meta name="description" content="Sistem Informasi Manajemen MUI Provinsi Kepulauan Riau">
   <link rel="icon" href="https://raw.githubusercontent.com/varizreza/sim-mui-kepri/main/assets/mui-kepri-logo.webp">
   <style>
+<style>
 :root{--navy:#08753B;--navy2:#075B32;--blue:#0D9248;--gold:#A8D9B9;--bg:#F3F8F4;--text:#183328;--muted:#718579;--line:#E1EBE4;--white:#fff;--green:#198754}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}.app-shell{min-height:100vh;display:flex}.sidebar{width:258px;background:linear-gradient(180deg,var(--navy2),#08753B);color:#fff;padding:25px 16px;display:flex;flex-direction:column;flex-shrink:0}.brand{display:flex;align-items:center;gap:12px;padding:0 9px 30px}.brand-mark{width:43px;height:43px;border:1px solid #c7a75e;border-radius:14px;display:grid;place-items:center;color:#FFFFFF;font-weight:800}.brand b{display:block;font-size:15px;letter-spacing:.3px}.brand small{color:#D0E7D7;font-size:11px}.sidebar nav{display:grid;gap:7px}.nav-item{border:0;background:transparent;color:#D9EADF;text-align:left;padding:12px 14px;border-radius:10px;font:inherit;cursor:pointer;display:flex;gap:13px;align-items:center}.nav-item.active,.nav-item:hover{background:#ffffff1b;color:#fff}.side-foot{margin-top:auto;color:#D0E7D7;font-size:11px;padding:20px 9px}.status-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#77D39B;margin-right:7px}.main{min-width:0;flex:1;display:flex;flex-direction:column}.topbar{height:91px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 34px;position:sticky;top:0;z-index:5}.eyebrow{font-size:10px;letter-spacing:1.35px;font-weight:800;color:#8292a4}.topbar h1{font-size:22px;margin:1px 0 0}.top-actions{display:flex;align-items:center;gap:10px}.role-chip{background:#E8F5EC;color:var(--navy);font-size:12px;font-weight:700;padding:7px 12px;border-radius:20px}.btn{border:0;border-radius:9px;padding:10px 15px;font-weight:700;font-size:13px;cursor:pointer}.btn-outline{border:1px solid #CDE1D3;background:#fff;color:var(--navy)}.btn-primary{background:var(--navy);color:#fff}.full{width:100%;margin-top:8px}.mobile-menu{display:none}.content{padding:27px 34px;max-width:1500px;width:100%;margin:auto;flex:1}.welcome{background:linear-gradient(110deg,#08753B,#0BA257);color:white;border-radius:16px;padding:27px 32px;display:flex;justify-content:space-between;align-items:center;overflow:hidden;position:relative}.welcome h2{font-size:25px;margin:5px 0}.welcome p{margin:0;color:#E5F5E9;font-size:13px}.eyebrow.light{color:#DDF3E4}.welcome-seal{width:94px;height:94px;border:2px solid #C6E8D1;border-radius:50%;display:grid;place-items:center;color:#FFFFFF;font-size:22px;font-weight:800;box-shadow:0 0 0 8px #ffffff0d;margin-right:15px}.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:20px 0}.stat-card,.panel{background:#fff;border:1px solid var(--line);border-radius:13px;box-shadow:0 3px 14px #1c35500a}.stat-card{padding:18px 20px}.stat-card span{display:block;color:#64796B;font-size:12px}.stat-card strong{display:block;font-size:29px;line-height:1.4;color:var(--navy);margin:3px 0}.stat-card small{color:#91A398;font-size:11px}.dashboard-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:16px}.panel{padding:19px 21px;margin-bottom:17px}.panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:17px}.panel h3{font-size:15px;margin:0}.panel-head p{font-size:11px;color:var(--muted);margin:3px 0 0}.chart-placeholder{display:flex;align-items:center;gap:28px;min-height:130px;padding:5px 12px}.donut{width:116px;height:116px;border-radius:50%;background:conic-gradient(#0D9248 0 72%,#A8D9B9 72% 100%);position:relative}.donut:after{content:"";position:absolute;inset:24px;background:white;border-radius:50%}.legend{display:grid;gap:10px;font-size:12px;color:#5D7565}.legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:7px}.blue{background:#0D9248}.gold{background:#A8D9B9}.summary-line{display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid #E8F0EA;font-size:12px}.summary-line:last-child{border:0}.summary-line span{color:var(--muted)}.summary-line b{font-weight:650}.text-green{color:var(--green)}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left;font-size:12px}th{color:#718579;font-weight:700;background:#F4F9F5;padding:11px 12px}td{padding:12px;border-bottom:1px solid #E8F0EA}td.empty{text-align:center;color:#91a0ae;padding:28px}.text-btn{border:0;background:none;color:var(--blue);font-weight:700;cursor:pointer}footer{text-align:center;color:#829488;font-size:11px;padding:16px;border-top:1px solid var(--line)}.modal-backdrop{position:fixed;inset:0;background:#052B1888;z-index:20;display:grid;place-items:center;padding:20px}.modal{width:min(420px,100%);background:white;border-radius:16px;padding:29px;position:relative;box-shadow:0 20px 80px #06351C30}.modal h2{margin:5px 0;font-size:22px}.modal p{color:var(--muted);font-size:13px;margin:0 0 20px}.modal label{display:block;font-size:12px;font-weight:700;margin:13px 0}.modal input{display:block;width:100%;padding:12px;border:1px solid #D5E4D9;border-radius:8px;margin-top:6px;font:inherit}.modal-close{position:absolute;right:17px;top:13px;border:0;background:none;font-size:25px;color:#8492a0;cursor:pointer}.form-error{color:#c0392b;font-size:12px;min-height:17px}.toast{position:fixed;bottom:22px;right:22px;background:#075B32;color:#fff;padding:12px 17px;border-radius:9px;box-shadow:0 8px 30px #06351C30;opacity:0;transform:translateY(10px);transition:.2s;z-index:30;font-size:13px}.toast.show{opacity:1;transform:none}.hidden{display:none!important}.bridge-frame{position:absolute;width:1px;height:1px;border:0;left:-10000px}.admin-only{display:none}.is-admin .admin-only{display:flex}@media(max-width:850px){.sidebar{position:fixed;z-index:10;left:-270px;top:0;bottom:0;transition:.2s}.sidebar.open{left:0}.topbar{height:76px;padding:0 17px;gap:12px}.mobile-menu{display:block;border:0;background:none;font-size:21px;color:var(--navy)}.content{padding:18px 15px}.stats-grid{grid-template-columns:repeat(2,1fr);gap:10px}.stat-card{padding:14px}.stat-card strong{font-size:25px}.dashboard-grid{grid-template-columns:1fr}.welcome{padding:23px}.welcome-seal{width:65px;height:65px;margin:0;font-size:17px}.welcome h2{font-size:21px}.topbar h1{font-size:19px}.top-actions{gap:6px}.role-chip{display:none}}@media(max-width:430px){.welcome-seal{display:none}.topbar{padding:0 12px}.btn{padding:9px 10px;font-size:12px}.panel{padding:16px}.stats-grid{gap:8px}}
 
 /* Modul usulan koreksi nama/gelar */
@@ -406,6 +407,20 @@ body.profile-modal-open{overflow:hidden}
 
 </style>
 
+/* V1.12.0 — Pusat Dokumen Resmi */
+.document-editor-panel,.document-list-panel{padding:22px 24px;margin-bottom:18px;border-radius:16px;box-shadow:0 6px 22px #144A2B09}
+.document-toolbar{display:flex;gap:8px;flex-wrap:wrap}.document-toolbar input,.document-toolbar select{min-width:190px;border:1px solid #D7E5DB;border-radius:9px;padding:9px 11px;background:#fff;color:#183328;font:inherit;font-size:12px}
+.document-list{display:grid;gap:12px}.document-card{display:flex;gap:15px;padding:17px;border:1px solid #E1ECE4;border-radius:13px;background:linear-gradient(145deg,#FCFEFC,#fff);transition:border-color .18s,box-shadow .18s}
+.document-card:hover{border-color:#B8DCC4;box-shadow:0 8px 22px #0D5B2E0D}.document-file-icon{display:grid;place-items:center;width:49px;height:57px;flex:0 0 49px;border-radius:10px;background:#EAF7EE;color:#08753B;font-size:11px;font-weight:900}
+.document-copy{min-width:0;flex:1}.document-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:#16864B;font-size:10px;font-weight:800}
+.document-state{padding:4px 8px;border-radius:20px;font-size:9px}.document-state.published{background:#EAF7EE;color:#17633A}.document-state.draft{background:#FFF4DF;color:#8B5A12}.document-state.archived{background:#EEF0EF;color:#68736B}
+.document-copy h4{margin:6px 0 4px;color:#153D29;font-size:15px;line-height:1.4}.document-number{margin:0;color:#718579;font-size:10px}.document-description{margin:7px 0 0;color:#536B5B;font-size:12px;line-height:1.6;white-space:pre-line}
+.document-card-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid #EDF2EE}.document-card-foot>span{min-width:0;color:#829286;font-size:10px;overflow-wrap:anywhere}
+.document-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.document-existing-file{color:#718579;font-size:11px;margin-top:-4px}
+@media(max-width:650px){.document-editor-panel,.document-list-panel{padding:16px}.document-toolbar{width:100%}.document-toolbar input,.document-toolbar select{min-width:0;width:100%}.document-card{padding:13px;gap:10px}.document-file-icon{width:40px;height:48px;flex-basis:40px;font-size:9px}.document-copy h4{font-size:13px}.document-card-foot{align-items:flex-start;flex-direction:column}.document-actions .btn{font-size:9px;padding:6px 8px}}
+
+</style>
+
 
 
 
@@ -433,6 +448,7 @@ body.profile-modal-open{overflow:hidden}
         <button type="button" class="nav-item active" data-page="dashboard">▦ <span>Struktur Organisasi</span></button>
         <button type="button" class="nav-item" data-page="anggota">♙ <span>Data Anggota</span></button>
         <button type="button" class="nav-item" data-page="koreksi">✎ <span>Usulkan Koreksi</span></button>
+        <button type="button" class="nav-item" data-page="dokumen">▤ <span>Pusat Dokumen</span></button>
         <button type="button" class="nav-item admin-only" data-page="persetujuan">✓ <span>Persetujuan Koreksi</span></button>
         <button type="button" class="nav-item admin-only" data-page="struktur">⌘ <span>Atur Struktur</span></button>
         <button type="button" class="nav-item admin-only" data-page="komisi">▤ <span>Susunan Komisi</span></button>
@@ -640,7 +656,7 @@ body.profile-modal-open{overflow:hidden}
 (function () {
   window.__MUI_APP_BOOT__ = "started";
   try {
-/* SIM MUI KEPRI V1.10.1 — EYD review and unique commission assignments. */
+/* SIM MUI KEPRI V1.12.0 — Pusat Dokumen Resmi. */
 const $ = (s) => document.querySelector(s);
 window.__MUI_APP_BOOT__ = "started";
 
@@ -1554,6 +1570,50 @@ async function renderOrgSettings(){
   await load();
 }
 
+
+async function renderDocumentsPage(){
+ $("#pageTitle").textContent="Pusat Dokumen";const isAdmin=document.body.classList.contains("is-admin");
+ $("#appContent").innerHTML='<section class="page-intro"><div class="eyebrow">ARSIP DAN PUBLIKASI RESMI</div><h2>Pusat Dokumen MUI Kepulauan Riau</h2><p>Temukan surat keputusan, surat edaran, pedoman, serta dokumen resmi organisasi yang telah diterbitkan.</p></section>'+
+ (isAdmin?'<section class="panel document-editor-panel"><div class="panel-head"><div><h3 id="documentFormTitle">Tambah dokumen resmi</h3><p>Draft hanya dapat dilihat administrator. Status Terbit membuat file dapat diakses publik.</p></div><span class="status-tag pending">ADMIN</span></div><form id="documentForm" class="stack-form"><input type="hidden" name="id">'+
+ '<div class="form-row"><label>Nomor dokumen <input name="nomor" maxlength="120" placeholder="Contoh: 01/SK/MUI-KEPRI/XII/2026"></label><label>Tanggal terbit <input name="tanggalTerbit" type="date"></label></div><label>Judul dokumen <input name="judul" maxlength="220" required placeholder="Judul resmi dokumen"></label>'+
+ '<div class="form-row"><label>Kategori <select name="kategori" required><option>SK Kepengurusan</option><option>SK Komisi</option><option>Surat Edaran</option><option>Peraturan</option><option>Pedoman</option><option>AD/ART</option><option>Undangan</option><option>Laporan</option><option>Lainnya</option></select></label><label>Status publikasi <select name="status"><option value="Draft">Draft · Privat</option><option value="Terbit">Terbit · Publik</option><option value="Arsip">Arsip · Tidak ditampilkan</option></select></label></div>'+
+ '<label>Keterangan <textarea name="keterangan" rows="3" maxlength="2000" placeholder="Ringkasan isi dokumen (opsional)"></textarea></label><label>File dokumen <input name="file" id="documentFile" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.jpeg,.png"><small class="field-help">Maksimal 10 MB. PDF disarankan. Saat mengedit metadata saja, file lama tetap digunakan.</small></label><div id="documentExistingFile" class="document-existing-file"></div><div class="form-actions"><button type="button" class="btn btn-outline hidden" id="cancelDocumentEdit">Batal edit</button><button type="submit" class="btn btn-primary" id="saveDocumentBtn">Simpan dokumen</button></div></form></section>':'')+
+ '<section class="panel document-list-panel"><div class="panel-head"><div><h3>'+(isAdmin?'Kelola dokumen':'Dokumen yang diterbitkan')+'</h3><p id="documentCount">Memuat daftar dokumen…</p></div><div class="document-toolbar"><input id="documentSearch" type="search" placeholder="Cari judul, nomor, kategori…"><select id="documentCategory"><option value="">Semua kategori</option><option>SK Kepengurusan</option><option>SK Komisi</option><option>Surat Edaran</option><option>Peraturan</option><option>Pedoman</option><option>AD/ART</option><option>Undangan</option><option>Laporan</option><option>Lainnya</option></select></div></div><div id="documentList" class="document-list"><div class="org-loading">Memuat dokumen…</div></div></section><p class="privacy-note">Dokumen publik hanya menampilkan file berstatus Terbit. File Draft dan Arsip disimpan privat di Google Drive.</p>';
+ const list=$("#documentList"),count=$("#documentCount"),search=$("#documentSearch"),category=$("#documentCategory"),form=$("#documentForm");let items=[];
+ function dateLabel(v){if(!v)return "Tanggal tidak dicantumkan";const d=new Date(v);return isNaN(d.getTime())?"Tanggal tidak dicantumkan":d.toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"});}
+ function draw(){const q=String(search.value||"").trim().toLocaleLowerCase("id"),cat=category.value;
+  const filtered=items.filter(d=>(!cat||d.kategori===cat)&&(!q||[d.judul,d.nomor,d.kategori,d.keterangan].join(" ").toLocaleLowerCase("id").includes(q)));
+  count.textContent=filtered.length+" dari "+items.length+" dokumen";
+  list.innerHTML=filtered.map(d=>{const actions=isAdmin?'<div class="document-actions"><button class="btn btn-outline btn-small" type="button" data-document-edit="'+esc(d.id)+'">Edit</button>'+
+   (d.status==="Terbit"?'<button class="btn btn-outline btn-small" type="button" data-document-status="Draft" data-document-id="'+esc(d.id)+'">Tarik publikasi</button>':'<button class="btn btn-primary btn-small" type="button" data-document-status="Terbit" data-document-id="'+esc(d.id)+'">Publikasikan</button>')+
+   (d.status==="Arsip"?'<button class="btn btn-outline btn-small" type="button" data-document-status="Draft" data-document-id="'+esc(d.id)+'">Pulihkan</button>':'<button class="btn btn-danger btn-small" type="button" data-document-status="Arsip" data-document-id="'+esc(d.id)+'">Arsipkan</button>')+'</div>':'';
+   return '<article class="document-card"><div class="document-file-icon">FILE</div><div class="document-copy"><div class="document-meta"><span>'+esc(d.kategori)+'</span>'+(isAdmin?'<b class="document-state '+(d.status==="Terbit"?"published":d.status==="Arsip"?"archived":"draft")+'">'+esc(d.status)+'</b>':'')+'</div><h4>'+esc(d.judul)+'</h4><p class="document-number">'+(d.nomor?esc(d.nomor)+" · ":"")+esc(dateLabel(d.tanggalTerbit))+'</p>'+(d.keterangan?'<p class="document-description">'+esc(d.keterangan)+'</p>':'')+'<div class="document-card-foot"><span>'+esc(d.namaFile||"File dokumen")+'</span>'+(d.url?'<a class="btn btn-primary btn-small" href="'+esc(d.url)+'" target="_blank" rel="noopener noreferrer">Buka dokumen ↗</a>':'')+'</div>'+actions+'</div></article>';}).join("")||'<div class="empty-state">Belum ada dokumen yang sesuai. Dokumen yang diterbitkan akan muncul di sini.</div>';
+ }
+ async function load(){list.innerHTML='<div class="org-loading">Memuat daftar dokumen…</div>';try{items=await api(isAdmin?"adminDocuments":"publicDocuments");draw();}catch(err){list.innerHTML='<div class="connection-error"><b>Daftar dokumen tidak dapat dimuat</b><p>'+esc(err.message)+'</p></div>';count.textContent="Gagal memuat";}}
+ search.addEventListener("input",draw);category.addEventListener("change",draw);
+ if(form){const cancel=$("#cancelDocumentEdit"),fileInput=$("#documentFile"),existing=$("#documentExistingFile");
+  function field(n){return form.elements.namedItem(n);}
+  function resetForm(){form.reset();field("id").value="";$("#documentFormTitle").textContent="Tambah dokumen resmi";$("#saveDocumentBtn").textContent="Simpan dokumen";cancel.classList.add("hidden");existing.textContent="";}
+  cancel.addEventListener("click",resetForm);
+  form.addEventListener("submit",async e=>{e.preventDefault();const button=$("#saveDocumentBtn");button.disabled=true;
+   try{const file=fileInput.files&&fileInput.files[0];let encodedFile=null;if(file){if(file.size>10*1024*1024)throw new Error("Ukuran file melebihi batas 10 MB.");
+    const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||""));reader.onerror=()=>reject(new Error("File tidak dapat dibaca."));reader.readAsDataURL(file);});
+    encodedFile={name:file.name,mimeType:file.type||"application/octet-stream",base64:dataUrl.split(",")[1]||""};}
+    const payload={id:field("id").value,nomor:field("nomor").value,tanggalTerbit:field("tanggalTerbit").value,judul:field("judul").value,kategori:field("kategori").value,status:field("status").value,keterangan:field("keterangan").value,file:encodedFile};
+    const result=await api("saveDocument",payload);toast(result.message||"Dokumen berhasil disimpan.");resetForm();await load();
+   }catch(err){toast(err.message||"Dokumen gagal disimpan.");}finally{button.disabled=false;}});
+  list.addEventListener("click",async e=>{const edit=e.target.closest("[data-document-edit]");
+   if(edit){const d=items.find(x=>String(x.id)===String(edit.dataset.documentEdit));if(!d)return;field("id").value=d.id;field("nomor").value=d.nomor||"";
+    field("tanggalTerbit").value=d.tanggalTerbit?String(d.tanggalTerbit).slice(0,10):"";field("judul").value=d.judul||"";field("kategori").value=d.kategori||"Lainnya";
+    field("status").value=d.status||"Draft";field("keterangan").value=d.keterangan||"";fileInput.value="";existing.textContent=d.namaFile?"File saat ini: "+d.namaFile:"Belum ada file";
+    $("#documentFormTitle").textContent="Edit dokumen";$("#saveDocumentBtn").textContent="Simpan perubahan";cancel.classList.remove("hidden");form.scrollIntoView({behavior:"smooth",block:"center"});return;}
+   const btn=e.target.closest("[data-document-status]");if(btn){const id=btn.dataset.documentId,next=btn.dataset.documentStatus,d=items.find(x=>String(x.id)===String(id));if(!d)return;
+    if(!window.confirm((next==="Terbit"?"Publikasikan ":"Ubah status menjadi "+next+" untuk ")+"\""+d.judul+"\"?"))return;btn.disabled=true;
+    try{await api("setDocumentStatus",{id:id,status:next});toast("Status dokumen diperbarui menjadi "+next+".");await load();}catch(err){toast(err.message);btn.disabled=false;}}});
+ }
+ await load();
+}
+
 async function navigate(page, context={}){
   if(window.__MUI_CLEAR_ERROR__)window.__MUI_CLEAR_ERROR__();
   currentPage=page;setActiveNav(page);$("#sidebar").classList.remove("open");
@@ -1575,6 +1635,8 @@ async function navigate(page, context={}){
   } else if(page==="ejaan"){
     if(!sessionToken){toast("Masuk sebagai admin untuk memeriksa ejaan.");openLogin();return;}
     await renderEydPage();
+  } else if(page==="dokumen"){
+    await renderDocumentsPage();
   } else {$("#pageTitle").textContent=document.querySelector(`[data-page="${page}"] span`).textContent;$("#appContent").innerHTML=`<section class="page-intro"><div class="eyebrow">MODUL SIM MUI KEPRI</div><h2>${esc($("#pageTitle").textContent)}</h2><p>Modul ini akan diaktifkan pada tahap pengembangan berikutnya.</p></section>`;}
 }
 $("#navigation").addEventListener("click",e=>{const b=e.target.closest("[data-page]");if(!b)return;navigate(b.dataset.page);});
@@ -1583,15 +1645,6 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b
 $("#year").textContent=new Date().getFullYear();
 window.__MUI_APP_BOOT__ = "handlers-ready";
 (async()=>{await loadDashboard();if(sessionToken){try{const u=await api("me");applyAdmin(u.user);}catch(_){sessionToken="";muiSessionRemove("mui_session");}}})();
-  } catch (error) {
-    window.__MUI_APP_BOOT__ = "bootstrap-error";
-    var detail = error && error.stack ? error.stack : (error && error.message ? error.message : String(error));
-    if (window.__MUI_REPORT_ERROR__) {
-      window.__MUI_REPORT_ERROR__("Pemasangan fungsi aplikasi gagal: " + detail);
-    }
-    throw error;
-  }
-})();
 </script>
 </body>
 </html>
