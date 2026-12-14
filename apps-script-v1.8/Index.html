@@ -969,8 +969,9 @@ function applyAdmin(user){
   document.body.classList.toggle("is-superadmin",normalized==="superadmin"||normalized==="superadministrator");
   $("#roleChip").textContent=(normalized==="superadmin"||normalized==="superadministrator")?"Super Admin":(normalized==="administrator"?"Administrator":"Admin");
   $("#loginBtn").classList.add("hidden");$("#logoutBtn").classList.remove("hidden");
+  if(currentPage==="dokumen")renderDocumentsPage();
 }
-$("#logoutBtn").addEventListener("click",async()=>{try{await api("logout");}catch(_){}sessionToken="";muiSessionRemove("mui_session");document.body.classList.remove("is-admin","is-superadmin");$("#roleChip").textContent="Publik";$("#loginBtn").classList.remove("hidden");$("#logoutBtn").classList.add("hidden");toast("Anda telah keluar.");if(["persetujuan","struktur","komisi","daftar-komisi","ejaan"].includes(currentPage)){currentPage="dashboard";$("[data-page=dashboard]").click();}else if(currentPage==="anggota"){await renderMembersPage();}});
+$("#logoutBtn").addEventListener("click",async()=>{try{await api("logout");}catch(_){}sessionToken="";muiSessionRemove("mui_session");document.body.classList.remove("is-admin","is-superadmin");$("#roleChip").textContent="Publik";$("#loginBtn").classList.remove("hidden");$("#logoutBtn").classList.add("hidden");toast("Anda telah keluar.");if(["persetujuan","struktur","komisi","daftar-komisi","ejaan"].includes(currentPage)){currentPage="dashboard";$("[data-page=dashboard]").click();}else if(currentPage==="dokumen"){await renderDocumentsPage();}else if(currentPage==="anggota"){await renderMembersPage();}});
 
 function setActiveNav(page){document.querySelectorAll(".nav-item").forEach(x=>x.classList.toggle("active",x.dataset.page===page));}
 async function renderCorrectionForm(prefill={}){
